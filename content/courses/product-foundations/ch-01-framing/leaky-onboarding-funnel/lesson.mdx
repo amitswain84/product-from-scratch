@@ -1,0 +1,149 @@
+---
+id: "pf-01-02"
+course_id: "product-foundations-seed"
+chapter_id: "ch-01-framing"
+slug: "leaky-onboarding-funnel"
+title: "Debugging a Leaky Onboarding Funnel"
+summary: "Learn to find and fix drop-off points in user onboarding by treating activation as a conversion funnel, not a product tour."
+estimated_minutes: 7
+difficulty: "practitioner"
+concepts_introduced: ["Activation metrics", "Funnel drop-off analysis", "Time-to-value", "User intent segmentation"]
+prerequisite_lesson_ids: ["pf-01-01"]
+has_interactive_flow: true
+has_quiz: true
+has_artifact: true
+---
+
+# Debugging a Leaky Onboarding Funnel
+
+## Broken Product Case
+
+TaskFlow signs up 4,000 users weekly. Only 620 finish setup. Just 310 return in week two.
+
+Users drop at three specific spots:
+- Connecting their first integration (40% drop)
+- Inviting teammates (35% drop)
+- Creating their first project (25% drop)
+
+The team thought onboarding was a product tour. It is actually a conversion funnel with multiple decision points.
+
+<DepthToggle name="beginner">
+Track every step between signup and first meaningful action. If you cannot name the steps, you cannot fix the leaks.
+</DepthToggle>
+
+<DepthToggle name="practitioner">
+Calculate activation rate: users who complete the core action within 7 days divided by total signups. Segment by source. Organic users often activate at twice the rate of paid ads.
+</DepthToggle>
+
+<DepthToggle name="staff">
+Map drop-off against user intent. A user signing up to export data has different needs than one signing up for team collaboration. One funnel rarely fits all.
+</DepthToggle>
+
+## Interactive Flow / Simulator Hook
+
+Open the Onboarding Leak Simulator. You control three levers:
+1. Welcome email timing
+2. Integration setup steps
+3. Teammate invite threshold
+
+Adjust each lever and watch the activation curve shift. Cutting integration steps from four to two lifts week-two retention by 18 points—but only if you also send a day-one nudge.
+
+Your goal: get activation above 25% without increasing support tickets.
+
+<DepthToggle name="beginner">
+Focus on one lever at a time. Notice how small changes compound across the funnel.
+</DepthToggle>
+
+<DepthToggle name="practitioner">
+Run A/B tests in the simulator. Compare control vs. variant. Measure statistical significance before shipping.
+</DepthToggle>
+
+<DepthToggle name="staff">
+Model second-order effects. Faster activation can increase support load if users are not ready for advanced features. Balance speed with readiness.
+</DepthToggle>
+
+## Mental Model
+
+Onboarding is not a welcome tour. It is a bridge between signup and the first moment of value.
+
+Think of it as a series of commitments. Each screen, email, and tooltip asks the user to invest time or data. If perceived value does not exceed effort, they quit.
+
+The Aha Moment is not a single screen. It is the point where the user realizes the product solves their problem—and they got there without frustration.
+
+<DepthToggle name="beginner">
+Identify your product's Aha Moment. It is the action correlated with long-term retention, not the feature you like most.
+</DepthToggle>
+
+<DepthToggle name="practitioner">
+Use correlation analysis to find your activation event. Then work backward to remove every unnecessary step before it.
+</DepthToggle>
+
+<DepthToggle name="staff">
+Treat activation as a system, not a feature. Align marketing, product, and support around the same definition of activated.
+</DepthToggle>
+
+## Real-World Teardown
+
+Slack found that teams sending 2,000 messages in their first 30 days were far more likely to stay. Their onboarding was not about teaching chat. It was about getting teams to that message threshold fast.
+
+They removed optional profile setup, auto-joined users to relevant channels, and used bot prompts to encourage early replies. Activation rose because the path to value shortened.
+
+Notion replaced blank-page paralysis with templates. Users pick a use case, and the workspace pre-fills with relevant pages. Time-to-value dropped from hours to minutes.
+
+<DepthToggle name="beginner">
+Look at your most retained users. What did they do in their first week? That is your activation target.
+</DepthToggle>
+
+<DepthToggle name="practitioner">
+Run a cohort analysis. Compare users who hit your activation threshold vs. those who did not. The behavioral differences reveal your leaks.
+</DepthToggle>
+
+<DepthToggle name="staff">
+Audit cross-functional incentives. If sales is measured on signups and product on activation, you will always have a leaky handoff.
+</DepthToggle>
+
+## Ship Artifact
+
+Build an Onboarding Funnel Audit. A one-page document with:
+
+1. Funnel map: every step from signup to Aha Moment
+2. Drop-off rates at each step
+3. User intent segments
+4. Hypotheses for the top three leaks
+5. Experiment backlog with owners and due dates
+
+Ship it to your team this week. Use it to run your first activation experiment.
+
+<DepthToggle name="beginner">
+Start with a spreadsheet. List steps, conversion %, and one idea to improve the biggest drop-off.
+</DepthToggle>
+
+<DepthToggle name="practitioner">
+Add qualitative data. Interview five users who dropped off. Their words often explain what the numbers cannot.
+</DepthToggle>
+
+<DepthToggle name="staff">
+Connect the audit to OKRs. Set an activation target tied to revenue or retention, and review the funnel weekly.
+</DepthToggle>
+
+## Quiz
+
+**1. What is the primary goal of onboarding?**
+A) Teach every feature
+B) Get users to the Aha Moment quickly
+C) Collect user data
+D) Send welcome emails
+
+**2. If 1,000 users sign up and 200 complete the core action in 7 days, what is the activation rate?**
+A) 20%
+B) 200%
+C) 80%
+D) 2%
+
+**3. Which is NOT a common onboarding leak?**
+A) Too many setup steps
+B) Missing welcome email
+C) Too many features on day one
+D) Clear value proposition
+
+**Answers:** 1-B, 2-A, 3-D
