@@ -77,14 +77,50 @@ function runValidator(targetPath) {
   }
 }
 
-async function generateLessonMdx(lesson, brain, repairFeedback = '') {
+async function planLessonAssets(lesson, brain) {
+  const systemPrompt = [
+    'You are the Product From Scratch curriculum asset planner.',
+    'Decide which companion assets genuinely add value for this specific micro-lesson.',
+    'Return ONLY valid JSON with keys: include_sim, include_quiz, include_cheatsheet, include_artifact, visual_type, visual_reason, visual_prompt.',
+  ].join('\n');
+
+  const userPrompt = `
+Plan the companion assets for this lesson:
+${JSON.stringify(lesson, null, 2)}
+
+Rules:
+- include_sim (boolean): true if an interactive step-by-step system flow or decision simulation clarifies the lesson; false otherwise.
+- include_quiz (boolean): true for most lessons (3-5 rapid-fire checks), false only if purely conceptual.
+- include_cheatsheet (boolean): true if a 1-page field card with 3 red flags + checklist adds value.
+- include_artifact (boolean): true ONLY if the lesson teaches a concrete reusable template (PRD, rubric, script, eval table); false for pure mental-model lessons.
+- visual_type: one of "reactflow", "napkin", "poster", "none".
+- visual_reason: short 1-line rationale.
+- visual_prompt: detailed visual prompt if visual_type is "napkin" or "poster", else "".
+`.trim();
+
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.3, maxTokens: 2048, jsonMode: true });
+  const plan = extractJson(raw);
+  return {
+    include_sim: Boolean(plan.include_sim),
+    include_quiz: plan.include_quiz !== false,
+    include_cheatsheet: Boolean(plan.include_cheatsheet),
+    include_artifact: Boolean(plan.include_artifact),
+    visual_type: ['reactflow', 'napkin', 'poster', 'none'].includes(plan.visual_type)
+      ? plan.visual_type
+      : 'none',
+    visual_reason: String(plan.visual_reason || ''),
+    visual_prompt: String(plan.visual_prompt || ''),
+  };
+}
+
+async function generateLessonMdx(lesson, assetPlan, brain, repairFeedback = '') {
   const systemPrompt = [
     'You are the Product From Scratch autonomous Content Engine.',
     'Return ONLY the raw MDX file starting with --- YAML frontmatter ---. No outer markdown code fence.',
   ].join('\n');
 
   const userPrompt = `
-Draft the complete lesson.mdx for:
+Draft a punchy Uxcel-style micro-lesson.mdx for:
 ${JSON.stringify(lesson, null, 2)}
 
 ### Skill: lesson-writer
@@ -109,13 +145,15 @@ ${brain.schemas.lesson}
   summary: "<1-2 sentence summary>"
   estimated_minutes: ${lesson.estimated_minutes}
   difficulty: "${lesson.difficulty}"
-  concepts_introduced: ["<2-4 concise concepts>"]
+  concepts_introduced: ["<2-3 concise concepts>"]
   prerequisite_lesson_ids: ${JSON.stringify(lesson.prerequisite_lesson_ids)}
-  has_interactive_flow: true
-  has_quiz: true
-  has_artifact: true
-- Follow the Failure-First Loop: Broken Product Case, Interactive Flow/Simulator Hook, Mental Model, Real-World Teardown, Ship Artifact.
-- Keep paragraphs short (2-4 lines max) and include <DepthToggle> blocks (beginner, practitioner, staff).
+  has_interactive_flow: ${assetPlan.include_sim}
+  has_quiz: ${assetPlan.include_quiz}
+  has_artifact: ${assetPlan.include_artifact}
+- 1 lesson = 1 failure mode + 1 mental model + 1 concrete takeaway (~60-90 words max per section).
+- Do NOT include a duplicate # H1 title in the MDX body; start sections at ##.
+- Do NOT use <DepthToggle> or raw ## Quick Check markdown quiz lists.
+- Use native Fumadocs components (<Callout>, <Tabs>/<Tab>, <Steps>/<Step>, and at most 1-2 <Accordions><Accordion title="Go Deeper">).
 ${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
 `.trim();
 
@@ -127,44 +165,65 @@ ${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THES
     .trim();
 }
 
-async function generateCheatsheetAndArtifact(lesson, lessonMdx, brain, repairFeedback = '') {
+async function generateCheatsheet(lesson, lessonMdx, brain, repairFeedback = '') {
   const systemPrompt = [
-    'You are the Product From Scratch cheatsheet and artifact builder.',
-    'Return ONLY valid JSON with keys: "cheatsheet_md", "artifact_md".',
-    'Do not wrap with commentary outside the JSON.',
+    'You are the Product From Scratch cheatsheet builder.',
+    'Return ONLY valid JSON with key: "cheatsheet_md".',
   ].join('\n');
 
   const userPrompt = `
-Generate the 1-page cheatsheet and reusable workplace artifact for:
+Generate the 1-page cheatsheet.md for:
 ${JSON.stringify(lesson, null, 2)}
 
 ### Lesson Context
-${lessonMdx.slice(0, 1500)}
+${lessonMdx.slice(0, 1400)}
 
 ### Skill: quiz-and-cheatsheet
 ${brain.skills.quizAndCheatsheet}
 
-### Memory: style-instincts.md
-${brain.memory.styleInstincts}
-
 ### Requirements
-1. "cheatsheet_md": Must include "# ${lesson.title} — 1-Page Field Card", "## Core Mental Model", "## 3 Red Flags to Watch For", "## Quick Action Checklist".
-2. "artifact_md": Must include YAML frontmatter (id, title, type, role_tags) and sections "## When to Use", "## Template", "## Worked Example".
-${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
+- "cheatsheet_md": Must include "# ${lesson.title} — 1-Page Field Card", "## Core Mental Model", "## 3 Red Flags to Watch For", "## Quick Action Checklist" (with - [ ] items).
+${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
 `.trim();
 
   const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.5, maxTokens: 8192, jsonMode: true });
-  return extractJson(raw);
+  return extractJson(raw).cheatsheet_md;
 }
 
-async function generateProseBundle(lesson, brain, repairFeedback = '') {
-  const lessonMdx = await generateLessonMdx(lesson, brain, repairFeedback);
-  const { cheatsheet_md, artifact_md } = await generateCheatsheetAndArtifact(
-    lesson,
-    lessonMdx,
-    brain,
-    repairFeedback
-  );
+async function generateArtifact(lesson, lessonMdx, brain, repairFeedback = '') {
+  const systemPrompt = [
+    'You are the Product From Scratch workplace artifact builder.',
+    'Return ONLY valid JSON with key: "artifact_md".',
+  ].join('\n');
+
+  const userPrompt = `
+Generate a copy-ready artifact.md for:
+${JSON.stringify(lesson, null, 2)}
+
+### Lesson Context
+${lessonMdx.slice(0, 1400)}
+
+### Skill: quiz-and-cheatsheet
+${brain.skills.quizAndCheatsheet}
+
+### Requirements
+- "artifact_md": Must include YAML frontmatter (id, title, type, role_tags) and sections "## When to Use", "## Template", "## Worked Example".
+${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
+`.trim();
+
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.5, maxTokens: 8192, jsonMode: true });
+  return extractJson(raw).artifact_md;
+}
+
+async function generateProseBundle(lesson, assetPlan, brain, repairFeedback = '') {
+  const lessonMdx = await generateLessonMdx(lesson, assetPlan, brain, repairFeedback);
+  const cheatsheet_md = assetPlan.include_cheatsheet
+    ? await generateCheatsheet(lesson, lessonMdx, brain, repairFeedback)
+    : null;
+  const artifact_md = assetPlan.include_artifact
+    ? await generateArtifact(lesson, lessonMdx, brain, repairFeedback)
+    : null;
+
   return {
     lesson_mdx: lessonMdx,
     cheatsheet_md,
@@ -292,17 +351,10 @@ ${brain.memory.styleInstincts}
 --- lesson.mdx ---
 ${proseBundle.lesson_mdx}
 
---- cheatsheet.md ---
-${proseBundle.cheatsheet_md}
-
---- artifact.md ---
-${proseBundle.artifact_md}
-
---- sim-config.json ---
-${JSON.stringify(interactiveBundle.sim_config, null, 2)}
-
---- quiz.json ---
-${JSON.stringify(interactiveBundle.quiz, null, 2)}
+${proseBundle.cheatsheet_md ? `--- cheatsheet.md ---\n${proseBundle.cheatsheet_md}\n` : ''}
+${proseBundle.artifact_md ? `--- artifact.md ---\n${proseBundle.artifact_md}\n` : ''}
+${interactiveBundle.sim_config ? `--- sim-config.json ---\n${JSON.stringify(interactiveBundle.sim_config, null, 2)}\n` : ''}
+${interactiveBundle.quiz ? `--- quiz.json ---\n${JSON.stringify(interactiveBundle.quiz, null, 2)}\n` : ''}
 
 Output JSON with lesson_id: "${lesson.id}", critic_model: "${brain.config.api.critic_model}", total_score, breakdown (hook_clarity, accuracy_depth, voice_micro_learning, quiz_diagram_artifact, schema_compliance), verdict ("PASS" if total_score >= ${brain.config.min_critic_score} else "FAIL"), and actionable_fixes.
 `.trim();
@@ -311,31 +363,53 @@ Output JSON with lesson_id: "${lesson.id}", critic_model: "${brain.config.api.cr
   return extractJson(raw);
 }
 
-function writeLessonBundle(lesson, proseBundle, interactiveBundle, criticReport) {
+function writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, criticReport) {
   const targetDir = path.resolve(ROOT, lesson.target_path);
   const diagramsDir = path.join(ROOT, 'public', 'diagrams');
   fs.mkdirSync(targetDir, { recursive: true });
   fs.mkdirSync(diagramsDir, { recursive: true });
 
-  const files = {
-    lessonMdx: path.join(targetDir, 'lesson.mdx'),
-    simConfig: path.join(targetDir, 'sim-config.json'),
-    quiz: path.join(targetDir, 'quiz.json'),
-    cheatsheet: path.join(targetDir, 'cheatsheet.md'),
-    artifact: path.join(targetDir, 'artifact.md'),
-    criticReport: path.join(targetDir, 'critic-report.json'),
-    diagramSvg: path.join(diagramsDir, `${lesson.slug}.svg`),
-  };
+  const written = [];
 
-  fs.writeFileSync(files.lessonMdx, `${proseBundle.lesson_mdx.trim()}\n`, 'utf8');
-  fs.writeFileSync(files.cheatsheet, `${proseBundle.cheatsheet_md.trim()}\n`, 'utf8');
-  fs.writeFileSync(files.artifact, `${proseBundle.artifact_md.trim()}\n`, 'utf8');
-  fs.writeFileSync(files.simConfig, `${JSON.stringify(interactiveBundle.sim_config, null, 2)}\n`, 'utf8');
-  fs.writeFileSync(files.quiz, `${JSON.stringify(interactiveBundle.quiz, null, 2)}\n`, 'utf8');
-  fs.writeFileSync(files.criticReport, `${JSON.stringify(criticReport, null, 2)}\n`, 'utf8');
-  fs.writeFileSync(files.diagramSvg, `${interactiveBundle.diagram_svg.trim()}\n`, 'utf8');
+  const lessonMdxPath = path.join(targetDir, 'lesson.mdx');
+  fs.writeFileSync(lessonMdxPath, `${proseBundle.lesson_mdx.trim()}\n`, 'utf8');
+  written.push(lessonMdxPath);
 
-  return Object.values(files).map((f) => path.relative(ROOT, f));
+  const assetPlanPath = path.join(targetDir, 'asset-plan.json');
+  fs.writeFileSync(assetPlanPath, `${JSON.stringify(assetPlan, null, 2)}\n`, 'utf8');
+  written.push(assetPlanPath);
+
+  if (proseBundle.cheatsheet_md) {
+    const p = path.join(targetDir, 'cheatsheet.md');
+    fs.writeFileSync(p, `${proseBundle.cheatsheet_md.trim()}\n`, 'utf8');
+    written.push(p);
+  }
+  if (proseBundle.artifact_md) {
+    const p = path.join(targetDir, 'artifact.md');
+    fs.writeFileSync(p, `${proseBundle.artifact_md.trim()}\n`, 'utf8');
+    written.push(p);
+  }
+  if (interactiveBundle.sim_config) {
+    const p = path.join(targetDir, 'sim-config.json');
+    fs.writeFileSync(p, `${JSON.stringify(interactiveBundle.sim_config, null, 2)}\n`, 'utf8');
+    written.push(p);
+  }
+  if (interactiveBundle.quiz) {
+    const p = path.join(targetDir, 'quiz.json');
+    fs.writeFileSync(p, `${JSON.stringify(interactiveBundle.quiz, null, 2)}\n`, 'utf8');
+    written.push(p);
+  }
+  if (interactiveBundle.diagram_svg) {
+    const p = path.join(diagramsDir, `${lesson.slug}.svg`);
+    fs.writeFileSync(p, `${interactiveBundle.diagram_svg.trim()}\n`, 'utf8');
+    written.push(p);
+  }
+
+  const criticPath = path.join(targetDir, 'critic-report.json');
+  fs.writeFileSync(criticPath, `${JSON.stringify(criticReport, null, 2)}\n`, 'utf8');
+  written.push(criticPath);
+
+  return written.map((f) => path.relative(ROOT, f));
 }
 
 async function main() {
@@ -378,16 +452,25 @@ async function main() {
   let lastCritic = null;
   let writtenFiles = [];
 
+  const assetPlan = await planLessonAssets(lesson, brain);
+  console.log('[generate-lesson] Asset plan:', JSON.stringify(assetPlan));
+
   for (let attempt = 0; attempt <= maxRepairs; attempt += 1) {
     console.log(`\n[generate-lesson] Generating "${lesson.id}" (attempt ${attempt + 1}/${maxRepairs + 1})...`);
-    const proseBundle = await generateProseBundle(lesson, brain, repairFeedback);
-    const sim_config = await generateSimConfig(lesson, proseBundle, brain, repairFeedback);
-    const quiz = await generateQuiz(lesson, proseBundle, brain, repairFeedback);
-    const diagram_svg = await generateDiagramSvg(lesson, proseBundle, brain, repairFeedback);
+    const proseBundle = await generateProseBundle(lesson, assetPlan, brain, repairFeedback);
+    const sim_config = assetPlan.include_sim
+      ? await generateSimConfig(lesson, proseBundle, brain, repairFeedback)
+      : null;
+    const quiz = assetPlan.include_quiz
+      ? await generateQuiz(lesson, proseBundle, brain, repairFeedback)
+      : null;
+    const diagram_svg = assetPlan.visual_type !== 'none'
+      ? await generateDiagramSvg(lesson, proseBundle, brain, repairFeedback)
+      : null;
     const interactiveBundle = { sim_config, quiz, diagram_svg };
     lastCritic = await gradeBundle(lesson, proseBundle, interactiveBundle, brain);
 
-    writtenFiles = writeLessonBundle(lesson, proseBundle, interactiveBundle, lastCritic);
+    writtenFiles = writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, lastCritic);
     lastValidation = runValidator(lesson.target_path);
 
     const criticPassed =

@@ -16,10 +16,10 @@
       "minItems": 1,
       "items": {
         "type": "object",
-        "required": ["id", "scenario", "prompt", "options"],
+        "required": ["id", "prompt", "options"],
         "properties": {
           "id": { "type": "string" },
-          "scenario": { "type": "string" },
+          "scenario": { "type": ["string", "null"] },
           "prompt": { "type": "string" },
           "options": {
             "type": "array",

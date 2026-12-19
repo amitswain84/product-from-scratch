@@ -13,10 +13,6 @@ const DIAGRAMS_DIR = path.join(ROOT, 'public', 'diagrams');
 
 const REQUIRED_LESSON_FILES = [
   'lesson.mdx',
-  'sim-config.json',
-  'quiz.json',
-  'cheatsheet.md',
-  'artifact.md',
   'critic-report.json',
 ];
 
@@ -157,6 +153,16 @@ function validateLessonBundle(bundleDir, validators) {
         errors.push(
           ...formatAjvErrors(validators.lesson.errors).map((e) => `lesson.mdx frontmatter: ${e}`)
         );
+      }
+      const bodyTrimmed = parsed.content.trimStart();
+      if (/^#\s+/.test(bodyTrimmed)) {
+        console.warn(`WARN (${relDir}): lesson.mdx starts with a duplicate # H1 heading`);
+      }
+      if (/^##\s+Quick Check/im.test(parsed.content)) {
+        console.warn(`WARN (${relDir}): lesson.mdx contains a raw ## Quick Check section`);
+      }
+      if (parsed.content.includes('<DepthToggle')) {
+        console.log(`NOTE (${relDir}): lesson.mdx uses legacy <DepthToggle> (will be retired on regeneration)`);
       }
     } catch (err) {
       errors.push(`lesson.mdx: failed to parse frontmatter (${err.message})`);
