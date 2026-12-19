@@ -1,0 +1,21 @@
+{
+  "lessons_per_day": 4,
+  "auto_publish_after_hours": 24,
+  "min_critic_score": 85,
+  "max_repair_attempts": 2,
+  "atomic_commits_per_lesson": 6,
+  "api": {
+    "provider": "nvidia-nim",
+    "base_url": "https://integrate.api.nvidia.com/v1",
+    "writer_model": "nvidia/llama-3.3-nemotron-super-49b-v1",
+    "critic_model": "deepseek-ai/deepseek-r1",
+    "max_retries": 3,
+    "retry_backoff_seconds": [15, 45, 90]
+  },
+  "write_zones": ["content/", "public/diagrams/", ".ai/memory/"],
+  "labels": {
+    "draft": "ai-draft",
+    "awaiting_review": "awaiting-review",
+    "needs_fix": "needs-human-fix"
+  }
+}
