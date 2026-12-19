@@ -1,0 +1,14 @@
+{
+  "lesson_id": "pf-01-02",
+  "critic_model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "total_score": 93,
+  "breakdown": {
+    "hook_clarity": 18,
+    "accuracy_depth": 23,
+    "voice_micro_learning": 18,
+    "quiz_diagram_artifact": 19,
+    "schema_compliance": 15
+  },
+  "verdict": "PASS",
+  "actionable_fixes": []
+}

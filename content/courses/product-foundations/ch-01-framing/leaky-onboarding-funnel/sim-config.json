@@ -1,0 +1,171 @@
+{
+  "lesson_id": "pf-01-02",
+  "mode": "step-flow",
+  "title": "Debugging a Leaky Onboarding Funnel",
+  "metrics": [
+    {
+      "id": "signup_count",
+      "label": "Signups",
+      "unit": "users"
+    },
+    {
+      "id": "integration_count",
+      "label": "Integration Connected",
+      "unit": "users"
+    },
+    {
+      "id": "invite_count",
+      "label": "Teammates Invited",
+      "unit": "users"
+    },
+    {
+      "id": "project_count",
+      "label": "Projects Created",
+      "unit": "users"
+    },
+    {
+      "id": "setup_complete_count",
+      "label": "Setup Complete",
+      "unit": "users"
+    },
+    {
+      "id": "week2_retention",
+      "label": "Week 2 Retention",
+      "unit": "users"
+    },
+    {
+      "id": "activation_rate",
+      "label": "Activation Rate",
+      "unit": "percent"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "signup",
+      "label": "Signup",
+      "type": "entry"
+    },
+    {
+      "id": "integration",
+      "label": "Connect Integration",
+      "type": "step"
+    },
+    {
+      "id": "invite",
+      "label": "Invite Teammates",
+      "type": "step"
+    },
+    {
+      "id": "project",
+      "label": "Create First Project",
+      "type": "step"
+    },
+    {
+      "id": "setup_complete",
+      "label": "Finish Setup",
+      "type": "milestone"
+    },
+    {
+      "id": "retained",
+      "label": "Return Week 2",
+      "type": "outcome"
+    }
+  ],
+  "edges": [
+    {
+      "from": "signup",
+      "to": "integration",
+      "label": "Connect Integration"
+    },
+    {
+      "from": "integration",
+      "to": "invite",
+      "label": "Invite Teammates"
+    },
+    {
+      "from": "invite",
+      "to": "project",
+      "label": "Create Project"
+    },
+    {
+      "from": "project",
+      "to": "setup_complete",
+      "label": "Finish Setup"
+    },
+    {
+      "from": "setup_complete",
+      "to": "retained",
+      "label": "Return Week 2"
+    }
+  ],
+  "steps": [
+    {
+      "step_number": 1,
+      "title": "Leak 1: Signup to Integration",
+      "explanation": "4,000 users sign up weekly, but 40% drop off before connecting their first integration. This is the first major decision point in the activation funnel.",
+      "active_node_ids": [
+        "signup",
+        "integration"
+      ],
+      "active_edge_ids": [
+        "signup-integration"
+      ],
+      "metric_values": {
+        "signup_count": 4000,
+        "integration_count": 2400
+      }
+    },
+    {
+      "step_number": 2,
+      "title": "Leak 2: Integration to Invite",
+      "explanation": "Of users who connect an integration, 35% drop off before inviting teammates. Collaboration is a key driver of time-to-value.",
+      "active_node_ids": [
+        "integration",
+        "invite"
+      ],
+      "active_edge_ids": [
+        "integration-invite"
+      ],
+      "metric_values": {
+        "integration_count": 2400,
+        "invite_count": 1560
+      }
+    },
+    {
+      "step_number": 3,
+      "title": "Leak 3: Invite to Project & Setup",
+      "explanation": "25% drop off between inviting teammates and creating a first project. Only 620 of 4,000 signups finish setup, revealing a shallow onboarding path.",
+      "active_node_ids": [
+        "invite",
+        "project",
+        "setup_complete"
+      ],
+      "active_edge_ids": [
+        "invite-project",
+        "project-setup_complete"
+      ],
+      "metric_values": {
+        "invite_count": 1560,
+        "project_count": 1170,
+        "setup_complete_count": 620
+      }
+    },
+    {
+      "step_number": 4,
+      "title": "Activation & Week 2 Retention",
+      "explanation": "Just 310 users return in week two. Calculate activation rate (core action within 7 days ÷ total signups) and segment by source to prioritize fixes.",
+      "active_node_ids": [
+        "setup_complete",
+        "retained"
+      ],
+      "active_edge_ids": [
+        "setup_complete-retained"
+      ],
+      "metric_values": {
+        "setup_complete_count": 620,
+        "week2_retention": 310,
+        "activation_rate": "15.5%"
+      }
+    }
+  ]
+}
