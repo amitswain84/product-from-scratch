@@ -1,0 +1,131 @@
+{
+  "id": "pf-01-02-quiz",
+  "scope": "lesson",
+  "target_id": "pf-01-02",
+  "questions": [
+    {
+      "id": "pf-01-02-q1",
+      "scenario": "TaskFlow signs up 4,000 users weekly. Only 620 finish setup, and 310 return in week two. The product manager needs to report activation rate to leadership.",
+      "prompt": "Which calculation best represents TaskFlow's activation rate, according to the lesson's definition?",
+      "options": [
+        {
+          "id": "pf-01-02-q1-a",
+          "text": "Users who complete the core action within 7 days divided by total signups.",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "pf-01-02-q1-b",
+          "text": "Users who finish setup divided by total signups (620 / 4,000).",
+          "is_correct": false,
+          "tempting_wrong_reason": "Finishing setup is a proxy, but activation specifically measures completion of the core action within a time window, not just setup completion."
+        },
+        {
+          "id": "pf-01-02-q1-c",
+          "text": "Users who return in week two divided by users who finished setup (310 / 620).",
+          "is_correct": false,
+          "tempting_wrong_reason": "That measures retention among activated users, not activation rate among all signups."
+        },
+        {
+          "id": "pf-01-02-q1-d",
+          "text": "Total signups divided by users who finish setup (4,000 / 620).",
+          "is_correct": false,
+          "tempting_wrong_reason": "The formula is inverted; activation rate is a conversion ratio, not a multiplier."
+        }
+      ]
+    },
+    {
+      "id": "pf-01-02-q2",
+      "scenario": "TaskFlow's current onboarding is a linear product tour that walks every new user through all features. The team wants to reduce drop-off.",
+      "prompt": "Why should the team treat onboarding as a conversion funnel instead of a product tour?",
+      "options": [
+        {
+          "id": "pf-01-02-q2-a",
+          "text": "A funnel exposes specific decision points where users drop off, so fixes can be targeted at each leak.",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "pf-01-02-q2-b",
+          "text": "Product tours ensure users see every feature, which guarantees higher activation.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Feature exposure does not equal activation; tours often overwhelm users and provide no drop-off data."
+        },
+        {
+          "id": "pf-01-02-q2-c",
+          "text": "Funnels require less engineering effort than building and maintaining product tours.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Funnels need instrumentation and analytics; they are not inherently cheaper to build."
+        },
+        {
+          "id": "pf-01-02-q2-d",
+          "text": "Product tours are better for mobile users, while funnels only work on desktop.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Funnel analysis works across platforms; device type does not determine whether onboarding is a funnel."
+        }
+      ]
+    },
+    {
+      "id": "pf-01-02-q3",
+      "scenario": "Analysis shows organic users activate at twice the rate of users from paid ads. Leadership wants to know what to do next.",
+      "prompt": "What should the product team do first after discovering this activation gap by acquisition source?",
+      "options": [
+        {
+          "id": "pf-01-02-q3-a",
+          "text": "Segment the funnel by acquisition source and identify where paid users drop off disproportionately.",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "pf-01-02-q3-b",
+          "text": "Cut the paid ad budget immediately because those users are low quality.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Cutting budget stops learning; the gap may come from ad messaging mismatch or onboarding friction, not user quality."
+        },
+        {
+          "id": "pf-01-02-q3-c",
+          "text": "Redesign the entire onboarding tour for all users to close the gap.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Organic users are already activating well; a blanket redesign wastes effort on users who do not need it."
+        },
+        {
+          "id": "pf-01-02-q3-d",
+          "text": "Send more reminder emails to paid users to finish setup.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Email reminders do not fix in-product friction at the actual drop-off points."
+        }
+      ]
+    },
+    {
+      "id": "pf-01-02-q4",
+      "scenario": "TaskFlow users drop at three points: connecting the first integration (40%), inviting teammates (35%), and creating the first project (25%). The team can only fix one this sprint.",
+      "prompt": "Which drop-off point should the team prioritize first based on the funnel data?",
+      "options": [
+        {
+          "id": "pf-01-02-q4-a",
+          "text": "Connecting the first integration, because it has the highest drop-off and likely blocks users from reaching later steps.",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "pf-01-02-q4-b",
+          "text": "Creating the first project, because it is the core value moment of the product.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Core value matters, but if users leak out earlier, they never reach project creation to experience it."
+        },
+        {
+          "id": "pf-01-02-q4-c",
+          "text": "Inviting teammates, because social features drive long-term retention.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Retention is important, but fixing a mid-funnel leak does not help users who drop before reaching it."
+        },
+        {
+          "id": "pf-01-02-q4-d",
+          "text": "All three simultaneously to maximize overall impact.",
+          "is_correct": false,
+          "tempting_wrong_reason": "Spreading resources across all leaks usually means none get fixed properly; prioritize the largest leak first."
+        }
+      ]
+    }
+  ]
+}
