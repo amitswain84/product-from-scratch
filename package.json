@@ -11,7 +11,8 @@
     "check:locks": "node scripts/check-path-locks.mjs",
     "sync:context": "node scripts/sync-context.mjs",
     "select:lesson": "node scripts/select-next-lesson.mjs",
-    "generate:lesson": "node scripts/generate-lesson.mjs"
+    "generate:lesson": "node scripts/generate-lesson.mjs",
+    "publish:pr": "node scripts/publish-lesson-pr.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",
