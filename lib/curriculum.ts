@@ -1,0 +1,157 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import * as yaml from 'js-yaml';
+
+const ROOT = process.cwd();
+const CURRICULUM_PATH = path.join(ROOT, '.ai', 'curriculum.yaml');
+
+export interface CurriculumLesson {
+  id: string;
+  slug: string;
+  title: string;
+  difficulty: 'beginner' | 'practitioner' | 'staff';
+  estimated_minutes: number;
+  status: string;
+  priority: number;
+  prerequisite_lesson_ids: string[];
+  target_path: string;
+}
+
+export interface CurriculumChapter {
+  id: string;
+  title: string;
+  lessons: CurriculumLesson[];
+}
+
+export interface CurriculumCourse {
+  id: string;
+  slug: string;
+  title: string;
+  role_tags: string[];
+  chapters: CurriculumChapter[];
+}
+
+export interface CurriculumPath {
+  id: string;
+  title: string;
+  skill_path_ids?: string[];
+  course_ids: string[];
+  capstone_id?: string;
+}
+
+export interface CurriculumData {
+  version: string;
+  career_paths: CurriculumPath[];
+  skill_paths: CurriculumPath[];
+  courses: CurriculumCourse[];
+  case_studies?: Array<{ id: string; title: string; status: string }>;
+  capstones?: Array<{ id: string; title: string; status: string }>;
+}
+
+export interface SimConfigData {
+  lesson_id: string;
+  mode: 'step-flow' | 'scrolly-stack';
+  title: string;
+  metrics: Array<{ id: string; label: string; unit: string }>;
+  nodes: Array<{ id: string; label: string; type: string }>;
+  edges: Array<{ from: string; to: string; label: string }>;
+  steps: Array<{
+    step_number: number;
+    title: string;
+    explanation: string;
+    active_node_ids: string[];
+    active_edge_ids: string[];
+    metric_values: Record<string, number | string>;
+  }>;
+}
+
+export interface QuizOption {
+  id: string;
+  text: string;
+  is_correct: boolean;
+  tempting_wrong_reason: string | null;
+}
+
+export interface QuizQuestion {
+  id: string;
+  scenario: string;
+  prompt: string;
+  options: QuizOption[];
+}
+
+export interface QuizData {
+  id: string;
+  scope: 'lesson' | 'chapter' | 'course_exam';
+  target_id: string;
+  questions: QuizQuestion[];
+}
+
+export interface CriticReportData {
+  lesson_id: string;
+  critic_model: string;
+  total_score: number;
+  breakdown: {
+    hook_clarity: number;
+    accuracy_depth: number;
+    voice_micro_learning: number;
+    quiz_diagram_artifact: number;
+    schema_compliance: number;
+  };
+  verdict: 'PASS' | 'FAIL';
+  actionable_fixes: string[];
+}
+
+export interface LessonBundleAssets {
+  simConfig: SimConfigData | null;
+  quiz: QuizData | null;
+  cheatsheet: string | null;
+  artifact: string | null;
+  criticReport: CriticReportData | null;
+  diagramUrl: string | null;
+}
+
+function readJsonSafe<T>(filePath: string): T | null {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+function readTextSafe(filePath: string): string | null {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    return fs.readFileSync(filePath, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+export function loadCurriculum(): CurriculumData {
+  if (!fs.existsSync(CURRICULUM_PATH)) {
+    return {
+      version: '0.0',
+      career_paths: [],
+      skill_paths: [],
+      courses: [],
+    };
+  }
+  const raw = fs.readFileSync(CURRICULUM_PATH, 'utf8');
+  return yaml.load(raw) as CurriculumData;
+}
+
+export function loadLessonAssets(targetPath: string, lessonSlug?: string): LessonBundleAssets {
+  const absDir = path.resolve(ROOT, targetPath);
+  const slug = lessonSlug || path.basename(absDir);
+  const svgPath = path.join(ROOT, 'public', 'diagrams', `${slug}.svg`);
+
+  return {
+    simConfig: readJsonSafe<SimConfigData>(path.join(absDir, 'sim-config.json')),
+    quiz: readJsonSafe<QuizData>(path.join(absDir, 'quiz.json')),
+    cheatsheet: readTextSafe(path.join(absDir, 'cheatsheet.md')),
+    artifact: readTextSafe(path.join(absDir, 'artifact.md')),
+    criticReport: readJsonSafe<CriticReportData>(path.join(absDir, 'critic-report.json')),
+    diagramUrl: fs.existsSync(svgPath) ? `/diagrams/${slug}.svg` : null,
+  };
+}
