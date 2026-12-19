@@ -1,0 +1,126 @@
+name: Auto-Publish AI PRs
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      min_age_hours:
+        description: "Override minimum PR age in hours (defaults to engine-config.json)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check and auto-publish eligible AI PRs
+        uses: actions/github-script@v7
+        env:
+          INPUT_MIN_AGE_HOURS: ${{ inputs.min_age_hours }}
+        with:
+          script: |
+            const fs = require('fs');
+            const config = JSON.parse(fs.readFileSync('.ai/engine-config.json', 'utf8'));
+
+            const overrideHours = process.env.INPUT_MIN_AGE_HOURS?.trim();
+            const minAgeHours = overrideHours ? Number(overrideHours) : Number(config.auto_publish_after_hours ?? 24);
+            const draftLabel = config.labels?.draft || 'ai-draft';
+            const needsFixLabel = config.labels?.needs_fix || 'needs-human-fix';
+
+            const { owner, repo } = context.repo;
+            const prs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              base: 'main',
+              per_page: 100,
+            });
+
+            const now = Date.now();
+
+            for (const pr of prs) {
+              const headRef = pr.head?.ref || '';
+              if (!headRef.startsWith('ai/')) {
+                core.info(`Skipping PR #${pr.number} (${headRef}): branch does not start with ai/`);
+                continue;
+              }
+
+              const labelNames = new Set((pr.labels || []).map((l) => l.name));
+              if (!labelNames.has(draftLabel)) {
+                core.info(`Skipping PR #${pr.number}: missing "${draftLabel}" label`);
+                continue;
+              }
+              if (labelNames.has(needsFixLabel)) {
+                core.info(`Skipping PR #${pr.number}: has "${needsFixLabel}" label`);
+                continue;
+              }
+
+              const ageHours = (now - new Date(pr.created_at).getTime()) / (1000 * 60 * 60);
+              if (ageHours < minAgeHours) {
+                core.info(`Skipping PR #${pr.number}: age ${ageHours.toFixed(1)}h < ${minAgeHours}h`);
+                continue;
+              }
+
+              // Check commit statuses and check-runs on pr.head.sha
+              const { data: checkRunsData } = await github.rest.checks.listForRef({
+                owner,
+                repo,
+                ref: pr.head.sha,
+              });
+              const checkRuns = checkRunsData.check_runs || [];
+              const hasBlockingCheckRun = checkRuns.some(
+                (cr) => cr.status !== 'completed' || !['success', 'neutral', 'skipped'].includes(cr.conclusion)
+              );
+              if (hasBlockingCheckRun) {
+                core.info(`Skipping PR #${pr.number}: pending or failing check-run`);
+                continue;
+              }
+
+              const { data: combinedStatus } = await github.rest.repos.getCombinedStatusForRef({
+                owner,
+                repo,
+                ref: pr.head.sha,
+              });
+              if (combinedStatus.total_count > 0 && combinedStatus.state !== 'success') {
+                core.info(`Skipping PR #${pr.number}: combined commit status is "${combinedStatus.state}"`);
+                continue;
+              }
+
+              if (pr.draft) {
+                await github.graphql(
+                  `mutation($id: ID!) {
+                    markPullRequestReadyForReview(input: { pullRequestId: $id }) {
+                      pullRequest { id isDraft }
+                    }
+                  }`,
+                  { id: pr.node_id }
+                );
+                core.info(`Marked PR #${pr.number} ready for review.`);
+              }
+
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pr.number,
+                body: `Auto-published after the ${minAgeHours}-hour review window expired with all checks passing.`,
+              });
+
+              await github.rest.pulls.merge({
+                owner,
+                repo,
+                pull_number: pr.number,
+                merge_method: 'squash',
+              });
+
+              core.info(`Merged PR #${pr.number} (${headRef}).`);
+            }
