@@ -77,22 +77,18 @@ function runValidator(targetPath) {
   }
 }
 
-async function generateProseBundle(lesson, brain, repairFeedback = '') {
+async function generateLessonMdx(lesson, brain, repairFeedback = '') {
   const systemPrompt = [
     'You are the Product From Scratch autonomous Content Engine.',
-    'Return ONLY valid JSON with keys: "lesson_mdx", "cheatsheet_md", "artifact_md".',
-    'Do not wrap with commentary outside the JSON.',
+    'Return ONLY the raw MDX file starting with --- YAML frontmatter ---. No outer markdown code fence.',
   ].join('\n');
 
   const userPrompt = `
-Generate the MDX lesson, 1-page cheatsheet, and reusable workplace artifact for:
+Draft the complete lesson.mdx for:
 ${JSON.stringify(lesson, null, 2)}
 
 ### Skill: lesson-writer
 ${brain.skills.lessonWriter}
-
-### Skill: quiz-and-cheatsheet
-${brain.skills.quizAndCheatsheet}
 
 ### Memory: covered-concepts.json
 ${JSON.stringify(brain.memory.coveredConcepts)}
@@ -104,51 +100,171 @@ ${brain.memory.styleInstincts}
 ${brain.schemas.lesson}
 
 ### Requirements
-1. "lesson_mdx": Must start with valid YAML frontmatter matching lesson.schema.json (id: "${lesson.id}", course_id: "${lesson.course_id}", chapter_id: "${lesson.chapter_id}", slug: "${lesson.slug}", title: "${lesson.title}", estimated_minutes: ${lesson.estimated_minutes}, difficulty: "${lesson.difficulty}", prerequisite_lesson_ids: ${JSON.stringify(lesson.prerequisite_lesson_ids)}, has_interactive_flow: true, has_quiz: true, has_artifact: true). Body must follow the Failure-First Loop with short 2-4 line paragraphs and <DepthToggle> sections.
-2. "cheatsheet_md": Must include "# ${lesson.title} — 1-Page Field Card", "## Core Mental Model", "## 3 Red Flags to Watch For", "## Quick Action Checklist".
-3. "artifact_md": Must include YAML frontmatter (id, title, type, role_tags) and sections "## When to Use", "## Template", "## Worked Example".
+- Start on line 1 with --- and valid YAML frontmatter matching lesson.schema.json:
+  id: "${lesson.id}"
+  course_id: "${lesson.course_id}"
+  chapter_id: "${lesson.chapter_id}"
+  slug: "${lesson.slug}"
+  title: "${lesson.title}"
+  summary: "<1-2 sentence summary>"
+  estimated_minutes: ${lesson.estimated_minutes}
+  difficulty: "${lesson.difficulty}"
+  concepts_introduced: ["<2-4 concise concepts>"]
+  prerequisite_lesson_ids: ${JSON.stringify(lesson.prerequisite_lesson_ids)}
+  has_interactive_flow: true
+  has_quiz: true
+  has_artifact: true
+- Follow the Failure-First Loop: Broken Product Case, Interactive Flow/Simulator Hook, Mental Model, Real-World Teardown, Ship Artifact.
+- Keep paragraphs short (2-4 lines max) and include <DepthToggle> blocks (beginner, practitioner, staff).
 ${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
 `.trim();
 
-  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.6, maxTokens: 4096 });
-  return extractJson(raw);
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.6, maxTokens: 8192 });
+  return raw
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/^```(?:mdx|markdown)?\s*\n?/i, '')
+    .replace(/\n?```\s*$/i, '')
+    .trim();
 }
 
-async function generateInteractiveBundle(lesson, proseBundle, brain, repairFeedback = '') {
+async function generateCheatsheetAndArtifact(lesson, lessonMdx, brain, repairFeedback = '') {
   const systemPrompt = [
-    'You are the Product From Scratch diagram and quiz builder.',
-    'Return ONLY valid JSON with keys: "sim_config", "quiz", "diagram_svg".',
+    'You are the Product From Scratch cheatsheet and artifact builder.',
+    'Return ONLY valid JSON with keys: "cheatsheet_md", "artifact_md".',
     'Do not wrap with commentary outside the JSON.',
   ].join('\n');
 
   const userPrompt = `
-Generate the interactive simulator config, scenario micro-quiz, and clean monochromatic SVG diagram for:
+Generate the 1-page cheatsheet and reusable workplace artifact for:
 ${JSON.stringify(lesson, null, 2)}
 
-### Lesson Summary Context
-${proseBundle.lesson_mdx.slice(0, 1800)}
-
-### Skill: diagram-builder
-${brain.skills.diagramBuilder}
+### Lesson Context
+${lessonMdx.slice(0, 1500)}
 
 ### Skill: quiz-and-cheatsheet
 ${brain.skills.quizAndCheatsheet}
 
+### Memory: style-instincts.md
+${brain.memory.styleInstincts}
+
+### Requirements
+1. "cheatsheet_md": Must include "# ${lesson.title} — 1-Page Field Card", "## Core Mental Model", "## 3 Red Flags to Watch For", "## Quick Action Checklist".
+2. "artifact_md": Must include YAML frontmatter (id, title, type, role_tags) and sections "## When to Use", "## Template", "## Worked Example".
+${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
+`.trim();
+
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.5, maxTokens: 8192, jsonMode: true });
+  return extractJson(raw);
+}
+
+async function generateProseBundle(lesson, brain, repairFeedback = '') {
+  const lessonMdx = await generateLessonMdx(lesson, brain, repairFeedback);
+  const { cheatsheet_md, artifact_md } = await generateCheatsheetAndArtifact(
+    lesson,
+    lessonMdx,
+    brain,
+    repairFeedback
+  );
+  return {
+    lesson_mdx: lessonMdx,
+    cheatsheet_md,
+    artifact_md,
+  };
+}
+
+async function generateSimConfig(lesson, proseBundle, brain, repairFeedback = '') {
+  const systemPrompt = [
+    'You are the Product From Scratch interactive simulator builder.',
+    'Return ONLY valid JSON matching sim-config.schema.json.',
+    'Do not wrap with commentary outside the JSON.',
+  ].join('\n');
+
+  const userPrompt = `
+Generate sim-config.json for:
+${JSON.stringify(lesson, null, 2)}
+
+### Lesson Summary Context
+${proseBundle.lesson_mdx.slice(0, 1400)}
+
+### Skill: diagram-builder
+${brain.skills.diagramBuilder}
+
 ### Schema: sim-config.schema.json
 ${brain.schemas.simConfig}
+
+### Requirements
+- Output valid JSON matching sim-config.schema.json directly (top-level keys: lesson_id, mode, title, metrics, nodes, edges, steps).
+- lesson_id: "${lesson.id}", mode: "step-flow" or "scrolly-stack", 3-5 steps.
+${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
+`.trim();
+
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.5, maxTokens: 8192, jsonMode: true });
+  return extractJson(raw);
+}
+
+async function generateQuiz(lesson, proseBundle, brain, repairFeedback = '') {
+  const systemPrompt = [
+    'You are the Product From Scratch scenario quiz builder.',
+    'Return ONLY valid JSON matching quiz.schema.json.',
+    'Do not wrap with commentary outside the JSON.',
+  ].join('\n');
+
+  const userPrompt = `
+Generate quiz.json for:
+${JSON.stringify(lesson, null, 2)}
+
+### Lesson Summary Context
+${proseBundle.lesson_mdx.slice(0, 1400)}
+
+### Skill: quiz-and-cheatsheet
+${brain.skills.quizAndCheatsheet}
 
 ### Schema: quiz.schema.json
 ${brain.schemas.quiz}
 
 ### Requirements
-1. "sim_config": Valid JSON matching sim-config.schema.json with lesson_id: "${lesson.id}", mode: "step-flow" or "scrolly-stack", metrics, nodes, edges, and 3-5 steps.
-2. "quiz": Valid JSON matching quiz.schema.json with id: "${lesson.id}-quiz", scope: "lesson", target_id: "${lesson.id}", and 3-5 scenario questions. Every question must have at least one option with is_correct: true, and every wrong option must have a non-empty tempting_wrong_reason.
-3. "diagram_svg": Clean monochromatic SVG (<svg ...>...</svg>) using #09090B / #FAFAFA / #27272A and semantic accents (#10B981, #F59E0B, #EF4444) only for state. No <script> tags, no gradients.
+- Output valid JSON matching quiz.schema.json directly (top-level keys: id, scope, target_id, questions).
+- id: "${lesson.id}-quiz", scope: "lesson", target_id: "${lesson.id}", 3-4 scenario questions.
+- Every question must have at least one option with is_correct: true, and every wrong option must have a non-empty tempting_wrong_reason.
 ${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
 `.trim();
 
-  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.5, maxTokens: 4096 });
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.5, maxTokens: 8192, jsonMode: true });
   return extractJson(raw);
+}
+
+async function generateDiagramSvg(lesson, proseBundle, brain, repairFeedback = '') {
+  const systemPrompt = [
+    'You are the Product From Scratch SVG diagram builder.',
+    'Return ONLY a single valid <svg ...>...</svg> element. No markdown fences, no commentary.',
+  ].join('\n');
+
+  const userPrompt = `
+Create one clean monochromatic SVG diagram for "${lesson.title}" (${lesson.slug}).
+
+### Lesson Context
+${proseBundle.lesson_mdx.slice(0, 1200)}
+
+### Skill: diagram-builder
+${brain.skills.diagramBuilder}
+
+### Requirements
+- Output valid <svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg">...</svg>
+- Monochromatic palette (#09090B, #111113, #27272A, #FAFAFA, #A1A1AA) with semantic accents (#10B981, #F59E0B, #EF4444) ONLY for state.
+- Zero <script> tags, zero gradients, no overlapping labels.
+${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
+`.trim();
+
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.4, maxTokens: 8192 });
+  const cleaned = raw
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/<script[\s\S]*?<\/script>/gi, '')
+    .trim();
+  const match = cleaned.match(/<svg[\s\S]*<\/svg>/i);
+  if (!match) {
+    throw new Error('Diagram generator did not return a valid <svg>...</svg> element');
+  }
+  return match[0];
 }
 
 async function gradeBundle(lesson, proseBundle, interactiveBundle, brain) {
@@ -191,7 +307,7 @@ ${JSON.stringify(interactiveBundle.quiz, null, 2)}
 Output JSON with lesson_id: "${lesson.id}", critic_model: "${brain.config.api.critic_model}", total_score, breakdown (hook_clarity, accuracy_depth, voice_micro_learning, quiz_diagram_artifact, schema_compliance), verdict ("PASS" if total_score >= ${brain.config.min_critic_score} else "FAIL"), and actionable_fixes.
 `.trim();
 
-  const raw = await callCritic({ systemPrompt, userPrompt, temperature: 0.2, maxTokens: 2048 });
+  const raw = await callCritic({ systemPrompt, userPrompt, temperature: 0.2, maxTokens: 8192, jsonMode: true });
   return extractJson(raw);
 }
 
@@ -265,7 +381,10 @@ async function main() {
   for (let attempt = 0; attempt <= maxRepairs; attempt += 1) {
     console.log(`\n[generate-lesson] Generating "${lesson.id}" (attempt ${attempt + 1}/${maxRepairs + 1})...`);
     const proseBundle = await generateProseBundle(lesson, brain, repairFeedback);
-    const interactiveBundle = await generateInteractiveBundle(lesson, proseBundle, brain, repairFeedback);
+    const sim_config = await generateSimConfig(lesson, proseBundle, brain, repairFeedback);
+    const quiz = await generateQuiz(lesson, proseBundle, brain, repairFeedback);
+    const diagram_svg = await generateDiagramSvg(lesson, proseBundle, brain, repairFeedback);
+    const interactiveBundle = { sim_config, quiz, diagram_svg };
     lastCritic = await gradeBundle(lesson, proseBundle, interactiveBundle, brain);
 
     writtenFiles = writeLessonBundle(lesson, proseBundle, interactiveBundle, lastCritic);

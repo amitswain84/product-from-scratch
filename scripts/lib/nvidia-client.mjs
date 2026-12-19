@@ -61,6 +61,7 @@ async function callWithRetry({
   userPrompt,
   temperature,
   maxTokens,
+  jsonMode = false,
   extraBody = {},
 }) {
   const apiConfig = loadApiConfig();
@@ -78,6 +79,15 @@ async function callWithRetry({
 
   let lastError;
   let bodyExtras = { ...extraBody };
+  if (model.toLowerCase().includes('nemotron')) {
+    bodyExtras.chat_template_kwargs = {
+      force_nonempty_content: true,
+      ...(bodyExtras.chat_template_kwargs || {}),
+    };
+  }
+  if (jsonMode) {
+    bodyExtras.response_format = { type: 'json_object' };
+  }
   for (let attempt = 1; attempt <= maxRetries + 1; attempt += 1) {
     try {
       console.log(`[nvidia-client] Calling ${model} (attempt ${attempt}/${maxRetries + 1})...`);
@@ -133,6 +143,7 @@ export async function callWriter({
   userPrompt,
   temperature = 0.7,
   maxTokens = 4096,
+  jsonMode = false,
 }) {
   const apiConfig = loadApiConfig();
   return callWithRetry({
@@ -141,6 +152,7 @@ export async function callWriter({
     userPrompt,
     temperature,
     maxTokens,
+    jsonMode,
   });
 }
 
@@ -149,6 +161,7 @@ export async function callCritic({
   userPrompt,
   temperature = 0.2,
   maxTokens = 2048,
+  jsonMode = false,
 }) {
   const apiConfig = loadApiConfig();
   return callWithRetry({
@@ -157,7 +170,43 @@ export async function callCritic({
     userPrompt,
     temperature,
     maxTokens,
+    jsonMode,
   });
+}
+
+function extractBalancedJsonObject(str) {
+  const start = str.indexOf('{');
+  if (start === -1) return null;
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = start; i < str.length; i += 1) {
+    const ch = str[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return str.slice(start, i + 1);
+      }
+    }
+  }
+  return null;
 }
 
 export function extractJson(text) {
@@ -168,7 +217,9 @@ export function extractJson(text) {
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .trim();
 
-  const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  const fenceMatch =
+    cleaned.match(/```json\s*([\s\S]*?)\s*```/i) ||
+    cleaned.match(/```\s*\n([\s\S]*?)\s*```/i);
   if (fenceMatch) {
     cleaned = fenceMatch[1].trim();
   }
@@ -176,10 +227,9 @@ export function extractJson(text) {
   try {
     return JSON.parse(cleaned);
   } catch (err) {
-    const firstBrace = cleaned.indexOf('{');
-    const lastBrace = cleaned.lastIndexOf('}');
-    if (firstBrace !== -1 && lastBrace > firstBrace) {
-      return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+    const balanced = extractBalancedJsonObject(cleaned);
+    if (balanced) {
+      return JSON.parse(balanced);
     }
     throw new Error(`Failed to parse JSON from model output: ${err.message}`);
   }
