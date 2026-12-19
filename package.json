@@ -10,7 +10,8 @@
     "validate:content": "node scripts/validate-content.mjs",
     "check:locks": "node scripts/check-path-locks.mjs",
     "sync:context": "node scripts/sync-context.mjs",
-    "select:lesson": "node scripts/select-next-lesson.mjs"
+    "select:lesson": "node scripts/select-next-lesson.mjs",
+    "generate:lesson": "node scripts/generate-lesson.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",
