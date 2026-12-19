@@ -1,0 +1,80 @@
+version: "0.1-seed"
+
+career_paths:
+  - id: "ai-product-manager"
+    title: "AI Product Manager"
+    skill_path_ids:
+      - "onboarding-activation"
+    course_ids:
+      - "product-foundations-seed"
+    capstone_id: "capstone-ai-prd-seed"
+
+  - id: "product-designer"
+    title: "Product Designer"
+    skill_path_ids:
+      - "onboarding-activation"
+    course_ids:
+      - "product-foundations-seed"
+
+skill_paths:
+  - id: "onboarding-activation"
+    title: "Onboarding & Activation"
+    course_ids:
+      - "product-foundations-seed"
+
+courses:
+  - id: "product-foundations-seed"
+    slug: "product-foundations"
+    title: "Product Foundations (Seed Test)"
+    role_tags:
+      - "pm"
+      - "design"
+      - "ai"
+    chapters:
+      - id: "ch-01-framing"
+        title: "Problem Framing"
+        lessons:
+          - id: "pf-01-01"
+            slug: "why-features-fail"
+            title: "Why Most Features Fail Before Launch"
+            difficulty: "beginner"
+            estimated_minutes: 6
+            status: "queued"
+            priority: 1
+            prerequisite_lesson_ids: []
+            target_path: "content/courses/product-foundations/ch-01-framing/why-features-fail"
+
+          - id: "pf-01-02"
+            slug: "leaky-onboarding-funnel"
+            title: "Debugging a Leaky Onboarding Funnel"
+            difficulty: "practitioner"
+            estimated_minutes: 7
+            status: "queued"
+            priority: 2
+            prerequisite_lesson_ids:
+              - "pf-01-01"
+            target_path: "content/courses/product-foundations/ch-01-framing/leaky-onboarding-funnel"
+
+      - id: "ch-02-ai-ux"
+        title: "AI-Native UX Basics"
+        lessons:
+          - id: "pf-02-01"
+            slug: "designing-for-ai-uncertainty"
+            title: "Designing UI When AI Isn't 100% Right"
+            difficulty: "practitioner"
+            estimated_minutes: 8
+            status: "queued"
+            priority: 3
+            prerequisite_lesson_ids:
+              - "pf-01-01"
+            target_path: "content/courses/product-foundations/ch-02-ai-ux/designing-for-ai-uncertainty"
+
+case_studies:
+  - id: "cs-seed-01"
+    title: "Seed Case Study Placeholder"
+    status: "backlog"
+
+capstones:
+  - id: "capstone-ai-prd-seed"
+    title: "AI PRD Seed Capstone"
+    status: "backlog"
