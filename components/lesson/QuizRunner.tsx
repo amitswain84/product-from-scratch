@@ -49,6 +49,14 @@ export function QuizRunner({ quiz }: { quiz: QuizData }) {
 
   function handleNext() {
     if (currentIdx + 1 >= questions.length) {
+      try {
+        window.localStorage.setItem(
+          `pfs-quiz-score:${quiz.target_id}`,
+          `${score} / ${questions.length}`
+        );
+      } catch {
+        // ignore storage errors
+      }
       setFinished(true);
       return;
     }

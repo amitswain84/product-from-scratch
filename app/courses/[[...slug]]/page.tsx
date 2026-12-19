@@ -17,6 +17,8 @@ import { InteractiveFlowCanvas } from '@/components/lesson/InteractiveFlowCanvas
 import { QuizRunner } from '@/components/lesson/QuizRunner';
 import { CheatsheetCard } from '@/components/lesson/CheatsheetCard';
 import { ArtifactCard } from '@/components/lesson/ArtifactCard';
+import { LessonProgressBar } from '@/components/lesson/LessonProgressBar';
+import { LessonCompleteCard } from '@/components/lesson/LessonCompleteCard';
 
 function resolveCoursePage(slug?: string[]) {
   if (!slug || slug.length === 0) return null;
@@ -134,6 +136,8 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
+      <LessonProgressBar slug={page.data.slug} />
+
       <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-fd-muted-foreground">
         {page.data.difficulty && (
           <span className="rounded border border-fd-border px-2 py-0.5 uppercase">
@@ -197,6 +201,8 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
           <ArtifactCard markdown={assets.artifact} slug={page.data.slug} />
         )}
       </section>
+
+      <LessonCompleteCard slug={page.data.slug} lessonId={page.data.id} />
 
       {(previous || next) && (
         <nav
