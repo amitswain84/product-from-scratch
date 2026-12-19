@@ -54,7 +54,7 @@ export interface SimConfigData {
   title: string;
   metrics: Array<{ id: string; label: string; unit: string }>;
   nodes: Array<{ id: string; label: string; type: string }>;
-  edges: Array<{ from: string; to: string; label: string }>;
+  edges: Array<{ id?: string; from: string; to: string; label: string }>;
   steps: Array<{
     step_number: number;
     title: string;

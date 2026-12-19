@@ -13,6 +13,8 @@ import {
 import { coursesSource } from '@/lib/source';
 import { loadCurriculum, loadLessonAssets } from '@/lib/curriculum';
 import { getMDXComponents } from '@/components/mdx';
+import { InteractiveFlowCanvas } from '@/components/lesson/InteractiveFlowCanvas';
+import { QuizRunner } from '@/components/lesson/QuizRunner';
 
 function resolveCoursePage(slug?: string[]) {
   if (!slug || slug.length === 0) return null;
@@ -176,32 +178,14 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
         />
       </DocsBody>
 
-      <section className="mt-8 space-y-3 border-t border-fd-border pt-6">
+      <section className="mt-8 space-y-6 border-t border-fd-border pt-6">
         <h2 className="font-mono text-xs uppercase tracking-wider text-fd-muted-foreground">
-          Lesson Companion Assets
+          Interactive Lab &amp; Companion Assets
         </h2>
 
-        {assets.simConfig && (
-          <details className="rounded-md border border-fd-border bg-fd-card p-4">
-            <summary className="cursor-pointer font-mono text-xs font-medium">
-              sim-config.json ({assets.simConfig.steps.length} steps · {assets.simConfig.mode})
-            </summary>
-            <pre className="mt-3 max-h-72 overflow-auto text-xs">
-              {JSON.stringify(assets.simConfig, null, 2)}
-            </pre>
-          </details>
-        )}
+        {assets.simConfig && <InteractiveFlowCanvas config={assets.simConfig} />}
 
-        {assets.quiz && (
-          <details className="rounded-md border border-fd-border bg-fd-card p-4">
-            <summary className="cursor-pointer font-mono text-xs font-medium">
-              quiz.json ({assets.quiz.questions.length} scenario questions)
-            </summary>
-            <pre className="mt-3 max-h-72 overflow-auto text-xs">
-              {JSON.stringify(assets.quiz, null, 2)}
-            </pre>
-          </details>
-        )}
+        {assets.quiz && <QuizRunner quiz={assets.quiz} />}
 
         {assets.cheatsheet && (
           <details className="rounded-md border border-fd-border bg-fd-card p-4">
