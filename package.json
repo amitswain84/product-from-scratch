@@ -9,7 +9,8 @@
     "types:check": "next typegen && tsc --noEmit",
     "validate:content": "node scripts/validate-content.mjs",
     "check:locks": "node scripts/check-path-locks.mjs",
-    "sync:context": "node scripts/sync-context.mjs"
+    "sync:context": "node scripts/sync-context.mjs",
+    "select:lesson": "node scripts/select-next-lesson.mjs"
   },
   "dependencies": {
     "cn": "^0.5.2",
