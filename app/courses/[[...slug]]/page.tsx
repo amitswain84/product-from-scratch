@@ -11,10 +11,12 @@ import {
   DocsTitle,
 } from 'fumadocs-ui/layouts/docs/page';
 import { coursesSource } from '@/lib/source';
-import { loadCurriculum, loadLessonAssets } from '@/lib/curriculum';
+import { getAdjacentLessons, loadCurriculum, loadLessonAssets } from '@/lib/curriculum';
 import { getMDXComponents } from '@/components/mdx';
 import { InteractiveFlowCanvas } from '@/components/lesson/InteractiveFlowCanvas';
 import { QuizRunner } from '@/components/lesson/QuizRunner';
+import { CheatsheetCard } from '@/components/lesson/CheatsheetCard';
+import { ArtifactCard } from '@/components/lesson/ArtifactCard';
 
 function resolveCoursePage(slug?: string[]) {
   if (!slug || slug.length === 0) return null;
@@ -131,6 +133,7 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
   const { body: MDX, toc } = await page.data.load();
   const lessonFolder = path.join('content', 'courses', path.dirname(page.path));
   const assets = loadLessonAssets(lessonFolder, page.data.slug);
+  const { previous, next } = getAdjacentLessons(page.data.id);
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
@@ -188,27 +191,68 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
         {assets.quiz && <QuizRunner quiz={assets.quiz} />}
 
         {assets.cheatsheet && (
-          <details className="rounded-md border border-fd-border bg-fd-card p-4">
-            <summary className="cursor-pointer font-mono text-xs font-medium">
-              cheatsheet.md
-            </summary>
-            <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap text-xs">
-              {assets.cheatsheet}
-            </pre>
-          </details>
+          <CheatsheetCard markdown={assets.cheatsheet} slug={page.data.slug} />
         )}
 
         {assets.artifact && (
-          <details className="rounded-md border border-fd-border bg-fd-card p-4">
-            <summary className="cursor-pointer font-mono text-xs font-medium">
-              artifact.md
-            </summary>
-            <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap text-xs">
-              {assets.artifact}
-            </pre>
-          </details>
+          <ArtifactCard markdown={assets.artifact} slug={page.data.slug} />
         )}
       </section>
+
+      {(previous || next) && (
+        <nav
+          aria-label="Lesson pagination"
+          className="mt-10 grid grid-cols-1 gap-3 border-t border-fd-border pt-6 sm:grid-cols-2"
+        >
+          {previous ? (
+            previous.isLive ? (
+              <Link
+                href={previous.href}
+                className="rounded-lg border border-fd-border bg-fd-card p-4 transition hover:border-fd-foreground"
+              >
+                <div className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
+                  ← Previous · {previous.id}
+                </div>
+                <div className="mt-1 text-sm font-medium">{previous.title}</div>
+              </Link>
+            ) : (
+              <div className="rounded-lg border border-fd-border bg-fd-card/50 p-4 opacity-60">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
+                  ← Previous · {previous.id} · Coming Soon
+                </div>
+                <div className="mt-1 text-sm font-medium text-fd-muted-foreground">
+                  {previous.title}
+                </div>
+              </div>
+            )
+          ) : (
+            <div />
+          )}
+
+          {next ? (
+            next.isLive ? (
+              <Link
+                href={next.href}
+                className="rounded-lg border border-fd-border bg-fd-card p-4 text-right transition hover:border-fd-foreground"
+              >
+                <div className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
+                  Next · {next.id} →
+                </div>
+                <div className="mt-1 text-sm font-medium">{next.title}</div>
+              </Link>
+            ) : (
+              <div className="rounded-lg border border-fd-border bg-fd-card/50 p-4 text-right opacity-60">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
+                  Next · {next.id} · Coming Soon
+                </div>
+                <div className="mt-1 text-sm font-medium text-fd-muted-foreground">
+                  {next.title}
+                </div>
+              </div>
+            )
+          ) : null}
+        </nav>
+      )}
     </DocsPage>
   );
 }

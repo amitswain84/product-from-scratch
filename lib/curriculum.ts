@@ -141,6 +141,45 @@ export function loadCurriculum(): CurriculumData {
   return yaml.load(raw) as CurriculumData;
 }
 
+export interface AdjacentLesson {
+  id: string;
+  title: string;
+  href: string;
+  isLive: boolean;
+}
+
+export function getAdjacentLessons(lessonId: string): {
+  previous: AdjacentLesson | null;
+  next: AdjacentLesson | null;
+} {
+  const curriculum = loadCurriculum();
+  const flat: AdjacentLesson[] = [];
+
+  for (const course of curriculum.courses ?? []) {
+    for (const chapter of course.chapters ?? []) {
+      for (const lesson of chapter.lessons ?? []) {
+        const isLive = fs.existsSync(path.join(ROOT, lesson.target_path, 'lesson.mdx'));
+        flat.push({
+          id: lesson.id,
+          title: lesson.title,
+          href: `/courses/${course.slug}/${chapter.id}/${lesson.slug}`,
+          isLive,
+        });
+      }
+    }
+  }
+
+  const idx = flat.findIndex((l) => l.id === lessonId);
+  if (idx === -1) {
+    return { previous: null, next: null };
+  }
+
+  return {
+    previous: idx > 0 ? flat[idx - 1] : null,
+    next: idx + 1 < flat.length ? flat[idx + 1] : null,
+  };
+}
+
 export function loadLessonAssets(targetPath: string, lessonSlug?: string): LessonBundleAssets {
   const absDir = path.resolve(ROOT, targetPath);
   const slug = lessonSlug || path.basename(absDir);
