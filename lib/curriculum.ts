@@ -143,6 +143,7 @@ export function loadCurriculum(): CurriculumData {
 
 export interface AdjacentLesson {
   id: string;
+  slug: string;
   title: string;
   href: string;
   isLive: boolean;
@@ -161,6 +162,7 @@ export function getAdjacentLessons(lessonId: string): {
         const isLive = fs.existsSync(path.join(ROOT, lesson.target_path, 'lesson.mdx'));
         flat.push({
           id: lesson.id,
+          slug: lesson.slug,
           title: lesson.title,
           href: `/courses/${course.slug}/${chapter.id}/${lesson.slug}`,
           isLive,
