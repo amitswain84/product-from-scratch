@@ -1,0 +1,36 @@
+name: AI Path-Lock Guard
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+jobs:
+  path-lock-and-validate:
+    if: startsWith(github.head_ref, 'ai/')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check AI write-zone path locks
+        run: node scripts/check-path-locks.mjs
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate content & curriculum
+        run: npm run validate:content
