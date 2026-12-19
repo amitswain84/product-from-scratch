@@ -1,0 +1,55 @@
+<svg viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Why Most Features Fail Before Launch">
+  <rect width="800" height="420" fill="#FAFAFA"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L7,3 z" fill="#27272A"/>
+    </marker>
+  </defs>
+
+  <text x="400" y="34" text-anchor="middle" fill="#09090B" font-family="sans-serif" font-size="20" font-weight="700">Why Most Features Fail Before Launch</text>
+  <text x="400" y="56" text-anchor="middle" fill="#A1A1AA" font-family="sans-serif" font-size="13">Teams build solutions before validating the problem</text>
+
+  <!-- Left column: Feature Factory Trap -->
+  <text x="200" y="90" text-anchor="middle" fill="#EF4444" font-family="sans-serif" font-size="14" font-weight="700">Feature Factory Trap</text>
+
+  <rect x="120" y="110" width="160" height="40" rx="6" fill="#FAFAFA" stroke="#27272A" stroke-width="1"/>
+  <text x="200" y="132" text-anchor="middle" fill="#09090B" font-family="sans-serif" font-size="13" font-weight="500">Solution First</text>
+
+  <line x1="200" y1="150" x2="200" y2="180" stroke="#27272A" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="120" y="180" width="160" height="40" rx="6" fill="#FAFAFA" stroke="#27272A" stroke-width="1"/>
+  <text x="200" y="202" text-anchor="middle" fill="#09090B" font-family="sans-serif" font-size="13" font-weight="500">Build Feature</text>
+
+  <line x1="200" y1="220" x2="200" y2="250" stroke="#27272A" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="120" y="250" width="160" height="40" rx="6" fill="#FAFAFA" stroke="#27272A" stroke-width="1"/>
+  <text x="200" y="272" text-anchor="middle" fill="#09090B" font-family="sans-serif" font-size="13" font-weight="500">Launch</text>
+
+  <line x1="200" y1="290" x2="200" y2="320" stroke="#27272A" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="120" y="320" width="160" height="40" rx="6" fill="#EF4444"/>
+  <text x="200" y="342" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="600">No One Uses It</text>
+
+  <!-- Right column: Validation-First Path -->
+  <text x="600" y="90" text-anchor="middle" fill="#10B981" font-family="sans-serif" font-size="14" font-weight="700">Validation-First Path</text>
+
+  <rect x="520" y="110" width="160" height="40" rx="6" fill="#FAFAFA" stroke="#27272A" stroke-width="1"/>
+  <text x="600" y="132" text-anchor="middle" fill="#09090B" font-family="sans-serif" font-size="13" font-weight="500">Problem First</text>
+
+  <line x1="600" y1="150" x2="600" y2="180" stroke="#27272A" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="520" y="180" width="160" height="40" rx="6" fill="#FAFAFA" stroke="#27272A" stroke-width="1"/>
+  <text x="600" y="202" text-anchor="middle" fill="#09090B" font-family="sans-serif" font-size="13" font-weight="500">Validate Pain</text>
+
+  <line x1="600" y1="220" x2="600" y2="250" stroke="#27272A" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="520" y="250" width="160" height="40" rx="6" fill="#FAFAFA" stroke="#27272A" stroke-width="1"/>
+  <text x="600" y="272" text-anchor="middle" fill="#09090B" font-family="sans-serif" font-size="13" font-weight="500">Problem-Solution Fit</text>
+
+  <line x1="600" y1="290" x2="600" y2="320" stroke="#27272A" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="520" y="320" width="160" height="40" rx="6" fill="#10B981"/>
+  <text x="600" y="342" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="13" font-weight="600">Users Adopt</text>
+
+  <text x="400" y="395" text-anchor="middle" fill="#27272A" font-family="sans-serif" font-size="14" font-weight="600">Most features aren’t broken—they’re irrelevant.</text>
+</svg>
