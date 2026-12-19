@@ -1,0 +1,91 @@
+name: Autonomous Content Engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      lesson_id:
+        description: "Optional specific lesson ID to generate (e.g., pf-01-02)"
+        required: false
+        type: string
+  schedule:
+    - cron: "0 3 * * *"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: content-engine
+  cancel-in-progress: false
+
+jobs:
+  generate-and-open-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Configure git bot identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Sync repository context
+        run: npm run sync:context
+
+      - name: Select next queued lesson
+        id: select
+        env:
+          INPUT_LESSON_ID: ${{ inputs.lesson_id }}
+        run: |
+          node -e '
+            const { execFileSync } = require("child_process");
+            const fs = require("fs");
+            const args = ["scripts/select-next-lesson.mjs"];
+            if (process.env.INPUT_LESSON_ID) {
+              args.push("--id", process.env.INPUT_LESSON_ID);
+            }
+            const out = execFileSync(process.execPath, args, { encoding: "utf8" });
+            console.log(out);
+            const data = JSON.parse(out);
+            const outFile = process.env.GITHUB_OUTPUT;
+            if (!data.next_lesson) {
+              fs.appendFileSync(outFile, "has_lesson=false\n");
+              console.log("No eligible lesson:", data.reason);
+            } else {
+              fs.appendFileSync(outFile, "has_lesson=true\n");
+              fs.appendFileSync(outFile, `lesson_id=${data.next_lesson.id}\n`);
+              fs.appendFileSync(outFile, `lesson_slug=${data.next_lesson.slug}\n`);
+              fs.appendFileSync(outFile, `target_path=${data.next_lesson.target_path}\n`);
+            }
+          '
+
+      - name: Generate lesson bundle via NVIDIA NIM
+        if: steps.select.outputs.has_lesson == 'true'
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: node scripts/generate-lesson.mjs --id "${{ steps.select.outputs.lesson_id }}"
+
+      - name: Commit atomically and open Draft PR
+        if: steps.select.outputs.has_lesson == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/publish-lesson-pr.mjs \
+            --id "${{ steps.select.outputs.lesson_id }}" \
+            --slug "${{ steps.select.outputs.lesson_slug }}" \
+            --target "${{ steps.select.outputs.target_path }}"
