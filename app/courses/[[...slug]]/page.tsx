@@ -43,10 +43,7 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
                 className="rounded-lg border border-fd-border bg-fd-card p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fd-border pb-4">
-                  <div>
-                    <h2 className="text-lg font-semibold tracking-tight">{course.title}</h2>
-                    <p className="font-mono text-xs text-fd-muted-foreground">{course.id}</p>
-                  </div>
+                  <h2 className="text-lg font-semibold tracking-tight">{course.title}</h2>
                   <div className="flex gap-1.5">
                     {course.role_tags.map((tag) => (
                       <span
@@ -77,23 +74,18 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
                               className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
                             >
                               <div className="space-y-0.5">
-                                <div className="flex items-center gap-2">
-                                  <span className="font-mono text-xs text-fd-muted-foreground">
-                                    {lesson.id}
+                                {isLive ? (
+                                  <Link
+                                    href={href}
+                                    className="text-sm font-medium underline-offset-4 hover:underline"
+                                  >
+                                    {lesson.title}
+                                  </Link>
+                                ) : (
+                                  <span className="text-sm font-medium text-fd-muted-foreground">
+                                    {lesson.title}
                                   </span>
-                                  {isLive ? (
-                                    <Link
-                                      href={href}
-                                      className="text-sm font-medium underline-offset-4 hover:underline"
-                                    >
-                                      {lesson.title}
-                                    </Link>
-                                  ) : (
-                                    <span className="text-sm font-medium text-fd-muted-foreground">
-                                      {lesson.title}
-                                    </span>
-                                  )}
-                                </div>
+                                )}
                               </div>
                               <div className="flex items-center gap-2 font-mono text-[11px]">
                                 <span className="rounded border border-fd-border px-2 py-0.5 text-fd-muted-foreground">
@@ -135,10 +127,14 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
   const assets = loadLessonAssets(lessonFolder, page.data.slug);
   const { previous, next } = getAdjacentLessons(page.data.id);
 
+  const topicTags = [
+    ...(page.data.role_tags ?? []),
+    ...(page.data.tags ?? []),
+  ];
+
   return (
     <DocsPage toc={toc} full={page.data.full}>
-      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-fd-muted-foreground">
-        <span className="rounded border border-fd-border px-2 py-0.5">{page.data.id}</span>
+      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-fd-muted-foreground">
         {page.data.difficulty && (
           <span className="rounded border border-fd-border px-2 py-0.5 uppercase">
             {page.data.difficulty}
@@ -149,14 +145,16 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
             {page.data.estimated_minutes} min
           </span>
         )}
-        {page.data.role_tags?.map((tag) => (
+        {topicTags.map((tag) => (
           <span key={tag} className="rounded border border-fd-border px-2 py-0.5 uppercase">
             {tag}
           </span>
         ))}
       </div>
 
-      <DocsTitle>{page.data.title}</DocsTitle>
+      <DocsTitle className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        {page.data.title}
+      </DocsTitle>
       <DocsDescription>{page.data.summary ?? page.data.description}</DocsDescription>
 
       {assets.diagramUrl && (
@@ -176,6 +174,7 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
       <DocsBody>
         <MDX
           components={getMDXComponents({
+            h1: () => null,
             a: createRelativeLink(coursesSource, page),
           })}
         />
@@ -211,14 +210,14 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
                 className="rounded-lg border border-fd-border bg-fd-card p-4 transition hover:border-fd-foreground"
               >
                 <div className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
-                  ← Previous · {previous.id}
+                  ← Previous
                 </div>
                 <div className="mt-1 text-sm font-medium">{previous.title}</div>
               </Link>
             ) : (
               <div className="rounded-lg border border-fd-border bg-fd-card/50 p-4 opacity-60">
                 <div className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
-                  ← Previous · {previous.id} · Coming Soon
+                  ← Previous · Coming Soon
                 </div>
                 <div className="mt-1 text-sm font-medium text-fd-muted-foreground">
                   {previous.title}
@@ -236,14 +235,14 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
                 className="rounded-lg border border-fd-border bg-fd-card p-4 text-right transition hover:border-fd-foreground"
               >
                 <div className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
-                  Next · {next.id} →
+                  Next →
                 </div>
                 <div className="mt-1 text-sm font-medium">{next.title}</div>
               </Link>
             ) : (
               <div className="rounded-lg border border-fd-border bg-fd-card/50 p-4 text-right opacity-60">
                 <div className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
-                  Next · {next.id} · Coming Soon
+                  Next · Coming Soon →
                 </div>
                 <div className="mt-1 text-sm font-medium text-fd-muted-foreground">
                   {next.title}
