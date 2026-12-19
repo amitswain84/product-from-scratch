@@ -67,6 +67,8 @@ web_modules/
 
 # dotenv environment variable files
 .env
+.env.local
+.env*.local
 .env.*
 !.env.example
 
@@ -76,7 +78,12 @@ web_modules/
 
 # Next.js build output
 .next
+.next/
 out
+next-env.d.ts
+
+# Fumadocs generated content
+.source/
 
 # Nuxt.js build / generate output
 .nuxt
