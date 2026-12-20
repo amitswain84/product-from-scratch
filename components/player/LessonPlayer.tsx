@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { LessonStep, ParsedLessonDeck } from '@/lib/lesson-steps';
+import { useProgress } from '@/lib/progress-store';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -13,7 +14,10 @@ import { LabStep } from '@/components/player/steps/LabStep';
 import { CaseStudyStep } from '@/components/player/steps/CaseStudyStep';
 import { CapstoneStep } from '@/components/player/steps/CapstoneStep';
 import { QuizStep } from '@/components/player/steps/QuizStep';
-import { WrapUpStep } from '@/components/player/steps/WrapUpStep';
+import {
+  WrapUpStep,
+  type CompletionFeedback,
+} from '@/components/player/steps/WrapUpStep';
 
 interface LessonPlayerProps {
   deck: ParsedLessonDeck;
@@ -36,7 +40,16 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [canProceed, setCanProceed] = useState(true);
-  const [completed, setCompleted] = useState(false);
+  const [completionFeedback, setCompletionFeedback] =
+    useState<CompletionFeedback | null>(null);
+
+  const {
+    progress,
+    hydrated,
+    markStepComplete,
+    completeLesson,
+    toggleBookmark,
+  } = useProgress();
 
   // Sync initial step from ?step=N (1-indexed) on mount
   useEffect(() => {
@@ -68,22 +81,35 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
   const isFirstStep = stepIndex === 0;
   const isLastStep = stepIndex === totalSteps - 1;
   const progressPercent = ((stepIndex + 1) / totalSteps) * 100;
+  const exitHref = backHref || '/learn';
 
   const handleBack = useCallback(() => {
     setStepIndex((prev) => Math.max(0, prev - 1));
   }, []);
 
   const handleComplete = useCallback(() => {
-    try {
-      window.localStorage.setItem(`pfs-completed:${deck.slug}`, 'true');
-    } catch {
-      // ignore storage quota errors
+    if (completionFeedback) {
+      router.push(exitHref);
+      return;
     }
-    setCompleted(true);
-    if (backHref) {
-      router.push(backHref);
-    }
-  }, [backHref, deck.slug, router]);
+    markStepComplete(deck.id, currentStep.id);
+    const res = completeLesson(deck.id, deck.itemType);
+    setCompletionFeedback({
+      xpAwarded: res.xpAwarded,
+      totalXp: res.state.xp,
+      streakCount: res.state.streakCount,
+      alreadyCompleted: res.alreadyCompleted,
+    });
+  }, [
+    completeLesson,
+    completionFeedback,
+    currentStep.id,
+    deck.id,
+    deck.itemType,
+    exitHref,
+    markStepComplete,
+    router,
+  ]);
 
   const handleNext = useCallback(() => {
     if (!canProceed) return;
@@ -91,8 +117,17 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
       handleComplete();
       return;
     }
+    markStepComplete(deck.id, currentStep.id);
     setStepIndex((prev) => Math.min(totalSteps - 1, prev + 1));
-  }, [canProceed, handleComplete, isLastStep, totalSteps]);
+  }, [
+    canProceed,
+    currentStep.id,
+    deck.id,
+    handleComplete,
+    isLastStep,
+    markStepComplete,
+    totalSteps,
+  ]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -159,11 +194,22 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
           />
         );
       case 'wrap_up':
-        return <WrapUpStep step={currentStep} slug={deck.slug} completed={completed} />;
+        return (
+          <WrapUpStep
+            step={currentStep}
+            slug={deck.slug}
+            itemType={deck.itemType}
+            hydrated={hydrated}
+            isCompleted={Boolean(progress.completedLessons[deck.id])}
+            isBookmarked={progress.bookmarks.includes(deck.id)}
+            xp={progress.xp}
+            streakCount={progress.streakCount}
+            completionFeedback={completionFeedback}
+            onToggleBookmark={() => toggleBookmark(deck.id)}
+          />
+        );
     }
   };
-
-  const exitHref = backHref || '/courses';
 
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden bg-fd-background text-fd-foreground">
@@ -243,7 +289,11 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
           </Button>
 
           <Button onClick={handleNext} disabled={!canProceed}>
-            {isLastStep ? (completed ? 'Completed!' : 'Complete Lesson') : 'Next'}
+            {isLastStep
+              ? completionFeedback
+                ? 'Done'
+                : 'Complete Lesson'
+              : 'Next'}
             {!isLastStep && (
               <svg
                 width="15"
