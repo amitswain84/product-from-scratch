@@ -13,6 +13,7 @@ import {
   MarkerType,
   Position,
   ReactFlow,
+  useReactFlow,
   type Edge,
   type EdgeProps,
   type Node,
@@ -160,6 +161,25 @@ function FlowEdge({
 }
 
 const edgeTypes = { flowEdge: FlowEdge };
+
+function FlowViewportSync({
+  nodesCount,
+  stepsCount,
+  isMobile,
+}: {
+  nodesCount: number;
+  stepsCount: number;
+  isMobile: boolean;
+}) {
+  const { fitView } = useReactFlow();
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      fitView({ padding: 0.25, duration: 200 });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [fitView, nodesCount, stepsCount, isMobile]);
+  return null;
+}
 
 function computeNodePositions(
   rawNodes: SimConfigData['nodes'],
@@ -435,8 +455,8 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
         </div>
       ) : (
         <div
-          className="mt-4 h-[380px] w-full overflow-hidden rounded-md border border-fd-border bg-fd-background sm:h-[420px]"
-          style={{ width: '100%', height: isMobile ? 380 : 420 }}
+          className="mt-4 h-[400px] w-full overflow-hidden rounded-xl border border-fd-border bg-fd-background sm:h-[440px]"
+          style={{ width: '100%', height: isMobile ? 400 : 440 }}
         >
           <ReactFlow
             key={isMobile ? 'mobile-flow' : 'desktop-flow'}
@@ -453,6 +473,11 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
             proOptions={{ hideAttribution: true }}
             style={{ width: '100%', height: '100%' }}
           >
+            <FlowViewportSync
+              nodesCount={flowNodes.length}
+              stepsCount={steps.length}
+              isMobile={isMobile}
+            />
             <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
             <Controls showInteractive={false} />
           </ReactFlow>

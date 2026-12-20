@@ -158,12 +158,12 @@ export function ArtifactCard({
               </button>
             ))}
           </div>
-          <div className="mt-4">
+          <div className="mt-4 rounded-lg border border-fd-border bg-fd-background p-4 sm:p-5">
             <MarkdownLite content={currentSection ? currentSection.content : meta.body} />
           </div>
         </div>
       ) : (
-        <div className="mt-4">
+        <div className="mt-4 rounded-lg border border-fd-border bg-fd-background p-4 sm:p-5">
           <MarkdownLite content={meta.body} />
         </div>
       )}

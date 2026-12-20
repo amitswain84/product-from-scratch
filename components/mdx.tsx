@@ -1,6 +1,6 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { Callout as BaseCallout } from 'fumadocs-ui/components/callout';
-import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Step, Steps as BaseSteps } from 'fumadocs-ui/components/steps';
 import { Tab as BaseTab, Tabs } from 'fumadocs-ui/components/tabs';
 import { Card, Cards } from 'fumadocs-ui/components/card';
 import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
@@ -15,16 +15,16 @@ function Tab(props: ComponentProps<typeof BaseTab>) {
   const isRight = /\b(right|do this|after|fix|solution)\b/.test(val);
 
   const toneClass = isWrong
-    ? 'rounded-md border border-rose-500/40 bg-rose-500/5 p-3.5'
+    ? 'rounded-xl border border-fd-border border-l-2 border-l-rose-500/70 bg-fd-card p-4 sm:p-5'
     : isRight
-      ? 'rounded-md border border-emerald-500/40 bg-emerald-500/5 p-3.5'
-      : '';
+      ? 'rounded-xl border border-fd-border border-l-2 border-l-emerald-500/70 bg-fd-card p-4 sm:p-5'
+      : 'rounded-xl border border-fd-border bg-fd-card p-4 sm:p-5';
 
   return (
     <BaseTab {...props} className={`${toneClass} ${props.className ?? ''}`.trim()}>
       {(isWrong || isRight) && (
         <div
-          className={`mb-2 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+          className={`mb-2 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider ${
             isWrong ? 'text-rose-500' : 'text-emerald-500'
           }`}
         >
@@ -33,7 +33,7 @@ function Tab(props: ComponentProps<typeof BaseTab>) {
               isWrong ? 'bg-rose-500' : 'bg-emerald-500'
             }`}
           />
-          {props.value}
+          {isWrong ? 'BAD PRACTICE' : 'BETTER APPROACH'}
         </div>
       )}
       {props.children}
@@ -41,11 +41,19 @@ function Tab(props: ComponentProps<typeof BaseTab>) {
   );
 }
 
+function Steps({ children, ...props }: ComponentProps<typeof BaseSteps>) {
+  return (
+    <div className="my-5 rounded-xl border border-fd-border bg-fd-card p-5 sm:p-6">
+      <BaseSteps {...props}>{children}</BaseSteps>
+    </div>
+  );
+}
+
 function Callout(props: ComponentProps<typeof BaseCallout>) {
   return (
     <BaseCallout
       {...props}
-      className={`border-l-2 border-l-fd-foreground/70 shadow-none ${props.className ?? ''}`.trim()}
+      className={`my-5 rounded-xl border border-fd-border border-l-2 border-l-fd-foreground/80 bg-fd-card shadow-none ${props.className ?? ''}`.trim()}
     />
   );
 }

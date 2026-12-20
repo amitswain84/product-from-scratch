@@ -154,9 +154,9 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
     <DocsPage toc={enhancedToc} full={page.data.full}>
       <LessonProgressBar slug={page.data.slug} />
 
-      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-fd-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-wider text-fd-muted-foreground">
         {page.data.difficulty && (
-          <span className="rounded border border-fd-border px-2 py-0.5 uppercase">
+          <span className="rounded border border-fd-border px-2 py-0.5">
             {page.data.difficulty}
           </span>
         )}
@@ -166,36 +166,40 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
           </span>
         )}
         {topicTags.map((tag) => (
-          <span key={tag} className="rounded border border-fd-border px-2 py-0.5 uppercase">
+          <span key={tag} className="rounded border border-fd-border px-2 py-0.5">
             {tag}
           </span>
         ))}
       </div>
 
-      <DocsTitle className="text-2xl font-semibold tracking-tight sm:text-3xl">
+      <DocsTitle className="text-2xl font-bold tracking-tight sm:text-3xl">
         {page.data.title}
       </DocsTitle>
-      <DocsDescription>{page.data.summary ?? page.data.description}</DocsDescription>
+      <DocsDescription className="text-sm leading-relaxed sm:text-[15px]">
+        {page.data.summary ?? page.data.description}
+      </DocsDescription>
 
       {showVisual && assets.diagramUrl && (
         <figure
           id="visual"
-          className="mx-auto my-6 max-w-xl scroll-mt-20 overflow-hidden rounded-xl border border-fd-border bg-white/95 p-3 dark:bg-zinc-900"
+          className="my-6 scroll-mt-20 overflow-hidden rounded-xl border border-fd-border bg-zinc-950"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={assets.diagramUrl}
-            alt={`${page.data.title} visual`}
-            className="block h-auto w-full rounded-lg object-contain"
-          />
-          <figcaption className="mt-2.5 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
+          <div className="aspect-[1200/628] w-full overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={assets.diagramUrl}
+              alt={`${page.data.title} visual`}
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <figcaption className="flex items-center justify-between border-t border-zinc-800 px-4 py-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
             <span>Visual Overview</span>
             <span>{page.data.slug}</span>
           </figcaption>
         </figure>
       )}
 
-      <DocsBody>
+      <DocsBody className="lesson-cards text-sm leading-relaxed sm:text-[15px]">
         <MDX
           components={getMDXComponents({
             h1: () => null,

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 function renderInline(text: string): ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\])/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
@@ -18,6 +18,16 @@ function renderInline(text: string): ReactNode[] {
         >
           {part.slice(1, -1)}
         </code>
+      );
+    }
+    if (part.startsWith('[') && part.endsWith(']') && part.length > 2) {
+      return (
+        <span
+          key={idx}
+          className="inline-block rounded border border-fd-border bg-fd-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-fd-foreground"
+        >
+          {part}
+        </span>
       );
     }
     return part;
