@@ -3,4 +3,353 @@ slug: "strategy"
 title: "Product Strategy, Roadmaps & Prioritization"
 level_range: "Beginner -> Intermediate"
 role_tags: ["pm", "leader"]
-chapters: []
+chapters:
+  - id: "ch-01-strategy"
+    title: "Product Vision, Strategy & Positioning"
+    lessons:
+      - id: "s2-01-01"
+        slug: "vision-vs-strategy-vs-roadmap"
+        title: "Vision vs. Strategy vs. Roadmap"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 101
+        prerequisite_lesson_ids: []
+        target_path: "content/courses/strategy/ch-01-strategy/vision-vs-strategy-vs-roadmap"
+        goal: "Separate long-term directional vision, coherent strategic choices, and time-horizon roadmap commitments."
+
+      - id: "s2-01-02"
+        slug: "what-bad-strategy-looks-like"
+        title: "What Bad Strategy Looks Like"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 102
+        prerequisite_lesson_ids: ["s2-01-01"]
+        target_path: "content/courses/strategy/ch-01-strategy/what-bad-strategy-looks-like"
+        goal: "Identify fluff, goal-as-strategy confusion, and unaddressed obstacles before teams waste a quarter."
+
+      - id: "s2-01-03"
+        slug: "the-strategy-kernel"
+        title: "The Strategy Kernel (Diagnosis, Policy, Actions)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 103
+        prerequisite_lesson_ids: ["s2-01-02"]
+        target_path: "content/courses/strategy/ch-01-strategy/the-strategy-kernel"
+        goal: "Build a crisp strategy around a sharp diagnosis, a guiding policy, and coherent reinforcing actions."
+
+      - id: "s2-01-04"
+        slug: "where-to-play-and-how-to-win"
+        title: "Choosing Where to Play & How to Win"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 104
+        prerequisite_lesson_ids: ["s2-01-03"]
+        target_path: "content/courses/strategy/ch-01-strategy/where-to-play-and-how-to-win"
+        goal: "Make explicit market-segment exclusions and advantage choices instead of chasing every customer tier."
+
+      - id: "s2-01-05"
+        slug: "positioning-and-strategic-differentiation"
+        title: "Positioning & Strategic Differentiation"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 105
+        prerequisite_lesson_ids: ["s2-01-04"]
+        target_path: "content/courses/strategy/ch-01-strategy/positioning-and-strategic-differentiation"
+        goal: "Anchor product positioning on distinct value for a specific buyer rather than generic feature parity."
+
+      - id: "s2-01-06"
+        slug: "case-repositioning-a-crowded-saas-tool"
+        title: "Case Study: Repositioning a Crowded SaaS Tool"
+        type: "case_study"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 106
+        prerequisite_lesson_ids: ["s2-01-05"]
+        target_path: "content/courses/strategy/ch-01-strategy/case-repositioning-a-crowded-saas-tool"
+        goal: "Trace how narrowing ICP and shedding horizontal features reversed flat win rates in a saturated category."
+
+  - id: "ch-02-prioritization"
+    title: "Prioritization Frameworks & Trade-Offs"
+    lessons:
+      - id: "s2-02-01"
+        slug: "impact-vs-effort-and-why-it-breaks"
+        title: "Impact vs. Effort (And Why It Breaks)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 107
+        prerequisite_lesson_ids: ["s2-01-06"]
+        target_path: "content/courses/strategy/ch-02-prioritization/impact-vs-effort-and-why-it-breaks"
+        goal: "Spot how uncalibrated 2x2 scoring turns into political theater and over-indexes on tiny quick wins."
+
+      - id: "s2-02-02"
+        slug: "rice-ice-and-confidence-weighting"
+        title: "RICE, ICE & Confidence Weighting"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 108
+        prerequisite_lesson_ids: ["s2-02-01"]
+        target_path: "content/courses/strategy/ch-02-prioritization/rice-ice-and-confidence-weighting"
+        goal: "Apply confidence multipliers grounded in real evidence so speculative bets do not outrank proven pains."
+
+      - id: "s2-02-03"
+        slug: "cost-of-delay-and-sequencing-bets"
+        title: "Cost of Delay & Sequencing Bets"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 109
+        prerequisite_lesson_ids: ["s2-02-02"]
+        target_path: "content/courses/strategy/ch-02-prioritization/cost-of-delay-and-sequencing-bets"
+        goal: "Sequence competing initiatives using weekly cost of delay divided by duration rather than raw size."
+
+      - id: "s2-02-04"
+        slug: "kano-model-must-haves-vs-delighters"
+        title: "Kano Model: Must-Haves vs. Delighters"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 110
+        prerequisite_lesson_ids: ["s2-02-03"]
+        target_path: "content/courses/strategy/ch-02-prioritization/kano-model-must-haves-vs-delighters"
+        goal: "Prevent churn by fixing broken table-stakes expectations before investing in novelty delighters."
+
+      - id: "s2-02-05"
+        slug: "one-way-vs-two-way-door-decisions"
+        title: "One-Way vs. Two-Way Door Decisions"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 111
+        prerequisite_lesson_ids: ["s2-02-04"]
+        target_path: "content/courses/strategy/ch-02-prioritization/one-way-vs-two-way-door-decisions"
+        goal: "Match decision rigor to reversibility so reversible experiments ship fast while irreversible bets get deep review."
+
+      - id: "s2-02-06"
+        slug: "prioritizing-tech-debt-vs-feature-work"
+        title: "Prioritizing Technical Debt vs. Feature Work"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 112
+        prerequisite_lesson_ids: ["s2-02-05"]
+        target_path: "content/courses/strategy/ch-02-prioritization/prioritizing-tech-debt-vs-feature-work"
+        goal: "Translate engineering debt into customer latency, incident risk, and delivery velocity to prioritize it fairly."
+
+      - id: "s2-02-07"
+        slug: "case-cutting-backlog-to-three-bets"
+        title: "Case Study: Cutting a 12-Item Backlog Down to 3 Bets"
+        type: "case_study"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 113
+        prerequisite_lesson_ids: ["s2-02-06"]
+        target_path: "content/courses/strategy/ch-02-prioritization/case-cutting-backlog-to-three-bets"
+        goal: "De-scope a fragmented quarterly wishlist into three high-leverage bets with explicit non-goals."
+
+  - id: "ch-03-roadmaps"
+    title: "Outcome-Based Roadmaps & Portfolio Bets"
+    lessons:
+      - id: "s2-03-01"
+        slug: "output-roadmaps-vs-outcome-roadmaps"
+        title: "Output Roadmaps vs. Outcome Roadmaps"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 114
+        prerequisite_lesson_ids: ["s2-02-07"]
+        target_path: "content/courses/strategy/ch-03-roadmaps/output-roadmaps-vs-outcome-roadmaps"
+        goal: "Shift roadmap commitments from arbitrary feature launch dates to measurable customer behavior changes."
+
+      - id: "s2-03-02"
+        slug: "now-next-later-roadmaps-in-practice"
+        title: "Now-Next-Later Roadmaps in Practice"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 115
+        prerequisite_lesson_ids: ["s2-03-01"]
+        target_path: "content/courses/strategy/ch-03-roadmaps/now-next-later-roadmaps-in-practice"
+        goal: "Communicate certainty gradients across near-term delivery, medium-term discovery, and long-term themes."
+
+      - id: "s2-03-03"
+        slug: "connecting-strategy-to-okrs"
+        title: "Connecting Strategy to OKRs (Without Task Lists)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 116
+        prerequisite_lesson_ids: ["s2-03-02"]
+        target_path: "content/courses/strategy/ch-03-roadmaps/connecting-strategy-to-okrs"
+        goal: "Write key results that measure leading customer value rather than disguised shipping checklists."
+
+      - id: "s2-03-04"
+        slug: "portfolio-balance-core-adjacent-big-bets"
+        title: "Portfolio Balance (Core, Adjacent, Big Bets)"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 117
+        prerequisite_lesson_ids: ["s2-03-03"]
+        target_path: "content/courses/strategy/ch-03-roadmaps/portfolio-balance-core-adjacent-big-bets"
+        goal: "Allocate engineering capacity deliberately across core retention, adjacent expansion, and high-variance bets."
+
+      - id: "s2-03-05"
+        slug: "dependencies-sequencing-and-critical-paths"
+        title: "Dependencies, Sequencing & Critical Paths"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 118
+        prerequisite_lesson_ids: ["s2-03-04"]
+        target_path: "content/courses/strategy/ch-03-roadmaps/dependencies-sequencing-and-critical-paths"
+        goal: "Uncover hidden cross-team bottlenecks early and decouple interfaces before quarter kickoff."
+
+      - id: "s2-03-06"
+        slug: "saying-no-and-trade-off-framing"
+        title: "Saying \"No\" & Trade-Off Framing on the Roadmap"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 119
+        prerequisite_lesson_ids: ["s2-03-05"]
+        target_path: "content/courses/strategy/ch-03-roadmaps/saying-no-and-trade-off-framing"
+        goal: "Decline stakeholder requests constructively by making the displaced bet and opportunity cost explicit."
+
+      - id: "s2-03-07"
+        slug: "north-star-alignment-across-teams"
+        title: "North Star Alignment Across Teams"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 120
+        prerequisite_lesson_ids: ["s2-03-06"]
+        target_path: "content/courses/strategy/ch-03-roadmaps/north-star-alignment-across-teams"
+        goal: "Decompose a company North Star metric into independent team input levers without inducing metric gaming."
+
+  - id: "ch-04-strategic-bets"
+    title: "Strategic Bets, Moats & Lifecycle Calls"
+    lessons:
+      - id: "s2-04-01"
+        slug: "build-vs-buy-vs-partner"
+        title: "Build vs. Buy vs. Partner"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 121
+        prerequisite_lesson_ids: ["s2-03-07"]
+        target_path: "content/courses/strategy/ch-04-strategic-bets/build-vs-buy-vs-partner"
+        goal: "Reserve custom engineering for core differentiation while buying or integrating commodity capabilities."
+
+      - id: "s2-04-02"
+        slug: "competitive-moats-and-defensibility"
+        title: "Competitive Moats & Defensibility"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 122
+        prerequisite_lesson_ids: ["s2-04-01"]
+        target_path: "content/courses/strategy/ch-04-strategic-bets/competitive-moats-and-defensibility"
+        goal: "Evaluate whether product investments compound switching costs, network effects, or proprietary workflow lock-in."
+
+      - id: "s2-04-03"
+        slug: "ai-era-moats-and-bundling-vs-unbundling"
+        title: "AI-Era Moats & Bundling vs. Unbundling"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 123
+        prerequisite_lesson_ids: ["s2-04-02"]
+        target_path: "content/courses/strategy/ch-04-strategic-bets/ai-era-moats-and-bundling-vs-unbundling"
+        goal: "Assess where foundation-model commoditization erodes wrapper features versus where proprietary data loops win."
+
+      - id: "s2-04-04"
+        slug: "killing-sunsetting-and-deprecating-features"
+        title: "Killing, Sunsetting & Deprecating Features"
+        type: "lesson"
+        level: "expert"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 124
+        prerequisite_lesson_ids: ["s2-04-03"]
+        target_path: "content/courses/strategy/ch-04-strategic-bets/killing-sunsetting-and-deprecating-features"
+        goal: "Execute low-churn feature sunsets with migration paths and clear sunset thresholds to curb product bloat."
+
+      - id: "s2-04-05"
+        slug: "case-pivot-vs-persevere-under-flat-growth"
+        title: "Case Study: Pivot vs. Persevere Under Flat Growth"
+        type: "case_study"
+        level: "expert"
+        difficulty: "staff"
+        estimated_minutes: 9
+        status: "queued"
+        priority: 125
+        prerequisite_lesson_ids: ["s2-04-04"]
+        target_path: "content/courses/strategy/ch-04-strategic-bets/case-pivot-vs-persevere-under-flat-growth"
+        goal: "Separate segment-fit signals from structural market dead-ends when deciding between iteration and a strategic pivot."
+
+      - id: "s2-04-06"
+        slug: "capstone-one-page-strategy-and-roadmap"
+        title: "Capstone: One-Page Product Strategy & Quarterly Roadmap"
+        type: "capstone"
+        level: "expert"
+        difficulty: "staff"
+        estimated_minutes: 12
+        status: "queued"
+        priority: 126
+        prerequisite_lesson_ids: ["s2-04-05"]
+        target_path: "content/courses/strategy/ch-04-strategic-bets/capstone-one-page-strategy-and-roadmap"
+        goal: "Synthesize diagnosis, positioning, three prioritized bets, and Now-Next-Later outcomes into an executive strategy memo."
