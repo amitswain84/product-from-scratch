@@ -82,11 +82,19 @@ export function loadCurriculum() {
         seenIds.set(lesson.id, course._source_file);
         seenSlugs.set(lesson.slug, course._source_file);
 
+        const itemType = lesson.type || 'lesson';
+        if (!['lesson', 'case_study', 'capstone'].includes(itemType)) {
+          throw new Error(
+            `Invalid item type "${itemType}" for "${lesson.id}" in ${path.relative(ROOT, course._source_file)}`
+          );
+        }
+
         const lessonMdxPath = path.join(ROOT, lesson.target_path || '', 'lesson.mdx');
         const isDone = lesson.status === 'published' || fs.existsSync(lessonMdxPath);
 
         lessons.push({
           ...lesson,
+          type: itemType,
           priority: lesson.priority ?? Number.MAX_SAFE_INTEGER,
           prerequisite_lesson_ids: Array.isArray(lesson.prerequisite_lesson_ids)
             ? lesson.prerequisite_lesson_ids

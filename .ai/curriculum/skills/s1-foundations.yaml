@@ -3,4 +3,288 @@ slug: "foundations"
 title: "Product Foundations & Discovery"
 level_range: "0 -> Beginner"
 role_tags: ["pm", "design", "founder"]
-chapters: []
+chapters:
+  - id: "ch-01-framing"
+    title: "The PM Role & Problem Framing"
+    lessons:
+      - id: "s1-01-01"
+        slug: "what-a-pm-actually-owns"
+        title: "What a Product Manager Actually Owns"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 1
+        prerequisite_lesson_ids: []
+        target_path: "content/courses/foundations/ch-01-framing/what-a-pm-actually-owns"
+        goal: "Distinguish outcome ownership from project coordination, engineering management, and stakeholder order-taking."
+
+      - id: "s1-01-02"
+        slug: "separating-problems-from-solutions"
+        title: "Separating Problems from Solutions"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 2
+        prerequisite_lesson_ids: ["s1-01-01"]
+        target_path: "content/courses/foundations/ch-01-framing/separating-problems-from-solutions"
+        goal: "Translate feature requests into underlying user pains before committing engineering time."
+
+      - id: "s1-01-03"
+        slug: "solution-bias-and-feature-graveyard"
+        title: "Solution Bias & The Feature Graveyard"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 3
+        prerequisite_lesson_ids: ["s1-01-02"]
+        target_path: "content/courses/foundations/ch-01-framing/solution-bias-and-feature-graveyard"
+        goal: "Spot premature solutioning early so teams avoid shipping polished features nobody adopts."
+
+      - id: "s1-01-04"
+        slug: "writing-a-crisp-problem-statement"
+        title: "Writing a Crisp Problem Statement"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 4
+        prerequisite_lesson_ids: ["s1-01-03"]
+        target_path: "content/courses/foundations/ch-01-framing/writing-a-crisp-problem-statement"
+        goal: "Write a testable problem statement grounded in target user, friction, frequency, and business impact."
+
+      - id: "s1-01-05"
+        slug: "case-stakeholder-request-to-problem"
+        title: "Case Study: Turning a Stakeholder Request into a Problem"
+        type: "case_study"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 5
+        prerequisite_lesson_ids: ["s1-01-04"]
+        target_path: "content/courses/foundations/ch-01-framing/case-stakeholder-request-to-problem"
+        goal: "Reframe an urgent executive feature demand into a measurable discovery brief without political friction."
+
+  - id: "ch-02-research"
+    title: "User Research & Interviewing"
+    lessons:
+      - id: "s1-02-01"
+        slug: "choosing-the-right-discovery-method"
+        title: "Choosing the Right Discovery Method"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 6
+        prerequisite_lesson_ids: ["s1-01-05"]
+        target_path: "content/courses/foundations/ch-02-research/choosing-the-right-discovery-method"
+        goal: "Match qualitative interviews, usability tests, and funnel telemetry to the exact uncertainty you need to reduce."
+
+      - id: "s1-02-02"
+        slug: "recruiting-the-right-users"
+        title: "Recruiting the Right Users (Without Bias)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 7
+        prerequisite_lesson_ids: ["s1-02-01"]
+        target_path: "content/courses/foundations/ch-02-research/recruiting-the-right-users"
+        goal: "Source representative recent users instead of convenience samples, power-user echo chambers, or internal teammates."
+
+      - id: "s1-02-03"
+        slug: "asking-non-leading-questions"
+        title: "Asking Non-Leading Questions (The Mom Test)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 8
+        prerequisite_lesson_ids: ["s1-02-02"]
+        target_path: "content/courses/foundations/ch-02-research/asking-non-leading-questions"
+        goal: "Anchor discovery interviews on past concrete behavior rather than hypothetical future compliments."
+
+      - id: "s1-02-04"
+        slug: "reading-workarounds-and-emotional-signals"
+        title: "Reading Workarounds & Emotional Signals"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 9
+        prerequisite_lesson_ids: ["s1-02-03"]
+        target_path: "content/courses/foundations/ch-02-research/reading-workarounds-and-emotional-signals"
+        goal: "Identify high-severity pain by observing hacked spreadsheets, manual scripts, and genuine user frustration."
+
+      - id: "s1-02-05"
+        slug: "users-vs-buyers-b2b-consumer"
+        title: "Users vs. Buyers in B2B & Consumer"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 10
+        prerequisite_lesson_ids: ["s1-02-04"]
+        target_path: "content/courses/foundations/ch-02-research/users-vs-buyers-b2b-consumer"
+        goal: "Separate daily operator friction from buyer procurement criteria so products both sell and retain."
+
+      - id: "s1-02-06"
+        slug: "case-diagnosing-flawed-discovery-interview"
+        title: "Case Study: Diagnosing a Flawed Discovery Interview"
+        type: "case_study"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 11
+        prerequisite_lesson_ids: ["s1-02-05"]
+        target_path: "content/courses/foundations/ch-02-research/case-diagnosing-flawed-discovery-interview"
+        goal: "Audit a realistic interview transcript to strip out leading prompts, false validation, and pitch bias."
+
+  - id: "ch-03-synthesis"
+    title: "Synthesis, JTBD & Opportunity Mapping"
+    lessons:
+      - id: "s1-03-01"
+        slug: "turning-raw-notes-into-evidence"
+        title: "Turning Raw Notes into Evidence"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 12
+        prerequisite_lesson_ids: ["s1-02-06"]
+        target_path: "content/courses/foundations/ch-03-synthesis/turning-raw-notes-into-evidence"
+        goal: "Synthesize messy call transcripts into tagged behavioral evidence instead of cherry-picked quotes."
+
+      - id: "s1-03-02"
+        slug: "jobs-to-be-done-in-practice"
+        title: "Jobs-to-be-Done (JTBD) in Practice"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 13
+        prerequisite_lesson_ids: ["s1-03-01"]
+        target_path: "content/courses/foundations/ch-03-synthesis/jobs-to-be-done-in-practice"
+        goal: "Frame user motivation around the progress they hire a product to achieve rather than demographic personas."
+
+      - id: "s1-03-03"
+        slug: "mapping-workflows-and-friction-points"
+        title: "Mapping Current Workflows & Friction Points"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 14
+        prerequisite_lesson_ids: ["s1-03-02"]
+        target_path: "content/courses/foundations/ch-03-synthesis/mapping-workflows-and-friction-points"
+        goal: "Trace the user's end-to-end journey step by step to isolate the highest-drop-off handoffs."
+
+      - id: "s1-03-04"
+        slug: "building-an-opportunity-solution-tree"
+        title: "Building an Opportunity Solution Tree (OST)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 15
+        prerequisite_lesson_ids: ["s1-03-03"]
+        target_path: "content/courses/foundations/ch-03-synthesis/building-an-opportunity-solution-tree"
+        goal: "Connect a target outcome to structured user opportunities before comparing competing solution bets."
+
+      - id: "s1-03-05"
+        slug: "competitive-and-alternative-teardowns"
+        title: "Competitive & Alternative Teardowns"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 16
+        prerequisite_lesson_ids: ["s1-03-04"]
+        target_path: "content/courses/foundations/ch-03-synthesis/competitive-and-alternative-teardowns"
+        goal: "Analyze both direct competitors and status-quo workarounds without copying surface-level feature checklists."
+
+  - id: "ch-04-validation"
+    title: "Assumption Testing & Discovery Validation"
+    lessons:
+      - id: "s1-04-01"
+        slug: "identifying-risky-assumptions"
+        title: "Identifying Risky Assumptions"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 17
+        prerequisite_lesson_ids: ["s1-03-05"]
+        target_path: "content/courses/foundations/ch-04-validation/identifying-risky-assumptions"
+        goal: "Rank desirability, viability, and feasibility assumptions so you test the riskiest leap of faith first."
+
+      - id: "s1-04-02"
+        slug: "lightweight-validation-tests"
+        title: "Lightweight Validation Tests"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 18
+        prerequisite_lesson_ids: ["s1-04-01"]
+        target_path: "content/courses/foundations/ch-04-validation/lightweight-validation-tests"
+        goal: "Choose between fake doors, concierge MVPs, and clickable prototypes to validate demand in days."
+
+      - id: "s1-04-03"
+        slug: "setting-kill-criteria-before-you-test"
+        title: "Setting Kill Criteria Before You Test"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 19
+        prerequisite_lesson_ids: ["s1-04-02"]
+        target_path: "content/courses/foundations/ch-04-validation/setting-kill-criteria-before-you-test"
+        goal: "Define numeric go/no-go thresholds upfront to prevent sunk-cost rationalization after a weak test."
+
+      - id: "s1-04-04"
+        slug: "case-killing-a-popular-idea-early"
+        title: "Case Study: Killing a Popular Idea Early"
+        type: "case_study"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 20
+        prerequisite_lesson_ids: ["s1-04-03"]
+        target_path: "content/courses/foundations/ch-04-validation/case-killing-a-popular-idea-early"
+        goal: "Walk through a live experiment teardown where clear kill criteria saved a quarter of wasted engineering."
+
+      - id: "s1-04-05"
+        slug: "capstone-end-to-end-discovery-packet"
+        title: "Capstone: End-to-End Discovery Packet"
+        type: "capstone"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 12
+        status: "queued"
+        priority: 21
+        prerequisite_lesson_ids: ["s1-04-04"]
+        target_path: "content/courses/foundations/ch-04-validation/capstone-end-to-end-discovery-packet"
+        goal: "Assemble a complete discovery packet linking problem framing, interview evidence, OST, and validation kill criteria."
