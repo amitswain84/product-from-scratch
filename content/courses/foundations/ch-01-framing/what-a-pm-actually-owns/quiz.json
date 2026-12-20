@@ -1,0 +1,131 @@
+{
+  "id": "s1-01-01-quiz",
+  "scope": "lesson",
+  "target_id": "s1-01-01",
+  "questions": [
+    {
+      "id": "q1",
+      "scenario": null,
+      "prompt": "What does a product manager primarily own?",
+      "options": [
+        {
+          "id": "q1-a",
+          "text": "User outcomes and business impact",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "q1-b",
+          "text": "Shipping features on schedule",
+          "is_correct": false,
+          "tempting_wrong_reason": "Shipping on time means nothing if nobody uses the feature."
+        },
+        {
+          "id": "q1-c",
+          "text": "Keeping Jira tickets updated",
+          "is_correct": false,
+          "tempting_wrong_reason": "Ticket hygiene is coordination, not product ownership."
+        },
+        {
+          "id": "q1-d",
+          "text": "Collecting stakeholder feature requests",
+          "is_correct": false,
+          "tempting_wrong_reason": "Order-taking confuses requests with validated user needs."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "scenario": null,
+      "prompt": "A feature ships on time but zero users adopt it. What did the PM fail to own?",
+      "options": [
+        {
+          "id": "q2-a",
+          "text": "The outcome, not the output",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "q2-b",
+          "text": "The release calendar",
+          "is_correct": false,
+          "tempting_wrong_reason": "Dates don't matter if the product doesn't change behavior."
+        },
+        {
+          "id": "q2-c",
+          "text": "The engineering task board",
+          "is_correct": false,
+          "tempting_wrong_reason": "Task tracking is engineering or project management, not PM outcome ownership."
+        },
+        {
+          "id": "q2-d",
+          "text": "The stakeholder priority list",
+          "is_correct": false,
+          "tempting_wrong_reason": "Stakeholders aren't users; their requests don't equal outcomes."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "scenario": null,
+      "prompt": "Which activity is project coordination rather than product ownership?",
+      "options": [
+        {
+          "id": "q3-a",
+          "text": "Updating task status in Jira",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "q3-b",
+          "text": "Choosing the problem to solve",
+          "is_correct": false,
+          "tempting_wrong_reason": "That's core product ownership, not coordination."
+        },
+        {
+          "id": "q3-c",
+          "text": "Defining success metrics upfront",
+          "is_correct": false,
+          "tempting_wrong_reason": "Metrics define the outcome the PM owns."
+        },
+        {
+          "id": "q3-d",
+          "text": "Tracking adoption after launch",
+          "is_correct": false,
+          "tempting_wrong_reason": "Adoption tracking measures the outcome the PM owns."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "scenario": "A PM spends two weeks updating Jira and relaying stakeholder requests. The dashboard ships on time but zero users adopt it.",
+      "prompt": "What did the PM actually own?",
+      "options": [
+        {
+          "id": "q4-a",
+          "text": "Nothing; they coordinated work, not outcomes",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "q4-b",
+          "text": "The sprint velocity and burndown",
+          "is_correct": false,
+          "tempting_wrong_reason": "Velocity measures engineering throughput, not user value."
+        },
+        {
+          "id": "q4-c",
+          "text": "The stakeholder intake process",
+          "is_correct": false,
+          "tempting_wrong_reason": "Intake is administrative coordination, not product direction."
+        },
+        {
+          "id": "q4-d",
+          "text": "The Jira ticket lifecycle",
+          "is_correct": false,
+          "tempting_wrong_reason": "Ticket movement is project coordination, not outcome ownership."
+        }
+      ]
+    }
+  ]
+}

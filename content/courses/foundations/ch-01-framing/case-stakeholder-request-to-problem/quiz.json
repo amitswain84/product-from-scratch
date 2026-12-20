@@ -1,0 +1,131 @@
+{
+  "id": "s1-01-06-quiz",
+  "scope": "lesson",
+  "target_id": "s1-01-06",
+  "questions": [
+    {
+      "id": "q1",
+      "scenario": null,
+      "prompt": "What should you do first when a stakeholder hands you a feature request?",
+      "options": [
+        {
+          "id": "q1-a",
+          "text": "Ask what problem they're trying to solve",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "q1-b",
+          "text": "Start estimating engineering effort",
+          "is_correct": false,
+          "tempting_wrong_reason": "You can't size work until you know what outcome the stakeholder actually needs."
+        },
+        {
+          "id": "q1-c",
+          "text": "Add it to the roadmap immediately",
+          "is_correct": false,
+          "tempting_wrong_reason": "Roadmap placement without problem validation just builds the wrong feature faster."
+        },
+        {
+          "id": "q1-d",
+          "text": "Tell the stakeholder no",
+          "is_correct": false,
+          "tempting_wrong_reason": "Flat refusal shuts down trust before you learn what's driving the request."
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "scenario": null,
+      "prompt": "Which best separates a problem from a solution?",
+      "options": [
+        {
+          "id": "q2-a",
+          "text": "A problem is the pain; a solution is the fix",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "q2-b",
+          "text": "A problem is a Jira ticket",
+          "is_correct": false,
+          "tempting_wrong_reason": "A ticket tracks work; it doesn't name the customer pain driving the request."
+        },
+        {
+          "id": "q2-c",
+          "text": "A problem is the deadline",
+          "is_correct": false,
+          "tempting_wrong_reason": "Deadlines are constraints, not problems; the integration is a solution, not a diagnosis."
+        },
+        {
+          "id": "q2-d",
+          "text": "A problem is the stakeholder",
+          "is_correct": false,
+          "tempting_wrong_reason": "The stakeholder is a person with a need, not the problem itself."
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "scenario": null,
+      "prompt": "What belongs in a discovery brief?",
+      "options": [
+        {
+          "id": "q3-a",
+          "text": "The underlying problem and success metric",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "q3-b",
+          "text": "API documentation and endpoint list",
+          "is_correct": false,
+          "tempting_wrong_reason": "API docs describe how to build, not why the feature matters or what it should achieve."
+        },
+        {
+          "id": "q3-c",
+          "text": "The stakeholder's preferred deadline",
+          "is_correct": false,
+          "tempting_wrong_reason": "A deadline is a scheduling constraint, not a discovery of user pain or success criteria."
+        },
+        {
+          "id": "q3-d",
+          "text": "A list of competing Slack integrations",
+          "is_correct": false,
+          "tempting_wrong_reason": "Competitor research is solution-mode shopping, not problem framing."
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "scenario": "The VP of Sales demands a Slack integration by Friday or she loses the enterprise renewal. She says the board needs rep activity visibility by Monday.",
+      "prompt": "What is your best first response?",
+      "options": [
+        {
+          "id": "q4-a",
+          "text": "Ask what board-meeting visibility gap the integration closes",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "q4-b",
+          "text": "Agree to Friday and start scoping APIs",
+          "is_correct": false,
+          "tempting_wrong_reason": "Accepting the feature and date skips problem validation and risks building the wrong thing."
+        },
+        {
+          "id": "q4-c",
+          "text": "Decline because Friday is impossible",
+          "is_correct": false,
+          "tempting_wrong_reason": "Refusing on timeline grounds ignores the business risk behind the request."
+        },
+        {
+          "id": "q4-d",
+          "text": "Survey all customers about Slack usage",
+          "is_correct": false,
+          "tempting_wrong_reason": "Generic customer surveys won't surface the specific renewal risk the VP cares about."
+        }
+      ]
+    }
+  ]
+}

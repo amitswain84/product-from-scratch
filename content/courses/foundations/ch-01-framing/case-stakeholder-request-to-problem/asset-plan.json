@@ -1,0 +1,37 @@
+{
+  "include_sim": false,
+  "include_quiz": true,
+  "include_cheatsheet": true,
+  "include_artifact": false,
+  "visual_type": "napkin",
+  "visual_reason": "A quick hand-drawn sketch contrasts the stakeholder's feature demand with the reframed problem, making the mental model instantly scannable.",
+  "visual_prompt": "Napkin-style hand-drawn visual on a crumpled paper background. Left side: a sticky note with marker text 'Executive Request: Build a dashboard by Friday.' Right side: a sticky note with 'Problem: Teams waste 4 hours/week manually aggregating data.' Center: a rough arrow labeled 'Ask why 3x' connecting them, with small doodles of a stressed user and a spreadsheet. Messy handwriting, coffee ring stain, simple black marker icons, casual and urgent tone.",
+  "visual_asset": null,
+  "assets": {
+    "lesson": {
+      "status": "generated"
+    },
+    "visual": {
+      "status": "failed",
+      "error": "Napkin/Poster API unavailable or returned 403/null"
+    },
+    "sim": {
+      "status": "skipped_by_plan"
+    },
+    "quiz": {
+      "status": "generated"
+    },
+    "cheatsheet": {
+      "status": "generated"
+    },
+    "artifact": {
+      "status": "skipped_by_plan"
+    },
+    "case_study": {
+      "status": "generated"
+    },
+    "capstone": {
+      "status": "skipped_by_plan"
+    }
+  }
+}

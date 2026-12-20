@@ -1,0 +1,52 @@
+---
+id: "s1-01-06"
+course_id: "s1-foundations"
+chapter_id: "ch-01-framing"
+slug: "case-stakeholder-request-to-problem"
+title: "Case Study: Turning a Stakeholder Request into a Problem"
+summary: "A VP demands a Slack integration by Friday. Learn how to strip the solution, surface the underlying problem, and write a discovery brief that keeps politics out of the roadmap."
+estimated_minutes: 8
+difficulty: "beginner"
+concepts_introduced: ["Solution vs. problem framing", "Stakeholder request triage", "Discovery brief anatomy"]
+prerequisite_lesson_ids: ["s1-01-05"]
+has_interactive_flow: false
+has_quiz: true
+has_artifact: false
+---
+
+<Callout type="warn">The VP of Sales messages you at 4:45 p.m.: “We need a Slack integration by Friday or we lose the enterprise renewal.” If you file a Jira ticket and start scoping APIs, you’ve already failed. You’re building a solution to a problem nobody named.</Callout>
+
+## The Request: "Build a Slack Integration by Friday"
+
+Stakeholders don’t bring problems; they bring fixes. The request arrives fully formed: a feature, a deadline, and an implied threat. Your job is not to say yes or no. It is to pause the solution and extract the pain behind it.
+
+In this case, the VP isn’t asking for Slack. She’s asking for visibility into rep activity before the board meeting on Monday. Slack is just the vehicle she knows. If you accept the feature at face value, engineering burns two sprints on OAuth flows while the real issue—spotty CRM hygiene—stays untreated.
+
+## The Reframe: From Feature to Problem
+
+<Tabs items={['Wrong Way', 'Right Way']}>
+<Tab value="Wrong Way">
+Accept the Slack ticket, estimate story points, and assign a designer. You’ll deliver a working integration that no one uses because reps still forget to log calls.
+</Tab>
+<Tab value="Right Way">
+Ask three questions: What decision is blocked? What metric moves? What happens if we do nothing? You learn that reps lose four hours weekly context-switching, and stale logs inflate forecast error by 15 percent. The problem isn’t Slack; it’s activity capture.
+</Tab>
+</Tabs>
+
+Reframing shifts the conversation from “can you build this?” to “what are we trying to learn?” It also depersonalizes the pushback. You’re not rejecting the VP; you’re protecting the team from solving the wrong thing.
+
+## The Brief: What Goes in the Discovery Doc
+
+Write a one-page discovery brief before any design work starts. Include:
+
+<Steps>
+<Step>Problem statement in one sentence: “Reps lack a low-friction way to capture call activity, causing inaccurate pipeline forecasts.”</Step>
+<Step>Evidence: three stakeholder interviews, two support tickets, and the 15 percent forecast variance.</Step>
+<Step>Success metric: reduce call-logging time from 12 minutes to under 2 minutes per entry.</Step>
+<Step>Constraints: board meeting Monday, no new vendor contracts, existing CRM API limits.</Step>
+<Step>Next steps: shadow two reps, prototype a log button, validate with the VP by Thursday.</Step>
+</Steps>
+
+Send the brief to the stakeholder for sign-off. When they see their urgency translated into a measurable problem, they stop defending a feature and start collaborating on a solution.
+
+<Callout type="tip">Never frame a stakeholder request as a “no.” Frame it as a “not yet—here’s the problem we’re solving first.”</Callout>
