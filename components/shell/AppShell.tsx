@@ -7,16 +7,40 @@ import { MotionConfig, motion } from 'motion/react';
 import {
   Bookmark,
   BookMarked,
+  BookOpen,
+  Check,
+  Download,
   Flame,
   Layers,
   LayoutDashboard,
+  LayoutGrid,
+  Monitor,
   Moon,
   PanelLeft,
+  RotateCcw,
   Search,
+  Settings2,
   Sparkles,
   Sun,
 } from 'lucide-react';
 import type { SearchItem } from '@/lib/curriculum-index';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
 import {
   Tooltip,
@@ -35,6 +59,8 @@ interface AppShellProps {
   trackCounts?: TrackCountMap;
 }
 
+type ThemeMode = 'light' | 'dark' | 'system';
+
 const RAIL_STORAGE_KEY = 'pfs_rail_collapsed';
 
 const NAV_ITEMS = [
@@ -43,8 +69,6 @@ const NAV_ITEMS = [
   { href: '/library', label: 'Library', icon: BookMarked },
   { href: '/library?tab=saved', label: 'Bookmarks', icon: Bookmark },
 ] as const;
-
-const MOBILE_NAV_ITEMS = NAV_ITEMS.slice(0, 3);
 
 const SKILL_TRACK_LINKS = [
   { slug: 'foundations', shortCode: 'FD', label: 'Foundations', href: '/tracks/foundations' },
@@ -66,6 +90,8 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
   const [searchOpen, setSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [isDark, setIsDark] = useState(true);
+  const [themeMode, setThemeMode] = useState<ThemeMode>('system');
+  const [resetOpen, setResetOpen] = useState(false);
   const streakCount = 0;
 
   useEffect(() => {
@@ -73,11 +99,38 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
       if (window.localStorage.getItem(RAIL_STORAGE_KEY) === 'true') {
         setCollapsed(true);
       }
+      const savedTheme = window.localStorage.getItem('theme') as ThemeMode | null;
+      if (savedTheme === 'light' || savedTheme === 'dark' || savedTheme === 'system') {
+        setThemeMode(savedTheme);
+      }
     } catch {
       // ignore
     }
     setIsDark(document.documentElement.classList.contains('dark'));
   }, []);
+
+  const applyTheme = (mode: ThemeMode) => {
+    const html = document.documentElement;
+    const prefersDark =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const nextDark = mode === 'dark' || (mode === 'system' && prefersDark);
+
+    html.classList.toggle('dark', nextDark);
+    html.classList.toggle('light', !nextDark);
+    html.style.colorScheme = nextDark ? 'dark' : 'light';
+    try {
+      window.localStorage.setItem('theme', mode);
+    } catch {
+      // ignore
+    }
+    setThemeMode(mode);
+    setIsDark(nextDark);
+  };
+
+  const toggleTheme = () => {
+    applyTheme(isDark ? 'light' : 'dark');
+  };
 
   const toggleRail = () => {
     setCollapsed((prev) => {
@@ -91,18 +144,36 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
     });
   };
 
-  const toggleTheme = () => {
-    const html = document.documentElement;
-    const nextDark = !html.classList.contains('dark');
-    html.classList.toggle('dark', nextDark);
-    html.classList.toggle('light', !nextDark);
-    html.style.colorScheme = nextDark ? 'dark' : 'light';
+  const handleExportProgress = () => {
     try {
-      window.localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        bookmarks: JSON.parse(window.localStorage.getItem('pfs_bookmarked_tracks_v1') || '[]'),
+        progress: JSON.parse(window.localStorage.getItem('pfs_progress_v1') || 'null'),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json;charset=utf-8',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'product-from-scratch-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore export errors
+    }
+  };
+
+  const handleResetProgress = () => {
+    try {
+      window.localStorage.removeItem('pfs_bookmarked_tracks_v1');
+      window.localStorage.removeItem('pfs_progress_v1');
     } catch {
       // ignore
     }
-    setIsDark(nextDark);
+    setResetOpen(false);
+    window.location.reload();
   };
 
   const isNavActive = (href: string) => {
@@ -162,22 +233,52 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
               </button>
             </div>
 
-            {/* Right: XP Pill + Streak Pill + Theme Toggle + GitHub Link */}
+            {/* Right: XP Popover + Streak Popover + Theme Toggle + Settings + GitHub */}
             <div className="flex shrink-0 items-center gap-1.5">
-              <span className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium tabular-nums text-muted-foreground">
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span>0 XP</span>
-              </span>
-
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium tabular-nums text-foreground">
-                <Flame
-                  className={
-                    streakCount > 0 ? 'h-3.5 w-3.5 text-amber-500' : 'h-3.5 w-3.5 text-muted-foreground'
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <button
+                      type="button"
+                      className="hidden sm:inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium tabular-nums text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <span>0 XP</span>
+                    </button>
                   }
-                  strokeWidth={1.75}
                 />
-                <span>{streakCount}</span>
-              </span>
+                <DropdownMenuContent align="end" className="w-56 p-3">
+                  <p className="text-xs font-medium text-foreground">Experience Points</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    +50 XP per lesson · Saved in this browser
+                  </p>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <button
+                      type="button"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium tabular-nums text-foreground transition-colors hover:bg-accent"
+                    >
+                      <Flame
+                        className={
+                          streakCount > 0 ? 'h-3.5 w-3.5 text-amber-500' : 'h-3.5 w-3.5 text-muted-foreground'
+                        }
+                        strokeWidth={1.75}
+                      />
+                      <span>{streakCount}</span>
+                    </button>
+                  }
+                />
+                <DropdownMenuContent align="end" className="w-56 p-3">
+                  <p className="text-xs font-medium text-foreground">Daily Streak</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Complete 1 lesson (+50 XP) per day · Saved in this browser
+                  </p>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               <button
                 type="button"
@@ -191,6 +292,48 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
                   <Moon className="h-4 w-4" strokeWidth={1.75} />
                 )}
               </button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <button
+                      type="button"
+                      aria-label="Settings and local data"
+                      className="hidden sm:inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    >
+                      <Settings2 className="h-4 w-4" strokeWidth={1.75} />
+                    </button>
+                  }
+                />
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>Theme</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => applyTheme('light')}>
+                    <Sun className="h-3.5 w-3.5" />
+                    <span className="flex-1">Light</span>
+                    {themeMode === 'light' && <Check className="h-3.5 w-3.5" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => applyTheme('dark')}>
+                    <Moon className="h-3.5 w-3.5" />
+                    <span className="flex-1">Dark</span>
+                    {themeMode === 'dark' && <Check className="h-3.5 w-3.5" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => applyTheme('system')}>
+                    <Monitor className="h-3.5 w-3.5" />
+                    <span className="flex-1">System</span>
+                    {themeMode === 'system' && <Check className="h-3.5 w-3.5" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>Local Data</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={handleExportProgress}>
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Export Progress (JSON)</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" onClick={() => setResetOpen(true)}>
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>Reset Local Progress</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               <Tooltip>
                 <TooltipTrigger
@@ -349,46 +492,151 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
           </aside>
 
           {/* Independently Scrollable Main Content Area */}
-          <main className="min-w-0 flex-1 overflow-y-auto pb-20 md:pb-8">
+          <main className="min-w-0 flex-1 overflow-y-auto pb-24 md:pb-8">
             <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
               {children}
             </div>
           </main>
         </div>
 
-        {/* Mobile Fixed Bottom Nav Bar */}
+        {/* 5-Item Floating Mobile Bottom Dock */}
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+          className="md:hidden fixed bottom-4 inset-x-4 z-40 mx-auto max-w-sm rounded-2xl border border-border/80 bg-background/85 backdrop-blur-xl shadow-lg shadow-black/10 dark:bg-zinc-950/85 dark:border-white/[0.1] dark:shadow-black/40 mb-[env(safe-area-inset-bottom)]"
         >
-          <div className="grid grid-cols-3">
-            {MOBILE_NAV_ITEMS.map((item) => {
-              const active = isNavActive(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={[
-                    'relative flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors',
-                    active ? 'text-foreground' : 'text-muted-foreground',
-                  ].join(' ')}
-                >
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0 h-0.5 w-8 rounded-full bg-foreground"
-                    />
-                  )}
-                  <Icon className="h-4 w-4" strokeWidth={1.75} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+          <div className="grid h-14 grid-cols-5 items-center px-1.5">
+            {/* 1. Home */}
+            <Link
+              href="/dashboard"
+              aria-current={isNavActive('/dashboard') ? 'page' : undefined}
+              className="relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium"
+            >
+              {isNavActive('/dashboard') && (
+                <motion.span
+                  layoutId="mobile-nav-active"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-xl bg-accent"
+                />
+              )}
+              <LayoutGrid
+                className={[
+                  'relative z-10 h-4 w-4',
+                  isNavActive('/dashboard') ? 'text-foreground' : 'text-muted-foreground',
+                ].join(' ')}
+                strokeWidth={1.75}
+              />
+              <span
+                className={[
+                  'relative z-10 leading-none',
+                  isNavActive('/dashboard') ? 'text-foreground' : 'text-muted-foreground',
+                ].join(' ')}
+              >
+                Home
+              </span>
+            </Link>
+
+            {/* 2. Tracks */}
+            <Link
+              href="/tracks"
+              aria-current={isNavActive('/tracks') ? 'page' : undefined}
+              className="relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium"
+            >
+              {isNavActive('/tracks') && (
+                <motion.span
+                  layoutId="mobile-nav-active"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-xl bg-accent"
+                />
+              )}
+              <Layers
+                className={[
+                  'relative z-10 h-4 w-4',
+                  isNavActive('/tracks') ? 'text-foreground' : 'text-muted-foreground',
+                ].join(' ')}
+                strokeWidth={1.75}
+              />
+              <span
+                className={[
+                  'relative z-10 leading-none',
+                  isNavActive('/tracks') ? 'text-foreground' : 'text-muted-foreground',
+                ].join(' ')}
+              >
+                Tracks
+              </span>
+            </Link>
+
+            {/* 3. Search (Center Action Button) */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Open search"
+              className="mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-foreground text-background shadow-sm transition-transform active:scale-95"
+            >
+              <Search className="h-4 w-4" strokeWidth={1.9} />
+            </button>
+
+            {/* 4. Library */}
+            <Link
+              href="/library"
+              aria-current={pathname === '/library' ? 'page' : undefined}
+              className="relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium"
+            >
+              {pathname === '/library' && (
+                <motion.span
+                  layoutId="mobile-nav-active"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-xl bg-accent"
+                />
+              )}
+              <BookOpen
+                className={[
+                  'relative z-10 h-4 w-4',
+                  pathname === '/library' ? 'text-foreground' : 'text-muted-foreground',
+                ].join(' ')}
+                strokeWidth={1.75}
+              />
+              <span
+                className={[
+                  'relative z-10 leading-none',
+                  pathname === '/library' ? 'text-foreground' : 'text-muted-foreground',
+                ].join(' ')}
+              >
+                Library
+              </span>
+            </Link>
+
+            {/* 5. Saved */}
+            <Link
+              href="/library?tab=saved"
+              className="relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium text-muted-foreground"
+            >
+              <Bookmark className="relative z-10 h-4 w-4" strokeWidth={1.75} />
+              <span className="relative z-10 leading-none">Saved</span>
+            </Link>
           </div>
         </nav>
 
         <CommandSearch items={searchItems} open={searchOpen} onOpenChange={setSearchOpen} />
+
+        {/* Reset Local Progress Confirm Dialog */}
+        <Dialog open={resetOpen} onOpenChange={setResetOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Reset local progress?</DialogTitle>
+              <DialogDescription>
+                This clears your saved track bookmarks and lesson progress stored in this browser.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setResetOpen(false)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={handleResetProgress}>
+                Reset Progress
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </MotionConfig>
   );
