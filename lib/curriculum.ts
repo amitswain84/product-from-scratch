@@ -120,6 +120,8 @@ export interface LessonBundleAssets {
   quiz: QuizData | null;
   cheatsheet: string | null;
   artifact: string | null;
+  caseStudy: string | null;
+  capstone: string | null;
   criticReport: CriticReportData | null;
   assetPlan: AssetPlanData | null;
   diagramUrl: string | null;
@@ -249,6 +251,8 @@ export function loadLessonAssets(targetPath: string, lessonSlug?: string): Lesso
     quiz: readJsonSafe<QuizData>(path.join(absDir, 'quiz.json')),
     cheatsheet: readTextSafe(path.join(absDir, 'cheatsheet.md')),
     artifact: readTextSafe(path.join(absDir, 'artifact.md')),
+    caseStudy: readTextSafe(path.join(absDir, 'case-study.md')),
+    capstone: readTextSafe(path.join(absDir, 'capstone.md')),
     criticReport: readJsonSafe<CriticReportData>(path.join(absDir, 'critic-report.json')),
     assetPlan: readJsonSafe<AssetPlanData>(path.join(absDir, 'asset-plan.json')),
     diagramUrl,

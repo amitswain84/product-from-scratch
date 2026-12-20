@@ -114,11 +114,13 @@ function validateLessonBundle(bundleDir, validators) {
 
   // Validate lesson.mdx frontmatter
   let lessonSlug = path.basename(bundleDir);
+  let lessonId = null;
   const lessonPath = path.join(bundleDir, 'lesson.mdx');
   if (fs.existsSync(lessonPath)) {
     try {
       const parsed = matter.read(lessonPath);
       if (parsed.data?.slug) lessonSlug = parsed.data.slug;
+      if (parsed.data?.id) lessonId = parsed.data.id;
       if (!validators.lesson(parsed.data)) {
         errors.push(
           ...formatAjvErrors(validators.lesson.errors).map((e) => `lesson.mdx frontmatter: ${e}`)
@@ -283,6 +285,79 @@ function validateLessonBundle(bundleDir, validators) {
       }
     } catch (err) {
       errors.push(`artifact.md: failed to parse frontmatter (${err.message})`);
+    }
+  }
+
+  // Determine curriculum item type (lesson | case_study | capstone)
+  let itemType = 'lesson';
+  try {
+    const curriculum = loadCurriculum();
+    const normRel = relDir.replace(/\\/g, '/').replace(/\/+$/, '');
+    const matched = (curriculum?.lessons ?? []).find(
+      (l) => (lessonId && l.id === lessonId) || l.target_path?.replace(/\\/g, '/').replace(/\/+$/, '') === normRel
+    );
+    if (matched?.type) {
+      itemType = matched.type;
+    }
+  } catch {
+    // ignore curriculum lookup errors here; validateCurriculum reports them
+  }
+
+  // Validate case-study.md when itemType === 'case_study' or file exists
+  const caseStudyPath = path.join(bundleDir, 'case-study.md');
+  if (itemType === 'case_study' && !fs.existsSync(caseStudyPath)) {
+    errors.push(`${relDir}: case_study item missing required "case-study.md"`);
+  }
+  if (fs.existsSync(caseStudyPath)) {
+    const csContent = fs.readFileSync(caseStudyPath, 'utf8');
+    const requiredCaseHeadings = [
+      '## Scenario & Constraints',
+      '## Raw Input',
+      '## Decision / Rewrite',
+      '## Outcome & Takeaway',
+    ];
+    for (const h of requiredCaseHeadings) {
+      if (!csContent.includes(h)) {
+        errors.push(`case-study.md: missing required section "${h}"`);
+      } else {
+        const body = csContent.split(h)[1]?.split(/^##\s+/m)[0]?.trim() || '';
+        if (body.length < 30) {
+          errors.push(`case-study.md: section "${h}" is empty or too short`);
+        }
+      }
+    }
+  }
+
+  // Validate capstone.md when itemType === 'capstone' or file exists
+  const capstonePath = path.join(bundleDir, 'capstone.md');
+  if (itemType === 'capstone' && !fs.existsSync(capstonePath)) {
+    errors.push(`${relDir}: capstone item missing required "capstone.md"`);
+  }
+  if (fs.existsSync(capstonePath)) {
+    const capContent = fs.readFileSync(capstonePath, 'utf8');
+    const requiredCapHeadings = [
+      '## Project Brief',
+      '## Required Deliverables',
+      '## Self-Grading Rubric',
+      '## Submission Template',
+    ];
+    for (const h of requiredCapHeadings) {
+      if (!capContent.includes(h)) {
+        errors.push(`capstone.md: missing required section "${h}"`);
+      }
+    }
+    if (capContent.includes('## Required Deliverables')) {
+      const deliv = capContent.split('## Required Deliverables')[1]?.split(/^##\s+/m)[0] || '';
+      const checks = deliv.match(/^\s*-\s+\[[ xX]\]\s+/gm) || [];
+      if (checks.length < 4) {
+        errors.push(`capstone.md: ## Required Deliverables must contain at least 4 "- [ ]" items (found ${checks.length})`);
+      }
+    }
+    if (capContent.includes('## Self-Grading Rubric')) {
+      const rubric = capContent.split('## Self-Grading Rubric')[1]?.split(/^##\s+/m)[0] || '';
+      if (!rubric.includes('|') || !rubric.includes('---')) {
+        errors.push('capstone.md: ## Self-Grading Rubric must contain a Markdown table');
+      }
     }
   }
 

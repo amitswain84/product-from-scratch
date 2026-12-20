@@ -75,6 +75,41 @@ function validateArtifactInline(md) {
   return null;
 }
 
+function validateCaseStudyInline(md) {
+  const required = [
+    '## Scenario & Constraints',
+    '## Raw Input',
+    '## Decision / Rewrite',
+    '## Outcome & Takeaway',
+  ];
+  for (const h of required) {
+    if (!md.includes(h)) return `missing ${h}`;
+    const body = md.split(h)[1]?.split(/^##\s+/m)[0]?.trim() || '';
+    if (body.length < 30) return `${h} is empty or too short`;
+  }
+  return null;
+}
+
+function validateCapstoneInline(md) {
+  const required = [
+    '## Project Brief',
+    '## Required Deliverables',
+    '## Self-Grading Rubric',
+    '## Submission Template',
+  ];
+  for (const h of required) {
+    if (!md.includes(h)) return `missing ${h}`;
+  }
+  const deliv = md.split('## Required Deliverables')[1]?.split(/^##\s+/m)[0] || '';
+  const checks = deliv.match(/^\s*-\s+\[[ xX]\]\s+/gm) || [];
+  if (checks.length < 4) return `## Required Deliverables needs >= 4 checklist items (got ${checks.length})`;
+  const rubric = md.split('## Self-Grading Rubric')[1]?.split(/^##\s+/m)[0] || '';
+  if (!rubric.includes('|') || !rubric.includes('---')) {
+    return '## Self-Grading Rubric must contain a Markdown table';
+  }
+  return null;
+}
+
 function validateSimInline(sim) {
   const nodes = Array.isArray(sim?.nodes) ? sim.nodes : [];
   if (nodes.length < 4) return `needs >= 4 nodes (got ${nodes.length})`;
@@ -134,6 +169,8 @@ function loadSharedBrain() {
     diagramBuilder: readText('.ai/skills/diagram-builder/SKILL.md'),
     quizAndCheatsheet: readText('.ai/skills/quiz-and-cheatsheet/SKILL.md'),
     criticQa: readText('.ai/skills/critic-qa/SKILL.md'),
+    caseStudyWriter: readText('.ai/skills/case-study-writer/SKILL.md'),
+    capstoneWriter: readText('.ai/skills/capstone-writer/SKILL.md'),
   };
   const memory = {
     coveredConcepts: readJson('.ai/memory/covered-concepts.json'),
@@ -314,6 +351,59 @@ ${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
   return extractJson(raw).artifact_md;
 }
 
+async function generateCaseStudy(lesson, lessonMdx, brain, repairFeedback = '') {
+  const systemPrompt = [
+    'You are the Product From Scratch case study teardown builder.',
+    'Return ONLY valid JSON with key: "case_study_md".',
+  ].join('\n');
+
+  const userPrompt = `
+Generate a realistic, practitioner-grade case-study.md for:
+${JSON.stringify(lesson, null, 2)}
+
+### Lesson Context
+${lessonMdx.slice(0, 1400)}
+
+### Skill: case-study-writer
+${brain.skills.caseStudyWriter}
+
+### Requirements
+- "case_study_md": Must include exact sections "## Scenario & Constraints", "## Raw Input", "## Decision / Rewrite", "## Outcome & Takeaway".
+- Use realistic numbers, authentic messy raw input, and concrete product trade-offs.
+${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
+`.trim();
+
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.5, maxTokens: 8192, jsonMode: true });
+  return extractJson(raw).case_study_md;
+}
+
+async function generateCapstone(lesson, lessonMdx, brain, repairFeedback = '') {
+  const systemPrompt = [
+    'You are the Product From Scratch capstone project builder.',
+    'Return ONLY valid JSON with key: "capstone_md".',
+  ].join('\n');
+
+  const userPrompt = `
+Generate a portfolio-worthy capstone.md for:
+${JSON.stringify(lesson, null, 2)}
+
+### Lesson Context
+${lessonMdx.slice(0, 1400)}
+
+### Skill: capstone-writer
+${brain.skills.capstoneWriter}
+
+### Requirements
+- "capstone_md": Must include exact sections "## Project Brief", "## Required Deliverables", "## Self-Grading Rubric", "## Submission Template".
+- "## Required Deliverables" must have at least 4 "- [ ]" checklist items.
+- "## Self-Grading Rubric" must include a Markdown table evaluating 4-5 criteria.
+${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
+`.trim();
+
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.5, maxTokens: 8192, jsonMode: true });
+  return extractJson(raw).capstone_md;
+}
+
 async function generateProseBundle(lesson, assetPlan, brain, repairFeedback = '') {
   const lessonMdx = await generateLessonMdx(lesson, assetPlan, brain, repairFeedback);
   const cheatsheet_md = assetPlan.include_cheatsheet
@@ -453,6 +543,8 @@ ${proseBundle.lesson_mdx}
 
 ${proseBundle.cheatsheet_md ? `--- cheatsheet.md ---\n${proseBundle.cheatsheet_md}\n` : ''}
 ${proseBundle.artifact_md ? `--- artifact.md ---\n${proseBundle.artifact_md}\n` : ''}
+${proseBundle.case_study_md ? `--- case-study.md ---\n${proseBundle.case_study_md}\n` : ''}
+${proseBundle.capstone_md ? `--- capstone.md ---\n${proseBundle.capstone_md}\n` : ''}
 ${interactiveBundle.sim_config ? `--- sim-config.json ---\n${JSON.stringify(interactiveBundle.sim_config, null, 2)}\n` : ''}
 ${interactiveBundle.quiz ? `--- quiz.json ---\n${JSON.stringify(interactiveBundle.quiz, null, 2)}\n` : ''}
 
@@ -487,6 +579,16 @@ function writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, cr
   if (proseBundle.artifact_md) {
     const p = path.join(targetDir, 'artifact.md');
     fs.writeFileSync(p, `${proseBundle.artifact_md.trim()}\n`, 'utf8');
+    written.push(p);
+  }
+  if (proseBundle.case_study_md) {
+    const p = path.join(targetDir, 'case-study.md');
+    fs.writeFileSync(p, `${proseBundle.case_study_md.trim()}\n`, 'utf8');
+    written.push(p);
+  }
+  if (proseBundle.capstone_md) {
+    const p = path.join(targetDir, 'capstone.md');
+    fs.writeFileSync(p, `${proseBundle.capstone_md.trim()}\n`, 'utf8');
     written.push(p);
   }
   if (interactiveBundle.sim_config) {
@@ -628,9 +730,10 @@ async function main() {
   }
 
   let assetStatuses = {};
+  const itemType = lesson.type || 'lesson';
 
   for (let attempt = 0; attempt <= maxRepairs; attempt += 1) {
-    console.log(`\n[generate-lesson] Generating "${lesson.id}" (attempt ${attempt + 1}/${maxRepairs + 1})...`);
+    console.log(`\n[generate-lesson] Generating "${lesson.id}" (type: ${itemType}, attempt ${attempt + 1}/${maxRepairs + 1})...`);
     const lessonMdx = await generateLessonMdx(lesson, assetPlan, brain, repairFeedback);
     const cheatsheetRes = await runOptionalAsset(
       'cheatsheet',
@@ -644,10 +747,24 @@ async function main() {
       (fb) => generateArtifact(lesson, lessonMdx, brain, [repairFeedback, fb].filter(Boolean).join('\n')),
       validateArtifactInline
     );
+    const caseStudyRes = await runOptionalAsset(
+      'case_study',
+      itemType === 'case_study',
+      (fb) => generateCaseStudy(lesson, lessonMdx, brain, [repairFeedback, fb].filter(Boolean).join('\n')),
+      validateCaseStudyInline
+    );
+    const capstoneRes = await runOptionalAsset(
+      'capstone',
+      itemType === 'capstone',
+      (fb) => generateCapstone(lesson, lessonMdx, brain, [repairFeedback, fb].filter(Boolean).join('\n')),
+      validateCapstoneInline
+    );
     const proseBundle = {
       lesson_mdx: lessonMdx,
       cheatsheet_md: cheatsheetRes.value,
       artifact_md: artifactRes.value,
+      case_study_md: caseStudyRes.value,
+      capstone_md: capstoneRes.value,
     };
 
     const simRes = await runOptionalAsset(
@@ -670,6 +787,8 @@ async function main() {
       quiz: { status: quizRes.status, ...(quizRes.error ? { error: quizRes.error } : {}) },
       cheatsheet: { status: cheatsheetRes.status, ...(cheatsheetRes.error ? { error: cheatsheetRes.error } : {}) },
       artifact: { status: artifactRes.status, ...(artifactRes.error ? { error: artifactRes.error } : {}) },
+      case_study: { status: caseStudyRes.status, ...(caseStudyRes.error ? { error: caseStudyRes.error } : {}) },
+      capstone: { status: capstoneRes.status, ...(capstoneRes.error ? { error: capstoneRes.error } : {}) },
     };
     assetPlan.assets = assetStatuses;
 

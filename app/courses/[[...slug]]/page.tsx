@@ -18,6 +18,8 @@ import { InteractiveFlowCanvas } from '@/components/lesson/InteractiveFlowCanvas
 import { QuizRunner } from '@/components/lesson/QuizRunner';
 import { CheatsheetCard } from '@/components/lesson/CheatsheetCard';
 import { ArtifactCard } from '@/components/lesson/ArtifactCard';
+import { CaseStudyCard } from '@/components/lesson/CaseStudyCard';
+import { CapstoneCard } from '@/components/lesson/CapstoneCard';
 import { LessonProgressBar } from '@/components/lesson/LessonProgressBar';
 import { LessonCompleteCard } from '@/components/lesson/LessonCompleteCard';
 import { LessonSectionTabs } from '@/components/lesson/LessonSectionTabs';
@@ -149,6 +151,8 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
     ...(assets.quiz ? [{ title: 'Scenario Quiz', url: '#quiz', depth: 2 }] : []),
     ...(assets.cheatsheet ? [{ title: 'Cheatsheet', url: '#cheatsheet', depth: 2 }] : []),
     ...(assets.artifact ? [{ title: 'Ship Artifact', url: '#artifact', depth: 2 }] : []),
+    ...(assets.caseStudy ? [{ title: 'Case Study', url: '#case-study', depth: 2 }] : []),
+    ...(assets.capstone ? [{ title: 'Capstone Project', url: '#capstone', depth: 2 }] : []),
   ];
 
   const topicTags = [
@@ -217,7 +221,12 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
         </LessonSectionTabs>
       </DocsBody>
 
-      {(assets.simConfig || assets.quiz || assets.cheatsheet || assets.artifact) && (
+      {(assets.simConfig ||
+        assets.quiz ||
+        assets.cheatsheet ||
+        assets.artifact ||
+        assets.caseStudy ||
+        assets.capstone) && (
         <div className="mt-8 space-y-6 border-t border-fd-border pt-6">
           {assets.simConfig && (
             <div id="interactive-lab" className="scroll-mt-20">
@@ -240,6 +249,18 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
           {assets.artifact && (
             <div id="artifact" className="scroll-mt-20">
               <ArtifactCard markdown={assets.artifact} slug={page.data.slug} />
+            </div>
+          )}
+
+          {assets.caseStudy && (
+            <div id="case-study" className="scroll-mt-20">
+              <CaseStudyCard markdown={assets.caseStudy} slug={page.data.slug} />
+            </div>
+          )}
+
+          {assets.capstone && (
+            <div id="capstone" className="scroll-mt-20">
+              <CapstoneCard markdown={assets.capstone} slug={page.data.slug} />
             </div>
           )}
         </div>

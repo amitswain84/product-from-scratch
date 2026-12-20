@@ -214,8 +214,13 @@ async function main() {
       files: [`${normTarget}/quiz.json`],
     },
     {
-      message: `content(${id}): add cheatsheet.md and artifact.md`,
-      files: [`${normTarget}/cheatsheet.md`, `${normTarget}/artifact.md`],
+      message: `content(${id}): add cheatsheet, artifact, case study, and capstone`,
+      files: [
+        `${normTarget}/cheatsheet.md`,
+        `${normTarget}/artifact.md`,
+        `${normTarget}/case-study.md`,
+        `${normTarget}/capstone.md`,
+      ],
     },
     {
       message: `content(${id}): add diagram visual`,
