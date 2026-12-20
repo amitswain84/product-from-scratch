@@ -9,7 +9,7 @@ if (fs.existsSync(ENV_LOCAL_PATH)) {
 }
 
 const POSTER_STYLE_SUFFIX =
-  'Minimalist high-contrast monochrome editorial product lab poster, crisp dark slate #09090B background, sharp white #FAFAFA geometry, subtle emerald #10B981 or amber #F59E0B accent, zero clutter, no watermarks.';
+  'Landscape 16:9 editorial minimalist illustration on a deep charcoal matte dark background (#0A0A0A), crisp monochrome lines (#FAFAFA), at most 1-2 subtle accent colors (#10B981 or #F59E0B), avoid bright beige or yellow paper backgrounds, zero clutter, no watermarks.';
 
 export async function generateNapkinVisual({ prompt, slug, outDir }) {
   const apiKey = process.env.NAPKIN_API_KEY;
@@ -32,6 +32,7 @@ export async function generateNapkinVisual({ prompt, slug, outDir }) {
         format: 'svg',
         content: prompt,
         color_mode: 'dark',
+        transparent: true,
       }),
       signal: AbortSignal.timeout(45_000),
     });

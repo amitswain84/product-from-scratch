@@ -178,21 +178,21 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
       <DocsDescription>{page.data.summary ?? page.data.description}</DocsDescription>
 
       {showVisual && assets.diagramUrl && (
-        <div
+        <figure
           id="visual"
-          className="my-4 scroll-mt-20 overflow-hidden rounded-lg border border-fd-border bg-[#09090B] p-4"
+          className="mx-auto my-6 max-w-xl scroll-mt-20 overflow-hidden rounded-xl border border-fd-border bg-white/95 p-3 dark:bg-zinc-900"
         >
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-            {assets.assetPlan?.visual_type === 'poster' ? 'Editorial Poster' : 'Visual Overview'} ·{' '}
-            {page.data.slug}
-          </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={assets.diagramUrl}
             alt={`${page.data.title} visual`}
-            className="mx-auto max-h-[420px] w-full object-contain"
+            className="block h-auto w-full rounded-lg object-contain"
           />
-        </div>
+          <figcaption className="mt-2.5 flex items-center justify-between px-1 font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
+            <span>Visual Overview</span>
+            <span>{page.data.slug}</span>
+          </figcaption>
+        </figure>
       )}
 
       <DocsBody>
