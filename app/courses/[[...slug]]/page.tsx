@@ -138,6 +138,10 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
         assets.assetPlan?.visual_type === 'poster')
   );
 
+  const mdxSectionTitles = toc
+    .filter((item) => item.depth === 2 && typeof item.title === 'string')
+    .map((item) => String(item.title));
+
   const enhancedToc = [
     ...toc,
     ...(showVisual ? [{ title: 'Visual Overview', url: '#visual', depth: 2 }] : []),
@@ -203,7 +207,7 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
       )}
 
       <DocsBody className="text-sm leading-relaxed sm:text-[15px]">
-        <LessonSectionTabs>
+        <LessonSectionTabs sectionTitles={mdxSectionTitles}>
           <MDX
             components={getMDXComponents({
               h1: () => null,

@@ -11,16 +11,18 @@ interface SectionInfo {
 
 function extractCleanHeadingText(h2: HTMLElement): string {
   const clone = h2.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('a, button, [aria-hidden="true"], .sr-only').forEach((el) => el.remove());
+  clone.querySelectorAll('button, svg, [aria-hidden="true"], .sr-only').forEach((el) => el.remove());
   return (clone.textContent || '').replace(/Copy Anchor Link/gi, '').trim();
 }
 
-function deriveShortTabLabel(rawTitle: string, usedLabels: Set<string>): string {
-  let cleaned = rawTitle
+function deriveShortTabLabel(rawTitle: string, usedLabels: Set<string>): string | null {
+  const cleaned = rawTitle
     .replace(/Copy Anchor Link/gi, '')
     .replace(/^(?:Step\s*\d+\s*[:.-]?\s*|\d+\.\s*)/i, '')
     .replace(/^(?:The|A|An)\s+/i, '')
     .trim();
+
+  if (!cleaned) return null;
 
   let label = '';
   if (cleaned.includes(':')) {
@@ -42,9 +44,7 @@ function deriveShortTabLabel(rawTitle: string, usedLabels: Set<string>): string 
       .trim();
   }
 
-  if (!label || /^(?:part|section)\s*\d*$/i.test(label)) {
-    label = cleaned.split(/\s+/).slice(0, 2).join(' ') || 'Overview';
-  }
+  if (!label) return null;
 
   let candidate = label;
   let suffix = 2;
@@ -72,7 +72,13 @@ function SectionSlot({ elements }: { elements: HTMLElement[] }) {
   return <div ref={slotRef} className="lesson-cards" />;
 }
 
-export function LessonSectionTabs({ children }: { children: ReactNode }) {
+export function LessonSectionTabs({
+  children,
+  sectionTitles = [],
+}: {
+  children: ReactNode;
+  sectionTitles?: string[];
+}) {
   const stagingRef = useRef<HTMLDivElement>(null);
   const tabsRootRef = useRef<HTMLDivElement>(null);
   const [sections, setSections] = useState<SectionInfo[]>([]);
@@ -88,8 +94,12 @@ export function LessonSectionTabs({ children }: { children: ReactNode }) {
 
     for (const el of childrenEls) {
       if (el.tagName === 'H2') {
-        const cleanTitle = extractCleanHeadingText(el);
-        const tabLabel = deriveShortTabLabel(cleanTitle, usedLabels);
+        const rawTitle = sectionTitles[grouped.length] || extractCleanHeadingText(el);
+        const tabLabel = deriveShortTabLabel(rawTitle, usedLabels);
+        if (!tabLabel) {
+          // If any heading has no extractable text, abort tabbing and show raw sections
+          return;
+        }
         current = {
           id: el.id || `sec-${grouped.length}`,
           tabLabel,
@@ -122,7 +132,7 @@ export function LessonSectionTabs({ children }: { children: ReactNode }) {
     syncFromHash();
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
-  }, []);
+  }, [sectionTitles]);
 
   return (
     <div ref={tabsRootRef}>
