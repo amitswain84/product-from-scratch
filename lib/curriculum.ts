@@ -13,6 +13,9 @@ export interface CurriculumLesson {
   id: string;
   slug: string;
   title: string;
+  type?: 'lesson' | 'case_study' | 'capstone';
+  level?: string;
+  goal?: string;
   difficulty: 'beginner' | 'practitioner' | 'staff';
   estimated_minutes: number;
   status: string;
