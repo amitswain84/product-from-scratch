@@ -34,6 +34,7 @@ export interface CurriculumCourse {
   id: string;
   slug: string;
   title: string;
+  level_range?: string;
   role_tags: string[];
   chapters: CurriculumChapter[];
 }

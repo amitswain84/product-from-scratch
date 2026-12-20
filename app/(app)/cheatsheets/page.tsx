@@ -1,14 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { CheatsheetsView } from '@/components/app/CheatsheetsView';
+import { getGeneratedCheatsheets } from '@/lib/app-catalog';
+
+export const metadata = {
+  title: 'Cheatsheets & Artifacts | Product From Scratch',
+};
 
 export default function CheatsheetsPage() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Saved Cheatsheets & Artifacts</CardTitle>
-      </CardHeader>
-      <CardContent className="text-sm text-fd-muted-foreground">
-        Cheatsheet library coming in APP-06.
-      </CardContent>
-    </Card>
-  );
+  const items = getGeneratedCheatsheets();
+  return <CheatsheetsView items={items} />;
 }

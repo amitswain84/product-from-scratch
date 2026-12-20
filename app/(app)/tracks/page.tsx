@@ -1,14 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { TracksView } from '@/components/app/TracksView';
+import { getSkillTracksWithLessons } from '@/lib/app-catalog';
+
+export const metadata = {
+  title: 'Skill Tracks | Product From Scratch',
+};
 
 export default function TracksPage() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Career & Skill Tracks</CardTitle>
-      </CardHeader>
-      <CardContent className="text-sm text-fd-muted-foreground">
-        Track explorer coming in APP-06.
-      </CardContent>
-    </Card>
-  );
+  const tracks = getSkillTracksWithLessons();
+  return <TracksView tracks={tracks} />;
 }

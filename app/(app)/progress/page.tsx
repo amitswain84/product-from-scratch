@@ -1,14 +1,11 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ProgressView } from '@/components/app/ProgressView';
+import { getSkillTracksWithLessons } from '@/lib/app-catalog';
+
+export const metadata = {
+  title: 'Your Progress | Product From Scratch',
+};
 
 export default function ProgressPage() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Your Progress</CardTitle>
-      </CardHeader>
-      <CardContent className="text-sm text-fd-muted-foreground">
-        Progress dashboard coming in APP-06.
-      </CardContent>
-    </Card>
-  );
+  const tracks = getSkillTracksWithLessons();
+  return <ProgressView tracks={tracks} />;
 }
