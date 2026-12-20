@@ -1,58 +1,59 @@
 ---
-id: "pf-01-01"
-course_id: "product-foundations-seed"
-chapter_id: "ch-01-framing"
-slug: "why-features-fail"
-title: "Why Most Features Fail Before Launch"
-summary: "Most features fail because teams build solutions before validating the problem. Learn to frame the problem first."
+id: pf-01-01
+course_id: product-foundations-seed
+chapter_id: ch-01-framing
+slug: why-features-fail
+title: Why Most Features Fail Before Launch
+summary: Teams ship features nobody asked for because they fall in love with solutions before validating the problem.
 estimated_minutes: 6
-difficulty: "beginner"
-concepts_introduced: ["Problem-first framing", "Feature failure modes", "Problem statement"]
+difficulty: beginner
+concepts_introduced: ["Solution Bias", "Problem-First Framing", "Feature Graveyard"]
 prerequisite_lesson_ids: []
-has_interactive_flow: false
+has_interactive_flow: true
 has_quiz: true
-has_artifact: false
+has_artifact: true
 ---
 
-## The Failure Mode: Building Solutions in Search of a Problem
+## The Failure Mode: Solution Bias
 
-Most teams ship features because a stakeholder asked for them or a competitor already has one. They skip validating whether the problem is real, painful, and frequent. The result is a polished feature with zero adoption. You can execute flawlessly and still fail if you’re solving the wrong problem—or no problem at all.
+Teams fall in love with a feature idea before proving the problem is real. They build, launch, and hear crickets. The feature dies not because it’s poorly executed, but because it solved nothing worth solving.
 
-## Mental Model: Fall in Love with the Problem, Not the Solution
+<Callout type="warn">
+Most features fail before launch because teams validate the build, not the problem.
+</Callout>
 
-Great product teams fall in love with the problem, not the solution. Before any feature request gets prioritized, they define who has the problem, what they’re trying to achieve, and why existing workarounds fall short. A clear problem statement acts as a filter: if you can’t write it, you shouldn’t build it.
+## The Mental Model: Problem-First Framing
+
+Start with the user’s painful job-to-be-done, not your roadmap. Ask: “What is the customer trying to accomplish, and why are current workarounds failing?” If you can’t articulate the pain, you have no business building a feature.
+
+## The Contrast
 
 <Tabs items={['Wrong Way', 'Right Way']}>
 <Tab value="Wrong Way">
 
-Sales asks for an AI summary button. You add it to the roadmap, build it in two sprints, and launch. Three weeks later, usage is under 1%.
+Stakeholder requests a dashboard. You spec it, design it, and ship it. Two weeks later, adoption is flat because no one needed another view.
 
 </Tab>
 <Tab value="Right Way">
 
-Sales asks for an AI summary button. You interview five customers who complained about long reports. You learn they actually need to flag action items, not summarize. You spec a flagging feature instead.
+Stakeholder requests a dashboard. You interview users and discover they actually need to spot churn risk in under 30 seconds. You prototype that signal, test it, then decide whether a dashboard is even the right vehicle.
 
 </Tab>
 </Tabs>
 
-## Takeaway: Write the Problem First
+## Your Takeaway: Kill Features Before They Cost You
+
+Before writing a single ticket, document the problem, the evidence, and the success metric. If the problem isn’t painful and proven, the feature doesn’t exist yet.
 
 <Steps>
-<Step>Write a one-sentence problem statement before any feature spec.</Step>
-<Step>Validate it with five real users who experience the pain weekly.</Step>
-<Step>Only then define the solution and success metric.</Step>
+<Step>Write down the user’s job-to-be-done in one sentence.</Step>
+<Step>List three current workarounds and why they suck.</Step>
+<Step>Define the metric that proves the problem is solved.</Step>
+<Step>Only then sketch the feature.</Step>
 </Steps>
-
-<Callout type="tip">
-
-Key takeaway: A feature is only as good as the problem it solves. No problem, no product.
-
-</Callout>
 
 <Accordions>
 <Accordion title="Go Deeper">
-
-Sometimes speed beats validation—like fixing a critical bug or shipping a compliance feature. But for new product bets, problem-first framing prevents expensive rework.
-
+Solution bias is hardest to kill when leadership proposes the feature. Use a “pre-mortem”: imagine the feature launched and failed, then work backward to name why. This surfaces hidden assumptions before you spend a sprint.
 </Accordion>
 </Accordions>

@@ -129,13 +129,29 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
   const assets = loadLessonAssets(lessonFolder, page.data.slug);
   const { previous, next } = getAdjacentLessons(page.data.id);
 
+  const showVisual = Boolean(
+    assets.diagramUrl &&
+      (!assets.simConfig ||
+        assets.assetPlan?.visual_type === 'napkin' ||
+        assets.assetPlan?.visual_type === 'poster')
+  );
+
+  const enhancedToc = [
+    ...toc,
+    ...(showVisual ? [{ title: 'Visual Overview', url: '#visual', depth: 2 }] : []),
+    ...(assets.simConfig ? [{ title: 'Interactive Lab', url: '#interactive-lab', depth: 2 }] : []),
+    ...(assets.quiz ? [{ title: 'Scenario Quiz', url: '#quiz', depth: 2 }] : []),
+    ...(assets.cheatsheet ? [{ title: 'Cheatsheet', url: '#cheatsheet', depth: 2 }] : []),
+    ...(assets.artifact ? [{ title: 'Ship Artifact', url: '#artifact', depth: 2 }] : []),
+  ];
+
   const topicTags = [
     ...(page.data.role_tags ?? []),
     ...(page.data.tags ?? []),
   ];
 
   return (
-    <DocsPage toc={toc} full={page.data.full}>
+    <DocsPage toc={enhancedToc} full={page.data.full}>
       <LessonProgressBar slug={page.data.slug} />
 
       <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-fd-muted-foreground">
@@ -161,22 +177,23 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
       </DocsTitle>
       <DocsDescription>{page.data.summary ?? page.data.description}</DocsDescription>
 
-      {assets.diagramUrl &&
-        (!assets.simConfig ||
-          assets.assetPlan?.visual_type === 'napkin' ||
-          assets.assetPlan?.visual_type === 'poster') && (
-          <div className="my-4 overflow-hidden rounded-lg border border-fd-border bg-[#09090B] p-4">
-            <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-              {assets.assetPlan?.visual_type === 'poster' ? 'Editorial Poster' : 'Visual Diagram'} · {page.data.slug}
-            </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={assets.diagramUrl}
-              alt={`${page.data.title} visual`}
-              className="mx-auto max-h-[420px] w-full object-contain"
-            />
+      {showVisual && assets.diagramUrl && (
+        <div
+          id="visual"
+          className="my-4 scroll-mt-20 overflow-hidden rounded-lg border border-fd-border bg-[#09090B] p-4"
+        >
+          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+            {assets.assetPlan?.visual_type === 'poster' ? 'Editorial Poster' : 'Visual Overview'} ·{' '}
+            {page.data.slug}
           </div>
-        )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={assets.diagramUrl}
+            alt={`${page.data.title} visual`}
+            className="mx-auto max-h-[420px] w-full object-contain"
+          />
+        </div>
+      )}
 
       <DocsBody>
         <MDX
@@ -187,23 +204,33 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
         />
       </DocsBody>
 
-      <section className="mt-8 space-y-6 border-t border-fd-border pt-6">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-fd-muted-foreground">
-          Interactive Lab &amp; Companion Assets
-        </h2>
+      {(assets.simConfig || assets.quiz || assets.cheatsheet || assets.artifact) && (
+        <div className="mt-8 space-y-6 border-t border-fd-border pt-6">
+          {assets.simConfig && (
+            <div id="interactive-lab" className="scroll-mt-20">
+              <InteractiveFlowCanvas config={assets.simConfig} />
+            </div>
+          )}
 
-        {assets.simConfig && <InteractiveFlowCanvas config={assets.simConfig} />}
+          {assets.quiz && (
+            <div id="quiz" className="scroll-mt-20">
+              <QuizRunner quiz={assets.quiz} />
+            </div>
+          )}
 
-        {assets.quiz && <QuizRunner quiz={assets.quiz} />}
+          {assets.cheatsheet && (
+            <div id="cheatsheet" className="scroll-mt-20">
+              <CheatsheetCard markdown={assets.cheatsheet} slug={page.data.slug} />
+            </div>
+          )}
 
-        {assets.cheatsheet && (
-          <CheatsheetCard markdown={assets.cheatsheet} slug={page.data.slug} />
-        )}
-
-        {assets.artifact && (
-          <ArtifactCard markdown={assets.artifact} slug={page.data.slug} />
-        )}
-      </section>
+          {assets.artifact && (
+            <div id="artifact" className="scroll-mt-20">
+              <ArtifactCard markdown={assets.artifact} slug={page.data.slug} />
+            </div>
+          )}
+        </div>
+      )}
 
       <LessonCompleteCard slug={page.data.slug} lessonId={page.data.id} />
 

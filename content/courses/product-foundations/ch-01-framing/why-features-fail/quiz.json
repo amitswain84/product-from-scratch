@@ -5,125 +5,125 @@
   "questions": [
     {
       "id": "pf-01-01-q1",
-      "scenario": "Sales requests an AI summary button because a competitor has one. No customer interviews were done.",
-      "prompt": "What should you do before prioritizing this feature?",
+      "scenario": null,
+      "prompt": "Why do most features fail before launch?",
       "options": [
         {
-          "id": "pf-01-01-q1-a",
-          "text": "Validate the problem with customers first",
+          "id": "a",
+          "text": "They solve a problem nobody has",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "pf-01-01-q1-b",
-          "text": "Build it immediately to match competitor",
+          "id": "b",
+          "text": "They have too many buttons",
           "is_correct": false,
-          "tempting_wrong_reason": "Shipping fast feels like progress, but unvalidated features often get zero adoption."
+          "tempting_wrong_reason": "UI clutter can hurt, but features die mainly because they lack real demand."
         },
         {
-          "id": "pf-01-01-q1-c",
-          "text": "Ask engineering to estimate effort",
+          "id": "c",
+          "text": "They launch on a Tuesday",
           "is_correct": false,
-          "tempting_wrong_reason": "Effort estimates don't reveal whether the problem is real or painful."
+          "tempting_wrong_reason": "Launch day timing does not determine whether a problem is worth solving."
         },
         {
-          "id": "pf-01-01-q1-d",
-          "text": "Add it to the backlog for later review",
+          "id": "d",
+          "text": "They cost too much to build",
           "is_correct": false,
-          "tempting_wrong_reason": "Deferring without validation still risks building the wrong thing later."
+          "tempting_wrong_reason": "Expensive features can succeed if they address a real, painful need."
         }
       ]
     },
     {
       "id": "pf-01-01-q2",
-      "scenario": "A draft problem statement reads: 'Users need a dashboard.' It omits who, what, and why.",
-      "prompt": "Why is this problem statement too weak to guide development?",
+      "scenario": null,
+      "prompt": "What is solution bias?",
       "options": [
         {
-          "id": "pf-01-01-q2-a",
-          "text": "Missing who, what, and why workarounds fail",
+          "id": "a",
+          "text": "Falling in love with a feature before proving the problem",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "pf-01-01-q2-b",
-          "text": "Too long for stakeholders to read quickly",
+          "id": "b",
+          "text": "Preferring simple solutions over complex ones",
           "is_correct": false,
-          "tempting_wrong_reason": "Length matters less than clarity about the user and their pain."
+          "tempting_wrong_reason": "Simplicity is good, but solution bias is about skipping problem validation."
         },
         {
-          "id": "pf-01-01-q2-c",
-          "text": "Doesn't list specific dashboard metrics to track",
+          "id": "c",
+          "text": "Building only what stakeholders request",
           "is_correct": false,
-          "tempting_wrong_reason": "Metrics come after framing the problem, not inside the statement."
+          "tempting_wrong_reason": "Stakeholder requests can be valid if the underlying problem is real."
         },
         {
-          "id": "pf-01-01-q2-d",
-          "text": "Doesn't mention the competitor's dashboard",
+          "id": "d",
+          "text": "Skipping design reviews",
           "is_correct": false,
-          "tempting_wrong_reason": "Competitor features are not a substitute for understanding user pain."
+          "tempting_wrong_reason": "Design reviews matter, but they are not the definition of solution bias."
         }
       ]
     },
     {
       "id": "pf-01-01-q3",
-      "scenario": "The team ships a polished feature on schedule, but adoption stays near zero.",
-      "prompt": "What is the most likely root cause?",
+      "scenario": null,
+      "prompt": "What should you ask before building a feature?",
       "options": [
         {
-          "id": "pf-01-01-q3-a",
-          "text": "Solved the wrong problem or no real problem",
+          "id": "a",
+          "text": "What painful job is the customer trying to accomplish?",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "pf-01-01-q3-b",
-          "text": "The UI was not intuitive enough",
+          "id": "b",
+          "text": "How fast can we ship this?",
           "is_correct": false,
-          "tempting_wrong_reason": "Usability issues reduce adoption, but zero adoption usually means the problem itself was invalid."
+          "tempting_wrong_reason": "Speed matters only after you confirm the problem is worth solving."
         },
         {
-          "id": "pf-01-01-q3-c",
-          "text": "Marketing did not announce the launch widely",
+          "id": "c",
+          "text": "What does the competitor's dashboard look like?",
           "is_correct": false,
-          "tempting_wrong_reason": "Poor launch communication hurts visibility, not whether the problem was real."
+          "tempting_wrong_reason": "Copying competitors does not validate that your users have the same pain."
         },
         {
-          "id": "pf-01-01-q3-d",
-          "text": "The feature lacked enough configuration options",
+          "id": "d",
+          "text": "How many features can we fit in this release?",
           "is_correct": false,
-          "tempting_wrong_reason": "More options rarely fix a feature that addresses no genuine user need."
+          "tempting_wrong_reason": "Feature count is a roadmap metric, not a problem-validation signal."
         }
       ]
     },
     {
       "id": "pf-01-01-q4",
-      "scenario": "The product manager loves the AI summary idea and keeps adding more AI capabilities.",
-      "prompt": "What does 'fall in love with the problem, not the solution' mean here?",
+      "scenario": "A stakeholder requests a dashboard. You spec, design, and ship it. Two weeks later, adoption is flat.",
+      "prompt": "What is the most likely root cause?",
       "options": [
         {
-          "id": "pf-01-01-q4-a",
-          "text": "Define user pain before deciding AI is the fix",
+          "id": "a",
+          "text": "The team validated the build but not the underlying problem",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "pf-01-01-q4-b",
-          "text": "Build the AI button first, then find users",
+          "id": "b",
+          "text": "The dashboard needed more charts",
           "is_correct": false,
-          "tempting_wrong_reason": "Building first inverts product discovery and wastes engineering time."
+          "tempting_wrong_reason": "Adding charts rarely fixes a feature that solves no real pain."
         },
         {
-          "id": "pf-01-01-q4-c",
-          "text": "Choose AI because it is trendy and attracts investors",
+          "id": "c",
+          "text": "The launch happened on a Friday",
           "is_correct": false,
-          "tempting_wrong_reason": "Technology trends do not validate that users have a painful, frequent problem."
+          "tempting_wrong_reason": "Launch timing does not create demand for an unwanted feature."
         },
         {
-          "id": "pf-01-01-q4-d",
-          "text": "Let engineering pick the best AI model immediately",
+          "id": "d",
+          "text": "Users need more training sessions",
           "is_correct": false,
-          "tempting_wrong_reason": "Model selection is a solution decision that should follow problem validation."
+          "tempting_wrong_reason": "Training cannot make users adopt a feature they do not need."
         }
       ]
     }

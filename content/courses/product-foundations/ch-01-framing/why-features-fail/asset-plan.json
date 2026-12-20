@@ -1,10 +1,31 @@
 {
-  "include_sim": false,
+  "include_sim": true,
   "include_quiz": true,
   "include_cheatsheet": true,
-  "include_artifact": false,
+  "include_artifact": true,
   "visual_type": "napkin",
-  "visual_reason": "A rough hand-drawn diagram of the feature failure loop makes the abstract mental model concrete for beginners.",
-  "visual_prompt": "A back-of-napkin sketch in black marker on a crumpled paper napkin. Simple hand-drawn boxes and arrows showing the 'Feature Failure Loop': a lightbulb labeled 'Cool Idea' pointing to a box labeled 'Build Feature' pointing to a box labeled 'No Real Problem' with a big red X, then pointing to 'Feature Fails.' Three small red flag icons in the margin. Informal, messy, beginner-friendly, white background with subtle coffee stain texture.",
-  "visual_asset": null
+  "visual_reason": "A rough hand-drawn diagram makes the abstract feature-failure loop concrete and memorable for beginners.",
+  "visual_prompt": "Napkin-style hand-drawn sketch on brown kraft paper with black marker and red accents. Center shows a product team presenting a shiny feature box to a confused user silhouette with a question mark above their head. Three torn sticky notes around the edges list red flags: 'No real user problem,' 'Built without validation,' 'No success metric defined.' A dashed arrow loops from the failed launch back to 'Start over.' Imperfect marker lines, coffee stain in corner, casual whiteboard aesthetic.",
+  "visual_asset": "/diagrams/why-features-fail.png",
+  "assets": {
+    "lesson": {
+      "status": "generated"
+    },
+    "visual": {
+      "status": "generated",
+      "path": "/diagrams/why-features-fail.png"
+    },
+    "sim": {
+      "status": "generated"
+    },
+    "quiz": {
+      "status": "generated"
+    },
+    "cheatsheet": {
+      "status": "generated"
+    },
+    "artifact": {
+      "status": "generated"
+    }
+  }
 }

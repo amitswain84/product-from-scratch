@@ -1,0 +1,135 @@
+{
+  "lesson_id": "pf-01-01",
+  "mode": "step-flow",
+  "title": "Why Most Features Fail Before Launch",
+  "metrics": [
+    {
+      "id": "solution_bias",
+      "label": "Solution Bias",
+      "unit": "score"
+    },
+    {
+      "id": "problem_clarity",
+      "label": "Problem Clarity",
+      "unit": "score"
+    },
+    {
+      "id": "adoption",
+      "label": "Feature Adoption",
+      "unit": "%"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "stakeholder_request",
+      "label": "Stakeholder Requests Feature",
+      "type": "trigger"
+    },
+    {
+      "id": "solution_bias",
+      "label": "Team Falls in Love with Solution",
+      "type": "bias"
+    },
+    {
+      "id": "build_launch",
+      "label": "Build & Launch Feature",
+      "type": "action"
+    },
+    {
+      "id": "crickets",
+      "label": "Adoption Flat / Crickets",
+      "type": "outcome"
+    },
+    {
+      "id": "problem_first",
+      "label": "Validate Problem First",
+      "type": "correction"
+    }
+  ],
+  "edges": [
+    {
+      "from": "stakeholder_request",
+      "to": "solution_bias",
+      "label": "Jump to solution"
+    },
+    {
+      "from": "solution_bias",
+      "to": "build_launch",
+      "label": "Spec and ship"
+    },
+    {
+      "from": "build_launch",
+      "to": "crickets",
+      "label": "No validated pain"
+    },
+    {
+      "from": "stakeholder_request",
+      "to": "problem_first",
+      "label": "Frame the problem"
+    }
+  ],
+  "steps": [
+    {
+      "step_number": 1,
+      "title": "The Request Arrives",
+      "explanation": "A stakeholder requests a dashboard. The team immediately starts thinking about features instead of the user's job-to-be-done.",
+      "active_node_ids": [
+        "stakeholder_request"
+      ],
+      "active_edge_ids": [],
+      "metric_values": {
+        "solution_bias": 10,
+        "problem_clarity": 20,
+        "adoption": 0
+      }
+    },
+    {
+      "step_number": 2,
+      "title": "Solution Bias Kicks In",
+      "explanation": "The team falls in love with the dashboard idea before validating whether the problem is real. They spec, design, and prioritize the build.",
+      "active_node_ids": [
+        "stakeholder_request",
+        "solution_bias"
+      ],
+      "active_edge_ids": [],
+      "metric_values": {
+        "solution_bias": 90,
+        "problem_clarity": 20,
+        "adoption": 0
+      }
+    },
+    {
+      "step_number": 3,
+      "title": "Build and Launch",
+      "explanation": "Without problem validation, the team ships the feature. Two weeks later, adoption is flat because no one needed another view.",
+      "active_node_ids": [
+        "stakeholder_request",
+        "solution_bias",
+        "build_launch"
+      ],
+      "active_edge_ids": [],
+      "metric_values": {
+        "solution_bias": 90,
+        "problem_clarity": 20,
+        "adoption": 5
+      }
+    },
+    {
+      "step_number": 4,
+      "title": "Crickets vs. Problem-First",
+      "explanation": "The feature dies in the graveyard. The right way starts with the user's painful job-to-be-done and validates workarounds before building anything.",
+      "active_node_ids": [
+        "stakeholder_request",
+        "build_launch",
+        "crickets",
+        "problem_first"
+      ],
+      "active_edge_ids": [],
+      "metric_values": {
+        "solution_bias": 90,
+        "problem_clarity": 80,
+        "adoption": 5
+      }
+    }
+  ]
+}

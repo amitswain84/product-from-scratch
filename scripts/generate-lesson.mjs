@@ -9,7 +9,7 @@ const ROOT = process.cwd();
 const AI_DIR = path.join(ROOT, '.ai');
 
 function parseArgs(argv) {
-  const args = { id: null, dryRun: false };
+  const args = { id: null, dryRun: false, forceAllAssets: false };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--id' && argv[i + 1]) {
       args.id = argv[i + 1];
@@ -18,9 +18,34 @@ function parseArgs(argv) {
       args.id = argv[i].slice('--id='.length);
     } else if (argv[i] === '--dry-run') {
       args.dryRun = true;
+    } else if (argv[i] === '--force-all-assets') {
+      args.forceAllAssets = true;
     }
   }
   return args;
+}
+
+async function runOptionalAsset(name, shouldRun, fn) {
+  if (!shouldRun) {
+    return { value: null, status: 'skipped_by_plan' };
+  }
+  let lastError = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const value = await fn();
+      if (value === null || value === undefined || value === '') {
+        throw new Error(`${name} returned empty result`);
+      }
+      return { value, status: 'generated' };
+    } catch (err) {
+      lastError = err;
+      if (attempt === 1) {
+        console.warn(`[generate-lesson] ${name} failed (${err.message}); retrying once...`);
+      }
+    }
+  }
+  console.warn(`[generate-lesson] ${name} failed after retry: ${lastError?.message}`);
+  return { value: null, status: 'failed', error: lastError?.message || 'Unknown error' };
 }
 
 function readText(relPath) {
@@ -414,7 +439,7 @@ function writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, cr
 }
 
 async function main() {
-  const { id, dryRun } = parseArgs(process.argv.slice(2));
+  const { id, dryRun, forceAllAssets } = parseArgs(process.argv.slice(2));
   const brain = loadSharedBrain();
   const selection = selectLesson(id);
 
@@ -454,34 +479,93 @@ async function main() {
   let writtenFiles = [];
 
   const assetPlan = await planLessonAssets(lesson, brain);
+  if (forceAllAssets) {
+    assetPlan.include_sim = true;
+    assetPlan.include_quiz = true;
+    assetPlan.include_cheatsheet = true;
+    assetPlan.include_artifact = true;
+    if (assetPlan.visual_type === 'none' || assetPlan.visual_type === 'reactflow') {
+      assetPlan.visual_type = 'napkin';
+    }
+    if (!assetPlan.visual_prompt.trim()) {
+      assetPlan.visual_prompt = `Clean monochrome editorial diagram illustrating the core failure mode and mental model of "${lesson.title}".`;
+    }
+  }
   assetPlan.visual_asset = null;
   console.log('[generate-lesson] Asset plan:', JSON.stringify(assetPlan));
 
   const diagramsDir = path.join(ROOT, 'public', 'diagrams');
-  if (assetPlan.visual_type === 'napkin' && assetPlan.visual_prompt.trim()) {
-    assetPlan.visual_asset = await generateNapkinVisual({
-      prompt: assetPlan.visual_prompt,
-      slug: lesson.slug,
-      outDir: diagramsDir,
+  let visualStatus = { status: 'skipped_by_plan' };
+  if ((assetPlan.visual_type === 'napkin' || assetPlan.visual_type === 'poster') && assetPlan.visual_prompt.trim()) {
+    const visualRes = await runOptionalAsset('visual', true, async () => {
+      if (assetPlan.visual_type === 'napkin') {
+        const napkinPath = await generateNapkinVisual({
+          prompt: assetPlan.visual_prompt,
+          slug: lesson.slug,
+          outDir: diagramsDir,
+        });
+        if (napkinPath) return napkinPath;
+        if (forceAllAssets) {
+          const posterPath = await generatePosterVisual({
+            prompt: assetPlan.visual_prompt,
+            slug: lesson.slug,
+            outDir: diagramsDir,
+          });
+          if (posterPath) return posterPath;
+        }
+        throw new Error('Napkin/Poster API unavailable or returned 403/null');
+      }
+      const posterPath = await generatePosterVisual({
+        prompt: assetPlan.visual_prompt,
+        slug: lesson.slug,
+        outDir: diagramsDir,
+      });
+      if (!posterPath) throw new Error('Poster API unavailable or returned null');
+      return posterPath;
     });
-  } else if (assetPlan.visual_type === 'poster' && assetPlan.visual_prompt.trim()) {
-    assetPlan.visual_asset = await generatePosterVisual({
-      prompt: assetPlan.visual_prompt,
-      slug: lesson.slug,
-      outDir: diagramsDir,
-    });
+    assetPlan.visual_asset = visualRes.value;
+    visualStatus = {
+      status: visualRes.status,
+      ...(visualRes.value ? { path: visualRes.value } : {}),
+      ...(visualRes.error ? { error: visualRes.error } : {}),
+    };
   }
+
+  let assetStatuses = {};
 
   for (let attempt = 0; attempt <= maxRepairs; attempt += 1) {
     console.log(`\n[generate-lesson] Generating "${lesson.id}" (attempt ${attempt + 1}/${maxRepairs + 1})...`);
-    const proseBundle = await generateProseBundle(lesson, assetPlan, brain, repairFeedback);
-    const sim_config = assetPlan.include_sim
-      ? await generateSimConfig(lesson, proseBundle, brain, repairFeedback)
-      : null;
-    const quiz = assetPlan.include_quiz
-      ? await generateQuiz(lesson, proseBundle, brain, repairFeedback)
-      : null;
-    const interactiveBundle = { sim_config, quiz };
+    const lessonMdx = await generateLessonMdx(lesson, assetPlan, brain, repairFeedback);
+    const cheatsheetRes = await runOptionalAsset('cheatsheet', assetPlan.include_cheatsheet, () =>
+      generateCheatsheet(lesson, lessonMdx, brain, repairFeedback)
+    );
+    const artifactRes = await runOptionalAsset('artifact', assetPlan.include_artifact, () =>
+      generateArtifact(lesson, lessonMdx, brain, repairFeedback)
+    );
+    const proseBundle = {
+      lesson_mdx: lessonMdx,
+      cheatsheet_md: cheatsheetRes.value,
+      artifact_md: artifactRes.value,
+    };
+
+    const simRes = await runOptionalAsset('sim', assetPlan.include_sim, () =>
+      generateSimConfig(lesson, proseBundle, brain, repairFeedback)
+    );
+    const quizRes = await runOptionalAsset('quiz', assetPlan.include_quiz, () =>
+      generateQuiz(lesson, proseBundle, brain, repairFeedback)
+    );
+
+    assetStatuses = {
+      lesson: { status: 'generated' },
+      visual: visualStatus,
+      sim: { status: simRes.status, ...(simRes.error ? { error: simRes.error } : {}) },
+      quiz: { status: quizRes.status, ...(quizRes.error ? { error: quizRes.error } : {}) },
+      cheatsheet: { status: cheatsheetRes.status, ...(cheatsheetRes.error ? { error: cheatsheetRes.error } : {}) },
+      artifact: { status: artifactRes.status, ...(artifactRes.error ? { error: artifactRes.error } : {}) },
+    };
+    assetPlan.assets = assetStatuses;
+
+    const interactiveBundle = { sim_config: simRes.value, quiz: quizRes.value };
     lastCritic = await gradeBundle(lesson, proseBundle, interactiveBundle, brain);
 
     writtenFiles = writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, lastCritic);
@@ -512,6 +596,11 @@ async function main() {
   }
 
   console.log('\n=== Generation Summary ===');
+  console.log('Asset Status Table:');
+  for (const [k, v] of Object.entries(assetStatuses)) {
+    const detail = v.error ? ` (${v.error})` : v.path ? ` (${v.path})` : '';
+    console.log(`  - ${k.padEnd(11)}: ${v.status}${detail}`);
+  }
   console.log('Files written:');
   for (const f of writtenFiles) console.log(`  - ${f}`);
   console.log(`Critic QA: ${lastCritic?.total_score ?? 'N/A'}/100 (${lastCritic?.verdict ?? 'UNKNOWN'})`);
