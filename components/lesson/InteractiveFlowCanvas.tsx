@@ -5,12 +5,16 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Background,
   BackgroundVariant,
+  BaseEdge,
   Controls,
+  EdgeLabelRenderer,
+  getSmoothStepPath,
   Handle,
   MarkerType,
   Position,
   ReactFlow,
   type Edge,
+  type EdgeProps,
   type Node,
   type NodeProps,
 } from '@xyflow/react';
@@ -91,6 +95,72 @@ function FlowNode({ data }: NodeProps<Node<FlowNodeData>>) {
 
 const nodeTypes = { flowNode: FlowNode };
 
+interface FlowEdgeData extends Record<string, unknown> {
+  labelText: string;
+  isActive: boolean;
+}
+
+function FlowEdge({
+  id,
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  markerEnd,
+  data,
+}: EdgeProps<Edge<FlowEdgeData>>) {
+  const [edgePath, labelX, labelY] = getSmoothStepPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+    borderRadius: 12,
+  });
+
+  const isActive = Boolean(data?.isActive);
+  const labelText = data?.labelText ?? '';
+
+  return (
+    <>
+      <BaseEdge
+        id={id}
+        path={edgePath}
+        markerEnd={markerEnd}
+        style={{
+          stroke: isActive ? '#a1a1aa' : '#71717a',
+          strokeWidth: isActive ? 2.25 : 1.5,
+          opacity: isActive ? 1 : 0.65,
+        }}
+      />
+      {labelText && (
+        <EdgeLabelRenderer>
+          <div
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+              pointerEvents: 'all',
+              zIndex: 20,
+            }}
+            className={`max-w-[140px] whitespace-normal rounded-md border px-2 py-1 text-center text-[11px] font-medium leading-tight shadow-sm ${
+              isActive
+                ? 'border-zinc-900 bg-white text-zinc-950 dark:border-zinc-400 dark:bg-zinc-900 dark:text-zinc-100'
+                : 'border-zinc-300 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
+            }`}
+          >
+            {labelText}
+          </div>
+        </EdgeLabelRenderer>
+      )}
+    </>
+  );
+}
+
+const edgeTypes = { flowEdge: FlowEdge };
+
 function computeNodePositions(
   rawNodes: SimConfigData['nodes'],
   rawEdges: SimConfigData['edges'],
@@ -149,11 +219,11 @@ function computeNodePositions(
       if (typeof n.x === 'number' && typeof n.y === 'number') {
         posMap.set(n.id, { x: n.x, y: n.y });
       } else if (isVertical) {
-        const offset = (idx - (group.length - 1) / 2) * 200;
-        posMap.set(n.id, { x: 200 + offset, y: lvl * 120 });
+        const colOffset = (idx - (group.length - 1) / 2) * 230;
+        posMap.set(n.id, { x: 220 + colOffset, y: lvl * 175 });
       } else {
-        const offset = (idx - (group.length - 1) / 2) * 110;
-        posMap.set(n.id, { x: lvl * 240, y: 140 + offset });
+        const rowOffset = (idx - (group.length - 1) / 2) * 175;
+        posMap.set(n.id, { x: lvl * 350, y: 180 + rowOffset });
       }
     });
   }
@@ -209,33 +279,25 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
     }));
   }, [rawNodes, rawEdges, isMobile, activeNodes, visitedNodes]);
 
-  const flowEdges: Edge[] = useMemo(() => {
+  const flowEdges: Edge<FlowEdgeData>[] = useMemo(() => {
     return rawEdges.map((edge, idx) => {
       const edgeKey = edge.id ?? `${edge.from}-${edge.to}`;
       const isActive = activeEdges.has(edgeKey);
       return {
         id: `${edgeKey}-${idx}`,
+        type: 'flowEdge',
         source: edge.from,
         target: edge.to,
-        label: edge.label,
         animated: isActive,
         markerEnd: {
           type: MarkerType.ArrowClosed,
           width: 14,
           height: 14,
+          color: isActive ? '#a1a1aa' : '#71717a',
         },
-        style: {
-          stroke: isActive ? '#71717a' : '#a1a1aa',
-          strokeWidth: isActive ? 2 : 1.25,
-          opacity: isActive ? 1 : 0.55,
-        },
-        labelStyle: {
-          fontSize: 10,
-          fontFamily: 'monospace',
-          fill: '#71717a',
-        },
-        labelBgStyle: {
-          fill: 'transparent',
+        data: {
+          labelText: edge.label,
+          isActive,
         },
       };
     });
@@ -381,7 +443,9 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
             nodes={flowNodes}
             edges={flowEdges}
             nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
             onNodeClick={handleNodeClick}
+            elevateEdgesOnSelect
             fitView
             fitViewOptions={{ padding: 0.25 }}
             nodesDraggable={false}
