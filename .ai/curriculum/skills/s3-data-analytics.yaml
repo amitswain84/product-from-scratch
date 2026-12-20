@@ -3,4 +3,366 @@ slug: "data-analytics"
 title: "Data, Analytics & Experimentation"
 level_range: "Beginner -> Intermediate"
 role_tags: ["pm", "growth"]
-chapters: []
+chapters:
+  - id: "ch-01-metrics"
+    title: "Metrics, Trees & Tracking Foundations"
+    lessons:
+      - id: "s3-01-01"
+        slug: "vanity-metrics-vs-actionable-metrics"
+        title: "Vanity Metrics vs. Actionable Metrics"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 201
+        prerequisite_lesson_ids: []
+        target_path: "content/courses/data-analytics/ch-01-metrics/vanity-metrics-vs-actionable-metrics"
+        goal: "Replace cumulative totals and raw pageviews with per-user behavioral rates that guide product decisions."
+
+      - id: "s3-01-02"
+        slug: "input-output-and-guardrail-metrics"
+        title: "Input, Output & Guardrail Metrics"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 202
+        prerequisite_lesson_ids: ["s3-01-01"]
+        target_path: "content/courses/data-analytics/ch-01-metrics/input-output-and-guardrail-metrics"
+        goal: "Pair controllable team input levers with lagging business outputs and strict quality guardrails."
+
+      - id: "s3-01-03"
+        slug: "building-a-metric-tree"
+        title: "Building a Metric Tree"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 203
+        prerequisite_lesson_ids: ["s3-01-02"]
+        target_path: "content/courses/data-analytics/ch-01-metrics/building-a-metric-tree"
+        goal: "Decompose a top-level revenue or retention goal into mathematical driver branches teams can own."
+
+      - id: "s3-01-04"
+        slug: "defining-good-metric-specs"
+        title: "Defining Good Metric Specs (Numerator & Denominator)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 204
+        prerequisite_lesson_ids: ["s3-01-03"]
+        target_path: "content/courses/data-analytics/ch-01-metrics/defining-good-metric-specs"
+        goal: "Eliminate dashboard ambiguity by specifying exact event triggers, cohort windows, and denominator filters."
+
+      - id: "s3-01-05"
+        slug: "event-taxonomy-and-tracking-plans"
+        title: "Event Taxonomy & Tracking Plans"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 205
+        prerequisite_lesson_ids: ["s3-01-04"]
+        target_path: "content/courses/data-analytics/ch-01-metrics/event-taxonomy-and-tracking-plans"
+        goal: "Design a clean Object-Action event schema with typed properties before engineers instrument code."
+
+      - id: "s3-01-06"
+        slug: "data-quality-bot-traffic-and-audits"
+        title: "Data Quality, Bot Traffic & Tracking Audits"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 206
+        prerequisite_lesson_ids: ["s3-01-05"]
+        target_path: "content/courses/data-analytics/ch-01-metrics/data-quality-bot-traffic-and-audits"
+        goal: "Catch duplicate events, missing user IDs, and bot spikes before making roadmap calls on corrupted data."
+
+      - id: "s3-01-07"
+        slug: "case-fixing-a-broken-dashboard"
+        title: "Case Study: Fixing a Broken Dashboard Before a Board Review"
+        type: "case_study"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 207
+        prerequisite_lesson_ids: ["s3-01-06"]
+        target_path: "content/courses/data-analytics/ch-01-metrics/case-fixing-a-broken-dashboard"
+        goal: "Diagnose mismatched retention numbers across finance and product tools and rebuild a single source of truth."
+
+  - id: "ch-02-diagnostics"
+    title: "Funnels, Cohorts & Diagnostic Analytics"
+    lessons:
+      - id: "s3-02-01"
+        slug: "funnel-conversion-math-and-drop-off"
+        title: "Funnel Conversion Math & Drop-Off Diagnosis"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 208
+        prerequisite_lesson_ids: ["s3-01-07"]
+        target_path: "content/courses/data-analytics/ch-02-diagnostics/funnel-conversion-math-and-drop-off"
+        goal: "Compute step-to-step conversion, cumulative drop-off, and user-volume impact to locate the biggest leak."
+
+      - id: "s3-02-02"
+        slug: "cohort-analysis-and-retention-curves"
+        title: "Cohort Analysis & Retention Curves"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 209
+        prerequisite_lesson_ids: ["s3-02-01"]
+        target_path: "content/courses/data-analytics/ch-02-diagnostics/cohort-analysis-and-retention-curves"
+        goal: "Read N-day and unbounded retention triangles to see if new product changes actually flatten the curve."
+
+      - id: "s3-02-03"
+        slug: "stickiness-and-natural-usage-frequency"
+        title: "Stickiness (DAU/MAU) & Natural Usage Frequency"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 210
+        prerequisite_lesson_ids: ["s3-02-02"]
+        target_path: "content/courses/data-analytics/ch-02-diagnostics/stickiness-and-natural-usage-frequency"
+        goal: "Benchmark stickiness against your product's natural cadence instead of forcing daily habits on weekly tools."
+
+      - id: "s3-02-04"
+        slug: "segmentation-and-simpsons-paradox"
+        title: "Segmentation & Simpson's Paradox"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 211
+        prerequisite_lesson_ids: ["s3-02-03"]
+        target_path: "content/courses/data-analytics/ch-02-diagnostics/segmentation-and-simpsons-paradox"
+        goal: "Break blended averages apart by channel, platform, and tenure so mix shifts do not disguise real regressions."
+
+      - id: "s3-02-05"
+        slug: "correlation-causation-and-confounders"
+        title: "Correlation, Causation & Confounders"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 212
+        prerequisite_lesson_ids: ["s3-02-04"]
+        target_path: "content/courses/data-analytics/ch-02-diagnostics/correlation-causation-and-confounders"
+        goal: "Avoid mistaking power-user self-selection for causal feature impact when setting activation magic numbers."
+
+      - id: "s3-02-06"
+        slug: "diagnosing-sudden-metric-drops"
+        title: "Diagnosing Sudden Metric Drops (Root-Cause Checklist)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 213
+        prerequisite_lesson_ids: ["s3-02-05"]
+        target_path: "content/courses/data-analytics/ch-02-diagnostics/diagnosing-sudden-metric-drops"
+        goal: "Isolate whether a sudden KPI drop stems from tracking bugs, seasonality, traffic mix, or a shipped regression."
+
+      - id: "s3-02-07"
+        slug: "case-investigating-a-retention-dip"
+        title: "Case Study: Investigating a 15% Retention Dip"
+        type: "case_study"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 214
+        prerequisite_lesson_ids: ["s3-02-06"]
+        target_path: "content/courses/data-analytics/ch-02-diagnostics/case-investigating-a-retention-dip"
+        goal: "Walk through a segmented cohort investigation to pinpoint a mobile SDK regression hidden behind desktop growth."
+
+  - id: "ch-03-sql"
+    title: "Practical SQL & Self-Serve Data"
+    lessons:
+      - id: "s3-03-01"
+        slug: "sql-fundamentals-for-pms"
+        title: "SQL Fundamentals for PMs (SELECT, WHERE, GROUP BY)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 215
+        prerequisite_lesson_ids: ["s3-02-07"]
+        target_path: "content/courses/data-analytics/ch-03-sql/sql-fundamentals-for-pms"
+        goal: "Answer ad-hoc user and event questions in minutes using clean filtering, aggregation, and HAVING clauses."
+
+      - id: "s3-03-02"
+        slug: "joins-without-double-counting"
+        title: "Joins Without Double-Counting (INNER vs. LEFT JOIN)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 216
+        prerequisite_lesson_ids: ["s3-03-01"]
+        target_path: "content/courses/data-analytics/ch-03-sql/joins-without-double-counting"
+        goal: "Prevent fan-out row duplication and inflated revenue sums when joining one-to-many event tables."
+
+      - id: "s3-03-03"
+        slug: "ctes-and-readable-multi-step-queries"
+        title: "CTEs & Readable Multi-Step Queries"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 217
+        prerequisite_lesson_ids: ["s3-03-02"]
+        target_path: "content/courses/data-analytics/ch-03-sql/ctes-and-readable-multi-step-queries"
+        goal: "Structure complex product analyses into auditable WITH-clause stages that teammates can verify."
+
+      - id: "s3-03-04"
+        slug: "writing-funnel-and-retention-queries-in-sql"
+        title: "Writing Funnel & Retention Queries in SQL"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 218
+        prerequisite_lesson_ids: ["s3-03-03"]
+        target_path: "content/courses/data-analytics/ch-03-sql/writing-funnel-and-retention-queries-in-sql"
+        goal: "Compute time-bounded conversion funnels and D7/D30 cohort retention tables directly from raw event logs."
+
+      - id: "s3-03-05"
+        slug: "window-functions-for-product-insights"
+        title: "Window Functions for Product Insights (LAG, RANK, OVER)"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 219
+        prerequisite_lesson_ids: ["s3-03-04"]
+        target_path: "content/courses/data-analytics/ch-03-sql/window-functions-for-product-insights"
+        goal: "Calculate time-between-actions, first-touch attribution, and rolling user streaks with window functions."
+
+      - id: "s3-03-06"
+        slug: "ai-assisted-sql"
+        title: "AI-Assisted SQL (Without Trusting Blindly)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 220
+        prerequisite_lesson_ids: ["s3-03-05"]
+        target_path: "content/courses/data-analytics/ch-03-sql/ai-assisted-sql"
+        goal: "Prompt LLMs with exact table schemas and run sanity-check row counts to catch subtle AI query bugs."
+
+  - id: "ch-04-experimentation"
+    title: "Experimentation & Causal Inference"
+    lessons:
+      - id: "s3-04-01"
+        slug: "designing-a-testable-experiment-hypothesis"
+        title: "Designing a Testable Experiment Hypothesis"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 221
+        prerequisite_lesson_ids: ["s3-03-06"]
+        target_path: "content/courses/data-analytics/ch-04-experimentation/designing-a-testable-experiment-hypothesis"
+        goal: "Specify change, target segment, primary metric, guardrails, and directional mechanism before launching."
+
+      - id: "s3-04-02"
+        slug: "sample-size-statistical-power-and-mde"
+        title: "Sample Size, Statistical Power & MDE"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 222
+        prerequisite_lesson_ids: ["s3-04-01"]
+        target_path: "content/courses/data-analytics/ch-04-experimentation/sample-size-statistical-power-and-mde"
+        goal: "Calculate realistic test duration upfront so low-traffic experiments do not chase undetectable lifts."
+
+      - id: "s3-04-03"
+        slug: "randomization-units-and-aa-tests"
+        title: "Randomization Units & A/A Tests"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 223
+        prerequisite_lesson_ids: ["s3-04-02"]
+        target_path: "content/courses/data-analytics/ch-04-experimentation/randomization-units-and-aa-tests"
+        goal: "Prevent cross-user spillover and sample-ratio mismatch by choosing user, org, or cluster randomization."
+
+      - id: "s3-04-04"
+        slug: "experiment-traps-peeking-novelty-multiple-testing"
+        title: "Experiment Traps: Peeking, Novelty & Multiple Testing"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 224
+        prerequisite_lesson_ids: ["s3-04-03"]
+        target_path: "content/courses/data-analytics/ch-04-experimentation/experiment-traps-peeking-novelty-multiple-testing"
+        goal: "Avoid false positives caused by stopping early, novelty spikes, or slicing twenty metrics until one turns green."
+
+      - id: "s3-04-05"
+        slug: "shipping-decisions-stat-sig-vs-practical-sig"
+        title: "Shipping Decisions: Stat Sig vs. Practical Significance"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 225
+        prerequisite_lesson_ids: ["s3-04-04"]
+        target_path: "content/courses/data-analytics/ch-04-experimentation/shipping-decisions-stat-sig-vs-practical-sig"
+        goal: "Weigh confidence intervals, maintenance cost, and guardrail trade-offs before shipping marginal wins."
+
+      - id: "s3-04-06"
+        slug: "when-you-cant-ab-test"
+        title: "When You Can't A/B Test (Holdouts & Quasi-Experiments)"
+        type: "lesson"
+        level: "expert"
+        difficulty: "staff"
+        estimated_minutes: 9
+        status: "queued"
+        priority: 226
+        prerequisite_lesson_ids: ["s3-04-05"]
+        target_path: "content/courses/data-analytics/ch-04-experimentation/when-you-cant-ab-test"
+        goal: "Estimate causal lift in low-volume B2B or brand launches using difference-in-differences and holdouts."
+
+      - id: "s3-04-07"
+        slug: "capstone-full-experiment-and-analytics-readout"
+        title: "Capstone: Full Experiment & Analytics Readout"
+        type: "capstone"
+        level: "expert"
+        difficulty: "staff"
+        estimated_minutes: 12
+        status: "queued"
+        priority: 227
+        prerequisite_lesson_ids: ["s3-04-06"]
+        target_path: "content/courses/data-analytics/ch-04-experimentation/capstone-full-experiment-and-analytics-readout"
+        goal: "Produce a complete experiment readout covering hypothesis, SRM check, segmented lift, guardrails, and ship call."
