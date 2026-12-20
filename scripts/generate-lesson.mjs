@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import * as yaml from 'js-yaml';
+import { loadCurriculum } from './lib/curriculum-loader.mjs';
 import { callCritic, callWriter, extractJson } from './lib/nvidia-client.mjs';
 import { generateNapkinVisual, generatePosterVisual } from './lib/visual-client.mjs';
 
@@ -509,9 +509,9 @@ function writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, cr
   fs.writeFileSync(criticPath, `${JSON.stringify(criticReport, null, 2)}\n`, 'utf8');
   written.push(criticPath);
 
-  // Sync chapter meta.json in exact .ai/curriculum.yaml order
+  // Sync chapter meta.json in exact modular curriculum order
   try {
-    const curriculum = yaml.load(fs.readFileSync(path.join(ROOT, '.ai', 'curriculum.yaml'), 'utf8'));
+    const curriculum = loadCurriculum();
     const course = (curriculum?.courses ?? []).find((c) => c.id === lesson.course_id);
     const chapter = (course?.chapters ?? []).find((ch) => ch.id === lesson.chapter_id);
     if (chapter) {

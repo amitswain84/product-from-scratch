@@ -1,0 +1,30 @@
+id: "product-foundations-seed"
+slug: "product-foundations"
+title: "Product Foundations (Test Bed)"
+role_tags: ["pm", "design", "ai"]
+chapters:
+  - id: "ch-01-framing"
+    title: "Problem Framing"
+    lessons:
+      - id: "pf-01-01"
+        slug: "why-features-fail"
+        title: "Why Most Features Fail Before Launch"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "published"
+        test_only: true
+        priority: 1
+        prerequisite_lesson_ids: []
+        target_path: "content/courses/product-foundations/ch-01-framing/why-features-fail"
+
+      - id: "pf-01-02"
+        slug: "leaky-onboarding-funnel"
+        title: "Debugging a Leaky Onboarding Funnel"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "published"
+        test_only: true
+        priority: 2
+        prerequisite_lesson_ids:
+          - "pf-01-01"
+        target_path: "content/courses/product-foundations/ch-01-framing/leaky-onboarding-funnel"

@@ -1,3 +1,5 @@
+# DEPRECATED: Migrated to modular .ai/curriculum/ (tracks.yaml, skills/*.yaml, test-lessons.yaml).
+# Kept only as a historical seed backup; all scripts and UI read from .ai/curriculum/.
 version: "0.1-seed"
 
 career_paths:

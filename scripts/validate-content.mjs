@@ -4,10 +4,10 @@ import path from 'node:path';
 import Ajv from 'ajv';
 import matter from 'gray-matter';
 import * as yaml from 'js-yaml';
+import { loadCurriculum } from './lib/curriculum-loader.mjs';
 
 const ROOT = process.cwd();
 const SCHEMAS_DIR = path.join(ROOT, '.ai', 'schemas');
-const CURRICULUM_PATH = path.join(ROOT, '.ai', 'curriculum.yaml');
 const COURSES_DIR = path.join(ROOT, 'content', 'courses');
 const DIAGRAMS_DIR = path.join(ROOT, 'public', 'diagrams');
 
@@ -56,42 +56,12 @@ function formatAjvErrors(errors = []) {
 }
 
 function validateCurriculum() {
-  const errors = [];
-  if (!fs.existsSync(CURRICULUM_PATH)) {
-    return [`Missing ${path.relative(ROOT, CURRICULUM_PATH)}`];
-  }
-
-  let data;
   try {
-    data = yaml.load(fs.readFileSync(CURRICULUM_PATH, 'utf8'));
+    const data = loadCurriculum();
+    return { ok: true, data, errors: [] };
   } catch (err) {
-    return [`Invalid YAML in .ai/curriculum.yaml: ${err.message}`];
+    return { ok: false, data: null, errors: [err.message] };
   }
-
-  if (!data || typeof data !== 'object') {
-    return ['.ai/curriculum.yaml must parse to a YAML object'];
-  }
-
-  const courses = Array.isArray(data.courses) ? data.courses : [];
-  const courseIds = new Set(courses.map((c) => c?.id).filter(Boolean));
-
-  for (const cp of data.career_paths ?? []) {
-    for (const cid of cp.course_ids ?? []) {
-      if (!courseIds.has(cid)) {
-        errors.push(`career_paths[${cp.id}].course_ids references unknown course "${cid}"`);
-      }
-    }
-  }
-
-  for (const sp of data.skill_paths ?? []) {
-    for (const cid of sp.course_ids ?? []) {
-      if (!courseIds.has(cid)) {
-        errors.push(`skill_paths[${sp.id}].course_ids references unknown course "${cid}"`);
-      }
-    }
-  }
-
-  return errors;
 }
 
 function findLessonBundles(dir) {
@@ -389,19 +359,21 @@ function main() {
     process.exit(0);
   }
 
-  const curriculumErrors = validateCurriculum();
-  if (curriculumErrors.length > 0) {
-    console.error('FAIL: .ai/curriculum.yaml');
-    for (const err of curriculumErrors) console.error(`  - ${err}`);
+  const curriculumRes = validateCurriculum();
+  if (!curriculumRes.ok) {
+    console.error('FAIL: .ai/curriculum/');
+    for (const err of curriculumRes.errors) console.error(`  - ${err}`);
     hasFailures = true;
   } else {
-    console.log('PASS: .ai/curriculum.yaml valid');
+    console.log(
+      `PASS: .ai/curriculum/ valid (${curriculumRes.data.tracks.length} tracks, ${curriculumRes.data.skills.length} skills, ${curriculumRes.data.lessons.length} lessons)`
+    );
   }
 
   const bundles = findLessonBundles(COURSES_DIR);
   if (bundles.length === 0) {
     if (!hasFailures) {
-      console.log('No lesson bundles yet — curriculum.yaml valid.');
+      console.log('No lesson bundles yet — curriculum valid.');
       process.exit(0);
     }
     process.exit(1);

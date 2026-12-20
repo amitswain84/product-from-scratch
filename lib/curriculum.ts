@@ -3,7 +3,10 @@ import path from 'node:path';
 import * as yaml from 'js-yaml';
 
 const ROOT = process.cwd();
-const CURRICULUM_PATH = path.join(ROOT, '.ai', 'curriculum.yaml');
+const CURRICULUM_DIR = path.join(ROOT, '.ai', 'curriculum');
+const TRACKS_PATH = path.join(CURRICULUM_DIR, 'tracks.yaml');
+const SKILLS_DIR = path.join(CURRICULUM_DIR, 'skills');
+const TEST_LESSONS_PATH = path.join(CURRICULUM_DIR, 'test-lessons.yaml');
 
 export interface CurriculumLesson {
   id: string;
@@ -141,7 +144,7 @@ function readTextSafe(filePath: string): string | null {
 }
 
 export function loadCurriculum(): CurriculumData {
-  if (!fs.existsSync(CURRICULUM_PATH)) {
+  if (!fs.existsSync(TRACKS_PATH)) {
     return {
       version: '0.0',
       career_paths: [],
@@ -149,8 +152,44 @@ export function loadCurriculum(): CurriculumData {
       courses: [],
     };
   }
-  const raw = fs.readFileSync(CURRICULUM_PATH, 'utf8');
-  return yaml.load(raw) as CurriculumData;
+
+  const tracksData = yaml.load(fs.readFileSync(TRACKS_PATH, 'utf8')) as {
+    version?: string;
+    career_paths?: CurriculumPath[];
+  };
+
+  const skills: CurriculumCourse[] = [];
+  if (fs.existsSync(SKILLS_DIR)) {
+    const files = fs
+      .readdirSync(SKILLS_DIR)
+      .filter((f) => f.endsWith('.yaml') || f.endsWith('.yml'))
+      .sort();
+    for (const file of files) {
+      const skill = yaml.load(
+        fs.readFileSync(path.join(SKILLS_DIR, file), 'utf8')
+      ) as CurriculumCourse;
+      if (skill?.id) skills.push(skill);
+    }
+  }
+
+  const courses: CurriculumCourse[] = [...skills];
+  if (fs.existsSync(TEST_LESSONS_PATH)) {
+    const testCourse = yaml.load(
+      fs.readFileSync(TEST_LESSONS_PATH, 'utf8')
+    ) as CurriculumCourse;
+    if (testCourse?.id) courses.push(testCourse);
+  }
+
+  return {
+    version: tracksData?.version || '1.0',
+    career_paths: tracksData?.career_paths ?? [],
+    skill_paths: skills.map((s) => ({
+      id: s.id,
+      title: s.title,
+      course_ids: [s.id],
+    })),
+    courses,
+  };
 }
 
 export interface AdjacentLesson {

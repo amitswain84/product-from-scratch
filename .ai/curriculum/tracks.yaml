@@ -1,0 +1,55 @@
+version: "1.0"
+
+career_paths:
+  - id: "associate-pm"
+    title: "Associate / Aspiring PM"
+    level_range: "0 -> Beginner"
+    skill_ids:
+      - "s1-foundations"
+      - "s4-execution-design"
+    lesson_ids: []
+
+  - id: "core-pm"
+    title: "Core Product Manager"
+    level_range: "Beginner -> Intermediate"
+    skill_ids:
+      - "s1-foundations"
+      - "s2-strategy"
+      - "s3-data-analytics"
+      - "s4-execution-design"
+    lesson_ids: []
+
+  - id: "ai-pm"
+    title: "AI Product Manager"
+    level_range: "Intermediate -> Advanced"
+    skill_ids:
+      - "s2-strategy"
+      - "s5-prototyping-ai"
+      - "s6-ai-systems"
+    lesson_ids: []
+
+  - id: "growth-monetization-pm"
+    title: "Growth & Monetization PM"
+    level_range: "Intermediate -> Advanced"
+    skill_ids:
+      - "s3-data-analytics"
+      - "s7-growth-economics"
+    lesson_ids: []
+
+  - id: "solo-founder"
+    title: "Solo Founder / Indie Builder"
+    level_range: "Beginner -> Advanced"
+    skill_ids:
+      - "s1-foundations"
+      - "s5-prototyping-ai"
+      - "s7-growth-economics"
+    lesson_ids: []
+
+  - id: "senior-leader-pm"
+    title: "Senior / Product Leader"
+    level_range: "Advanced -> Expert"
+    skill_ids:
+      - "s2-strategy"
+      - "s6-ai-systems"
+      - "s8-leadership-career"
+    lesson_ids: []
