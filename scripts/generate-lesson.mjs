@@ -464,9 +464,11 @@ async function main() {
     const quiz = assetPlan.include_quiz
       ? await generateQuiz(lesson, proseBundle, brain, repairFeedback)
       : null;
-    const diagram_svg = assetPlan.visual_type !== 'none'
-      ? await generateDiagramSvg(lesson, proseBundle, brain, repairFeedback)
-      : null;
+    // React Flow renders sim-config.json natively; reserve public/diagrams/* for Napkin AI / Poster assets (R7)
+    const diagram_svg =
+      assetPlan.visual_type === 'napkin' || assetPlan.visual_type === 'poster'
+        ? await generateDiagramSvg(lesson, proseBundle, brain, repairFeedback)
+        : null;
     const interactiveBundle = { sim_config, quiz, diagram_svg };
     lastCritic = await gradeBundle(lesson, proseBundle, interactiveBundle, brain);
 

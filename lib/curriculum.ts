@@ -53,7 +53,7 @@ export interface SimConfigData {
   mode: 'step-flow' | 'scrolly-stack';
   title: string;
   metrics: Array<{ id: string; label: string; unit: string }>;
-  nodes: Array<{ id: string; label: string; type: string }>;
+  nodes: Array<{ id: string; label: string; type: string; x?: number; y?: number }>;
   edges: Array<{ id?: string; from: string; to: string; label: string }>;
   steps: Array<{
     step_number: number;

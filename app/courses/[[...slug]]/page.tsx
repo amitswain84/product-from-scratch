@@ -161,7 +161,7 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
       </DocsTitle>
       <DocsDescription>{page.data.summary ?? page.data.description}</DocsDescription>
 
-      {assets.diagramUrl && (
+      {!assets.simConfig && assets.diagramUrl && (
         <div className="my-4 overflow-hidden rounded-lg border border-fd-border bg-[#09090B] p-4">
           <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
             System Diagram · {page.data.slug}

@@ -1,28 +1,255 @@
 'use client';
 
-import { useState } from 'react';
+import '@xyflow/react/dist/style.css';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Background,
+  BackgroundVariant,
+  Controls,
+  Handle,
+  MarkerType,
+  Position,
+  ReactFlow,
+  type Edge,
+  type Node,
+  type NodeProps,
+} from '@xyflow/react';
 import type { SimConfigData } from '@/lib/curriculum';
+
+type NodeTone = 'neutral' | 'positive' | 'risk';
+
+interface FlowNodeData extends Record<string, unknown> {
+  label: string;
+  nodeType: string;
+  isActive: boolean;
+  isVisited: boolean;
+  tone: NodeTone;
+  isVertical: boolean;
+}
+
+function inferNodeTone(id: string, label: string): NodeTone {
+  const text = `${id} ${label}`.toLowerCase();
+  if (/success|adopt|validate|win|pass|needed/.test(text)) return 'positive';
+  if (/fail|zero|trap|risk|warn|leak|broken|unused/.test(text)) return 'risk';
+  return 'neutral';
+}
+
+function FlowNode({ data }: NodeProps<Node<FlowNodeData>>) {
+  const targetPos = data.isVertical ? Position.Top : Position.Left;
+  const sourcePos = data.isVertical ? Position.Bottom : Position.Right;
+
+  let cardStyle =
+    'border-fd-border bg-fd-background text-fd-muted-foreground';
+
+  if (data.isActive) {
+    if (data.tone === 'positive') {
+      cardStyle =
+        'border-2 border-emerald-500 bg-emerald-500/15 text-fd-foreground shadow-sm';
+    } else if (data.tone === 'risk') {
+      cardStyle =
+        'border-2 border-rose-500 bg-rose-500/15 text-fd-foreground shadow-sm';
+    } else {
+      cardStyle =
+        'border-2 border-fd-foreground bg-fd-foreground text-fd-background shadow-sm';
+    }
+  } else if (data.isVisited) {
+    cardStyle = 'border-fd-foreground/50 bg-fd-background text-fd-foreground';
+  }
+
+  return (
+    <div
+      className={`min-w-[160px] max-w-[200px] cursor-pointer rounded-md border px-3 py-2 transition ${cardStyle}`}
+    >
+      <Handle
+        type="target"
+        position={targetPos}
+        className="!h-2 !w-2 !border-fd-border !bg-fd-muted-foreground"
+      />
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-[9px] uppercase tracking-wider opacity-75">
+          {data.nodeType}
+        </span>
+        {data.isActive && (
+          <span className="font-mono text-[9px] font-semibold uppercase">
+            Active
+          </span>
+        )}
+        {!data.isActive && data.isVisited && (
+          <span className="font-mono text-[9px] uppercase opacity-70">✓</span>
+        )}
+      </div>
+      <div className="mt-0.5 text-xs font-medium leading-snug">{data.label}</div>
+      <Handle
+        type="source"
+        position={sourcePos}
+        className="!h-2 !w-2 !border-fd-border !bg-fd-muted-foreground"
+      />
+    </div>
+  );
+}
+
+const nodeTypes = { flowNode: FlowNode };
+
+function computeNodePositions(
+  rawNodes: SimConfigData['nodes'],
+  rawEdges: SimConfigData['edges'],
+  isVertical: boolean
+) {
+  const inDegree = new Map<string, number>();
+  const adj = new Map<string, string[]>();
+
+  for (const n of rawNodes) {
+    inDegree.set(n.id, 0);
+    adj.set(n.id, []);
+  }
+  for (const e of rawEdges) {
+    if (inDegree.has(e.to)) {
+      inDegree.set(e.to, (inDegree.get(e.to) ?? 0) + 1);
+    }
+    if (adj.has(e.from)) {
+      adj.get(e.from)?.push(e.to);
+    }
+  }
+
+  const levelMap = new Map<string, number>();
+  const queue: string[] = [];
+  for (const n of rawNodes) {
+    if ((inDegree.get(n.id) ?? 0) === 0) {
+      levelMap.set(n.id, 0);
+      queue.push(n.id);
+    }
+  }
+  if (queue.length === 0 && rawNodes[0]) {
+    levelMap.set(rawNodes[0].id, 0);
+    queue.push(rawNodes[0].id);
+  }
+
+  while (queue.length > 0) {
+    const curr = queue.shift()!;
+    const currLevel = levelMap.get(curr) ?? 0;
+    for (const next of adj.get(curr) ?? []) {
+      if (!levelMap.has(next)) {
+        levelMap.set(next, currLevel + 1);
+        queue.push(next);
+      }
+    }
+  }
+
+  const byLevel = new Map<number, SimConfigData['nodes']>();
+  for (const n of rawNodes) {
+    const lvl = levelMap.get(n.id) ?? 0;
+    if (!byLevel.has(lvl)) byLevel.set(lvl, []);
+    byLevel.get(lvl)?.push(n);
+  }
+
+  const posMap = new Map<string, { x: number; y: number }>();
+  for (const [lvl, group] of byLevel.entries()) {
+    group.forEach((n, idx) => {
+      if (typeof n.x === 'number' && typeof n.y === 'number') {
+        posMap.set(n.id, { x: n.x, y: n.y });
+      } else if (isVertical) {
+        const offset = (idx - (group.length - 1) / 2) * 200;
+        posMap.set(n.id, { x: 200 + offset, y: lvl * 120 });
+      } else {
+        const offset = (idx - (group.length - 1) / 2) * 110;
+        posMap.set(n.id, { x: lvl * 240, y: 140 + offset });
+      }
+    });
+  }
+
+  return posMap;
+}
 
 export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
   const steps = Array.isArray(config?.steps) ? config.steps : [];
-  const nodes = Array.isArray(config?.nodes) ? config.nodes : [];
-  const edges = Array.isArray(config?.edges) ? config.edges : [];
+  const rawNodes = Array.isArray(config?.nodes) ? config.nodes : [];
+  const rawEdges = Array.isArray(config?.edges) ? config.edges : [];
   const metrics = Array.isArray(config?.metrics) ? config.metrics : [];
 
   const [stepIndex, setStepIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mobileView, setMobileView] = useState<'flow' | 'list'>('flow');
 
-  if (steps.length === 0) {
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 640);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+
+  const currentStep = steps[Math.min(stepIndex, Math.max(0, steps.length - 1))];
+  const activeNodes = useMemo(
+    () => new Set(currentStep?.active_node_ids ?? []),
+    [currentStep]
+  );
+  const activeEdges = useMemo(
+    () => new Set(currentStep?.active_edge_ids ?? []),
+    [currentStep]
+  );
+  const visitedNodes = useMemo(
+    () => new Set(steps.slice(0, stepIndex).flatMap((s) => s.active_node_ids ?? [])),
+    [steps, stepIndex]
+  );
+
+  const flowNodes: Node<FlowNodeData>[] = useMemo(() => {
+    const posMap = computeNodePositions(rawNodes, rawEdges, isMobile);
+    return rawNodes.map((n) => ({
+      id: n.id,
+      type: 'flowNode',
+      position: posMap.get(n.id) ?? { x: 0, y: 0 },
+      data: {
+        label: n.label,
+        nodeType: n.type,
+        isActive: activeNodes.has(n.id),
+        isVisited: !activeNodes.has(n.id) && visitedNodes.has(n.id),
+        tone: inferNodeTone(n.id, n.label),
+        isVertical: isMobile,
+      },
+    }));
+  }, [rawNodes, rawEdges, isMobile, activeNodes, visitedNodes]);
+
+  const flowEdges: Edge[] = useMemo(() => {
+    return rawEdges.map((edge, idx) => {
+      const edgeKey = edge.id ?? `${edge.from}-${edge.to}`;
+      const isActive = activeEdges.has(edgeKey);
+      return {
+        id: `${edgeKey}-${idx}`,
+        source: edge.from,
+        target: edge.to,
+        label: edge.label,
+        animated: isActive,
+        markerEnd: {
+          type: MarkerType.ArrowClosed,
+          width: 14,
+          height: 14,
+        },
+        style: {
+          strokeWidth: isActive ? 2 : 1,
+          opacity: isActive ? 1 : 0.4,
+        },
+        labelStyle: {
+          fontSize: 10,
+          fontFamily: 'monospace',
+          fill: 'currentColor',
+        },
+      };
+    });
+  }, [rawEdges, activeEdges]);
+
+  if (steps.length === 0 || !currentStep) {
     return null;
   }
 
-  const currentStep = steps[Math.min(stepIndex, steps.length - 1)];
-  const activeNodes = new Set(currentStep.active_node_ids ?? []);
-  const activeEdges = new Set(currentStep.active_edge_ids ?? []);
-  const visitedNodes = new Set(
-    steps.slice(0, stepIndex).flatMap((s) => s.active_node_ids ?? [])
-  );
   const metricValues = currentStep.metric_values ?? {};
-  const nodeLabelMap = new Map(nodes.map((n) => [n.id, n.label]));
+
+  function handleNodeClick(_: unknown, node: Node) {
+    const targetStepIdx = steps.findIndex((s) =>
+      (s.active_node_ids ?? []).includes(node.id)
+    );
+    if (targetStepIdx !== -1) {
+      setStepIndex(targetStepIdx);
+    }
+  }
 
   return (
     <section className="my-6 rounded-lg border border-fd-border bg-fd-card p-4 text-fd-foreground sm:p-5">
@@ -31,7 +258,7 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded border border-fd-border px-2 py-0.5 font-mono text-[10px] uppercase text-fd-muted-foreground">
-              Interactive Flow · {config.mode ?? 'step-flow'}
+              Interactive Flow
             </span>
             <span className="font-mono text-xs text-fd-muted-foreground tabular-nums">
               Step {stepIndex + 1} / {steps.length}
@@ -41,14 +268,42 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
             {config.title}
           </h3>
         </div>
-        <button
-          type="button"
-          onClick={() => setStepIndex(0)}
-          disabled={stepIndex === 0}
-          className="min-h-10 rounded-md border border-fd-border px-3 py-1.5 font-mono text-xs transition hover:bg-fd-accent disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-8"
-        >
-          Reset
-        </button>
+
+        <div className="flex items-center gap-2">
+          <div className="flex rounded-md border border-fd-border sm:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileView('flow')}
+              className={`px-2.5 py-1 font-mono text-[11px] ${
+                mobileView === 'flow'
+                  ? 'bg-fd-foreground text-fd-background'
+                  : 'text-fd-muted-foreground'
+              }`}
+            >
+              Flow
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileView('list')}
+              className={`px-2.5 py-1 font-mono text-[11px] ${
+                mobileView === 'list'
+                  ? 'bg-fd-foreground text-fd-background'
+                  : 'text-fd-muted-foreground'
+              }`}
+            >
+              List
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setStepIndex(0)}
+            disabled={stepIndex === 0}
+            className="min-h-9 rounded-md border border-fd-border px-3 py-1.5 font-mono text-xs transition hover:bg-fd-accent disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-8"
+          >
+            Reset
+          </button>
+        </div>
       </div>
 
       {/* Compact Metric Bar */}
@@ -78,81 +333,55 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
         </div>
       )}
 
-      {/* Nodes: single column on mobile, structured grid on md/lg */}
-      {nodes.length > 0 && (
-        <div className="mt-4">
-          <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-fd-muted-foreground">
-            System Nodes
-          </div>
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
-            {nodes.map((node) => {
-              const isActive = activeNodes.has(node.id);
-              const isCompleted = !isActive && visitedNodes.has(node.id);
-
-              return (
-                <div
-                  key={node.id}
-                  className={
-                    isActive
-                      ? 'rounded-md border-2 border-fd-foreground bg-fd-foreground px-3.5 py-2.5 text-fd-background transition'
-                      : isCompleted
-                        ? 'rounded-md border border-fd-foreground/50 bg-fd-background px-3.5 py-2.5 text-fd-foreground transition'
-                        : 'rounded-md border border-fd-border bg-fd-background px-3.5 py-2.5 text-fd-muted-foreground transition'
-                  }
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-wider opacity-75">
-                      {node.type}
-                    </span>
-                    {isActive && (
-                      <span className="font-mono text-[10px] font-semibold uppercase">
-                        Active
-                      </span>
-                    )}
-                    {isCompleted && (
-                      <span className="font-mono text-[10px] uppercase text-fd-muted-foreground">
-                        ✓ Visited
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-0.5 text-sm font-medium">{node.label}</div>
+      {/* React Flow Canvas OR Mobile List Fallback */}
+      {isMobile && mobileView === 'list' ? (
+        <div className="mt-4 space-y-2">
+          {rawNodes.map((node) => {
+            const isActive = activeNodes.has(node.id);
+            const isVisited = !isActive && visitedNodes.has(node.id);
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => {
+                  const idx = steps.findIndex((s) =>
+                    (s.active_node_ids ?? []).includes(node.id)
+                  );
+                  if (idx !== -1) setStepIndex(idx);
+                }}
+                className={`w-full rounded-md border px-3.5 py-2.5 text-left transition ${
+                  isActive
+                    ? 'border-2 border-fd-foreground bg-fd-foreground text-fd-background'
+                    : isVisited
+                      ? 'border-fd-foreground/50 bg-fd-background text-fd-foreground'
+                      : 'border-fd-border bg-fd-background text-fd-muted-foreground'
+                }`}
+              >
+                <div className="flex items-center justify-between font-mono text-[10px] uppercase">
+                  <span>{node.type}</span>
+                  <span>{isActive ? 'Active' : isVisited ? '✓ Visited' : ''}</span>
                 </div>
-              );
-            })}
-          </div>
+                <div className="mt-0.5 text-sm font-medium">{node.label}</div>
+              </button>
+            );
+          })}
         </div>
-      )}
-
-      {/* Edges / Decision Paths */}
-      {edges.length > 0 && (
-        <div className="mt-4">
-          <div className="mb-2 font-mono text-[10px] uppercase tracking-wider text-fd-muted-foreground">
-            Decision Paths
-          </div>
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-            {edges.map((edge, idx) => {
-              const edgeKey = edge.id ?? `${edge.from}-${edge.to}`;
-              const isActive = activeEdges.has(edgeKey);
-              const fromLabel = nodeLabelMap.get(edge.from) ?? edge.from;
-              const toLabel = nodeLabelMap.get(edge.to) ?? edge.to;
-
-              return (
-                <div
-                  key={`${edgeKey}-${idx}`}
-                  className={
-                    isActive
-                      ? 'flex items-center justify-between gap-2 rounded-md border border-fd-foreground bg-fd-background px-3 py-2 text-xs font-medium text-fd-foreground'
-                      : 'flex items-center justify-between gap-2 rounded-md border border-fd-border bg-fd-background/50 px-3 py-2 text-xs text-fd-muted-foreground opacity-65'
-                  }
-                >
-                  <span className="truncate">
-                    {fromLabel} → {toLabel}
-                  </span>
-                  <span className="shrink-0 font-mono text-[11px]">{edge.label}</span>
-                </div>
-              );
-            })}
-          </div>
+      ) : (
+        <div className="mt-4 h-[340px] w-full overflow-hidden rounded-md border border-fd-border bg-fd-background sm:h-[400px]">
+          <ReactFlow
+            nodes={flowNodes}
+            edges={flowEdges}
+            nodeTypes={nodeTypes}
+            onNodeClick={handleNodeClick}
+            fitView
+            fitViewOptions={{ padding: 0.2 }}
+            nodesDraggable={false}
+            nodesConnectable={false}
+            proOptions={{ hideAttribution: true }}
+          >
+            <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
+            <Controls showInteractive={false} />
+          </ReactFlow>
         </div>
       )}
 
@@ -166,7 +395,7 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
         </p>
       </div>
 
-      {/* Mobile-First Controls */}
+      {/* Step Controls */}
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {steps.map((s, idx) => (
