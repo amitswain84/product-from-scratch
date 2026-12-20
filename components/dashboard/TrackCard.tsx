@@ -10,7 +10,6 @@ import {
   Clock,
 } from 'lucide-react';
 import type { DashboardTrackSummary } from '@/lib/dashboard-data';
-import { Card } from '@/components/ui/card';
 
 const BOOKMARK_STORAGE_KEY = 'pfs_bookmarked_tracks_v1';
 
@@ -22,10 +21,10 @@ const TRACK_DISPLAY_TITLES: Record<string, string> = {
 };
 
 const TRACK_SUBTITLES: Record<string, string> = {
-  foundations: 'Problem framing, user discovery, and outcome ownership',
-  strategy: 'Vision, roadmaps, positioning, and prioritization bets',
-  'data-analytics': 'Metric trees, funnels, retention, and experimentation',
-  'execution-design': 'Crisp specs, delivery cadence, UX sense, and technical fluency',
+  foundations: 'Problem framing, discovery, and outcome ownership',
+  strategy: 'Vision, roadmaps, and high-leverage product bets',
+  'data-analytics': 'Metric trees, funnels, retention, and A/B tests',
+  'execution-design': 'Crisp specs, delivery cadence, and UX craft',
 };
 
 function TrackVisualGraphic({ slug }: { slug: string }) {
@@ -34,7 +33,7 @@ function TrackVisualGraphic({ slug }: { slug: string }) {
       return (
         <svg
           viewBox="0 0 240 80"
-          className="h-[72px] w-auto text-foreground transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-[64px] w-full max-w-[160px] text-foreground transition-transform duration-300 group-hover:scale-[1.03]"
           fill="none"
           aria-hidden="true"
         >
@@ -89,7 +88,7 @@ function TrackVisualGraphic({ slug }: { slug: string }) {
       return (
         <svg
           viewBox="0 0 240 80"
-          className="h-[72px] w-auto text-foreground transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-[64px] w-full max-w-[160px] text-foreground transition-transform duration-300 group-hover:scale-[1.03]"
           fill="none"
           aria-hidden="true"
         >
@@ -129,7 +128,7 @@ function TrackVisualGraphic({ slug }: { slug: string }) {
       return (
         <svg
           viewBox="0 0 240 80"
-          className="h-[72px] w-auto text-foreground transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-[64px] w-full max-w-[160px] text-foreground transition-transform duration-300 group-hover:scale-[1.03]"
           fill="none"
           aria-hidden="true"
         >
@@ -164,7 +163,7 @@ function TrackVisualGraphic({ slug }: { slug: string }) {
       return (
         <svg
           viewBox="0 0 240 80"
-          className="h-[72px] w-auto text-foreground transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-[64px] w-full max-w-[160px] text-foreground transition-transform duration-300 group-hover:scale-[1.03]"
           fill="none"
           aria-hidden="true"
         >
@@ -261,9 +260,9 @@ export function TrackCard({ track }: { track: DashboardTrackSummary }) {
       href={track.href}
       className="group block h-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
-      <Card className="relative flex h-full flex-col overflow-hidden rounded-xl border border-border/80 bg-card p-0 shadow-none transition-colors duration-150 hover:border-foreground/20 dark:border-white/[0.08] dark:bg-zinc-950/90 dark:hover:border-white/[0.18]">
+      <article className="group relative flex h-full flex-col gap-0 overflow-hidden rounded-xl border border-border/80 bg-card p-0 shadow-none transition-colors hover:border-foreground/20 dark:border-white/[0.08] dark:bg-zinc-950/90 dark:hover:border-white/[0.18]">
         {/* Compact Visual Stage */}
-        <div className="relative flex h-24 w-full items-center justify-center overflow-hidden border-b border-border/60 bg-muted/40 dark:bg-zinc-900/70">
+        <div className="relative flex h-24 w-full shrink-0 items-center justify-center overflow-hidden border-b border-border/60 bg-muted/40 px-24 dark:bg-zinc-900/70">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-[0.12] dark:opacity-[0.16]"
@@ -283,7 +282,7 @@ export function TrackCard({ track }: { track: DashboardTrackSummary }) {
                 Available
               </span>
             ) : (
-              <span className="inline-flex h-6 items-center rounded-md border border-border/70 bg-background/75 px-2 text-[11px] font-medium text-muted-foreground backdrop-blur-xs">
+              <span className="inline-flex h-6 items-center rounded-md border border-border/70 bg-background/85 px-2 text-[11px] font-medium text-muted-foreground backdrop-blur-xs">
                 Coming soon
               </span>
             )}
@@ -296,7 +295,7 @@ export function TrackCard({ track }: { track: DashboardTrackSummary }) {
             disabled={!hydrated}
             aria-label={isSaved ? `Remove ${displayTitle} bookmark` : `Bookmark ${displayTitle}`}
             aria-pressed={hydrated ? isSaved : false}
-            className="absolute top-2.5 right-2.5 z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border/70 bg-background/75 text-muted-foreground backdrop-blur-xs transition-colors hover:bg-background hover:text-foreground disabled:opacity-50"
+            className="absolute top-2.5 right-2.5 z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-border/70 bg-background/85 text-muted-foreground backdrop-blur-xs transition-colors hover:bg-background hover:text-foreground disabled:opacity-50"
           >
             <Bookmark
               className="h-3.5 w-3.5"
@@ -306,19 +305,17 @@ export function TrackCard({ track }: { track: DashboardTrackSummary }) {
           </button>
         </div>
 
-        {/* Tight Card Body */}
-        <div className="flex flex-1 flex-col p-4">
-          <div className="flex flex-col gap-1.5">
-            <h3 className="text-[15px] font-semibold leading-snug tracking-tight text-foreground">
-              {displayTitle}
-            </h3>
-            <p className="line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
-              {subtitle}
-            </p>
-          </div>
+        {/* Body (exact 14px breathing room under divider) */}
+        <div className="flex flex-1 flex-col px-4 pt-3.5 pb-3.5">
+          <h3 className="text-[15px] font-semibold leading-snug tracking-tight text-foreground">
+            {displayTitle}
+          </h3>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground sm:line-clamp-1">
+            {subtitle}
+          </p>
 
-          {/* Metadata Micro-Row */}
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-[12px] text-muted-foreground tabular-nums">
+          {/* Metadata Row */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[12px] text-muted-foreground tabular-nums">
             <span className="inline-flex items-center gap-1">
               <BarChart2 className="h-3.5 w-3.5 text-muted-foreground/70" strokeWidth={1.75} />
               {track.shortLevel}
@@ -333,31 +330,33 @@ export function TrackCard({ track }: { track: DashboardTrackSummary }) {
             </span>
           </div>
 
-          {/* Compact Progress / Chapter Row */}
-          {isLive ? (
-            <div className="mt-3.5 space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] tabular-nums">
-                <span className="text-muted-foreground">
-                  {track.generatedCount} of {track.totalCount} lessons live
-                </span>
-                <span className="font-medium text-foreground/80">Live</span>
+          {/* Progress / Chapter Slot (identical baseline across all 4 cards) */}
+          <div className="mt-3.5 flex min-h-[28px] flex-col justify-end">
+            {isLive ? (
+              <div>
+                <div className="flex items-center justify-between text-[11px] tabular-nums">
+                  <span className="text-muted-foreground">
+                    {track.generatedCount} of {track.totalCount} lessons ready
+                  </span>
+                  <span className="text-muted-foreground">{percent}%</span>
+                </div>
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200/80 dark:bg-muted">
+                  <div
+                    className="h-full rounded-full bg-foreground transition-all duration-300"
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200/80 dark:bg-muted">
-                <div
-                  className="h-full rounded-full bg-foreground transition-all duration-300"
-                  style={{ width: `${percent}%` }}
-                />
+            ) : (
+              <div className="flex items-end text-[12px] text-muted-foreground tabular-nums">
+                {track.chapterCount} chapters · {track.caseStudyCount} case studies ·{' '}
+                {track.capstoneCount} capstone
               </div>
-            </div>
-          ) : (
-            <div className="mt-3.5 flex h-6 items-center text-[12px] text-muted-foreground tabular-nums">
-              {track.chapterCount} chapters · {track.caseStudyCount} case studies ·{' '}
-              {track.capstoneCount} capstone
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* Footer */}
-          <div className="mt-auto pt-3 border-t border-border/60 flex items-center justify-between gap-2 text-[12px] mt-3">
+          {/* Footer Row */}
+          <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-[12px]">
             <span className="truncate text-muted-foreground">
               {isLive ? 'Start: What a PM Owns' : 'Releasing weekly'}
             </span>
@@ -375,7 +374,7 @@ export function TrackCard({ track }: { track: DashboardTrackSummary }) {
             </span>
           </div>
         </div>
-      </Card>
+      </article>
     </Link>
   );
 }
