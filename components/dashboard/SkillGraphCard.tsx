@@ -21,7 +21,7 @@ export function SkillGraphCard({ tracks }: { tracks: DashboardTrackSummary[] }) 
   }, []);
 
   const totalItems = tracks.reduce((acc, t) => acc + t.totalCount, 0);
-  const completedItems = 0; // Connected to local progress store in Step 5
+  const completedItems = 0;
   const overallPercent = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
 
   const chartData = [
@@ -30,27 +30,27 @@ export function SkillGraphCard({ tracks }: { tracks: DashboardTrackSummary[] }) 
   ];
 
   return (
-    <Card className="rounded-xl border border-border/80 bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-150 hover:border-foreground/20 dark:border-white/[0.08] dark:bg-zinc-950/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18]">
+    <Card className="overflow-hidden rounded-xl border border-border/80 bg-card p-4 shadow-none transition-colors duration-150 hover:border-foreground/20 dark:border-white/[0.08] dark:bg-zinc-950/90 dark:hover:border-white/[0.18]">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">Skill Graph</span>
+        <span className="text-[13px] font-medium text-muted-foreground">Skill Graph</span>
         <span className="text-xs font-medium text-muted-foreground tabular-nums">
           {overallPercent}%
         </span>
       </div>
 
       {/* Semi-circle Gauge */}
-      <div className="relative mx-auto mt-2 flex h-[116px] w-[200px] items-end justify-center">
+      <div className="relative mx-auto mt-1 flex h-[108px] w-[200px] items-end justify-center">
         {mounted ? (
-          <PieChart width={200} height={116}>
+          <PieChart width={200} height={108}>
             <Pie
               data={chartData}
               dataKey="value"
               cx={100}
-              cy={102}
+              cy={96}
               startAngle={180}
               endAngle={0}
-              innerRadius={64}
-              outerRadius={82}
+              innerRadius={62}
+              outerRadius={78}
               stroke="none"
               isAnimationActive={false}
             >
@@ -62,16 +62,18 @@ export function SkillGraphCard({ tracks }: { tracks: DashboardTrackSummary[] }) 
             </Pie>
           </PieChart>
         ) : (
-          <div className="h-[100px] w-[164px] rounded-t-full border-[14px] border-b-0 border-zinc-200/80 dark:border-zinc-800" />
+          <div className="h-[92px] w-[156px] rounded-t-full border-[14px] border-b-0 border-zinc-200/80 dark:border-zinc-800" />
         )}
-        <div className="pointer-events-none absolute bottom-2 text-center">
-          <p className="text-2xl font-semibold tracking-tight tabular-nums">{overallPercent}%</p>
-          <p className="text-[11px] text-muted-foreground">overall mastery</p>
+        <div className="pointer-events-none absolute bottom-1.5 text-center">
+          <p className="text-2xl font-semibold leading-none tracking-tight tabular-nums">
+            {overallPercent}%
+          </p>
+          <p className="mt-1 text-[11px] text-muted-foreground">overall mastery</p>
         </div>
       </div>
 
       {/* 4 Track Progress Bars */}
-      <div className="mt-4 space-y-3 border-t border-border/60 pt-3.5">
+      <div className="mt-3 space-y-2.5 border-t border-border/60 pt-3">
         {tracks.map((track) => {
           const done = 0;
           const pct = track.totalCount > 0 ? (done / track.totalCount) * 100 : 0;
