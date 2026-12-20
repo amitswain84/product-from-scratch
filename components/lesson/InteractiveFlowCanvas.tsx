@@ -170,7 +170,7 @@ function FlowEdge({
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: 'all',
               zIndex: 20,
-              maxWidth: 145,
+              maxWidth: 150,
               whiteSpace: 'normal',
               textAlign: 'center',
               lineHeight: 1.25,
@@ -203,7 +203,7 @@ function FlowViewportSync({
   const { fitView } = useReactFlow();
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      fitView({ padding: 0.2, minZoom: 0.15, duration: 200 });
+      fitView({ padding: 0.16, minZoom: 0.25, duration: 200 });
     });
     return () => cancelAnimationFrame(id);
   }, [fitView, nodesCount, stepsCount, isMobile]);
@@ -219,14 +219,14 @@ function computeDagreLayout(
   g.setDefaultEdgeLabel(() => ({}));
   g.setGraph({
     rankdir: isVertical ? 'TB' : 'LR',
-    ranksep: isVertical ? 120 : 190,
-    nodesep: isVertical ? 70 : 90,
+    ranksep: isVertical ? 115 : 190,
+    nodesep: isVertical ? 95 : 90,
     marginx: 24,
     marginy: 24,
   });
 
-  const nodeWidth = 200;
-  const nodeHeight = 76;
+  const nodeWidth = 240;
+  const nodeHeight = 92;
 
   for (const n of rawNodes) {
     g.setNode(n.id, { width: nodeWidth, height: nodeHeight });
@@ -290,10 +290,22 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
     [steps, stepIndex]
   );
 
+  const isBranching = useMemo(() => {
+    const outCount = new Map<string, number>();
+    for (const e of rawEdges) {
+      outCount.set(e.from, (outCount.get(e.from) ?? 0) + 1);
+      if ((outCount.get(e.from) ?? 0) >= 2) return true;
+    }
+    return false;
+  }, [rawEdges]);
+
+  const useVerticalFlow = isMobile || isBranching || rawNodes.length > 4;
+  const isTallFlow = rawNodes.length > 4 || isBranching;
+
   const flowNodes: Node<FlowNodeData>[] = useMemo(() => {
-    const posMap = computeDagreLayout(rawNodes, rawEdges, isMobile);
-    const targetPos = isMobile ? Position.Top : Position.Left;
-    const sourcePos = isMobile ? Position.Bottom : Position.Right;
+    const posMap = computeDagreLayout(rawNodes, rawEdges, useVerticalFlow);
+    const targetPos = useVerticalFlow ? Position.Top : Position.Left;
+    const sourcePos = useVerticalFlow ? Position.Bottom : Position.Right;
 
     return rawNodes.map((n) => {
       const pos = posMap.get(n.id) ?? { x: 0, y: 0 };
@@ -312,7 +324,7 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
         },
       };
     });
-  }, [rawNodes, rawEdges, isMobile, activeNodes, visitedNodes]);
+  }, [rawNodes, rawEdges, useVerticalFlow, activeNodes, visitedNodes]);
 
   const flowEdges: Edge<FlowEdgeData>[] = useMemo(() => {
     const nodeToneMap = new Map(
@@ -484,21 +496,26 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
         </div>
       ) : (
         <div
-          className="mt-4 h-[400px] w-full overflow-hidden rounded-xl border border-fd-border bg-fd-background sm:h-[440px]"
-          style={{ width: '100%', height: isMobile ? 400 : 440 }}
+          className={`mt-4 w-full overflow-hidden rounded-xl border border-fd-border bg-fd-background ${
+            isTallFlow ? 'h-[520px] sm:h-[600px]' : 'h-[400px] sm:h-[440px]'
+          }`}
+          style={{
+            width: '100%',
+            height: isTallFlow ? (isMobile ? 520 : 600) : isMobile ? 400 : 440,
+          }}
         >
           <ReactFlow
-            key={isMobile ? 'mobile-flow' : 'desktop-flow'}
+            key={useVerticalFlow ? 'vertical-flow' : 'horizontal-flow'}
             nodes={flowNodes}
             edges={flowEdges}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             onNodeClick={handleNodeClick}
-            onInit={(instance) => instance.fitView({ padding: 0.2, minZoom: 0.15 })}
-            minZoom={0.15}
+            onInit={(instance) => instance.fitView({ padding: 0.16, minZoom: 0.25 })}
+            minZoom={0.25}
             elevateEdgesOnSelect
             fitView
-            fitViewOptions={{ padding: 0.2, minZoom: 0.15 }}
+            fitViewOptions={{ padding: 0.16, minZoom: 0.25 }}
             nodesDraggable={false}
             nodesConnectable={false}
             proOptions={{ hideAttribution: true }}

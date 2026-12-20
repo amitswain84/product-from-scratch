@@ -205,7 +205,11 @@ function validateLessonBundle(bundleDir, validators) {
           errors.push(`sim-config.json: orphan node "${nid}" is not connected to any edge`);
         }
       }
-      for (const step of res.parsed.steps ?? []) {
+      const steps = Array.isArray(res.parsed.steps) ? res.parsed.steps : [];
+      if (steps.length < 3) {
+        errors.push(`sim-config.json: must have at least 3 steps (found ${steps.length})`);
+      }
+      for (const step of steps) {
         for (const nid of step?.active_node_ids ?? []) {
           if (!nodeIds.has(nid)) {
             errors.push(`sim-config.json: step ${step?.step_number} references invalid node ID "${nid}"`);

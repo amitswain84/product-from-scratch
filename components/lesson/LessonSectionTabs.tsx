@@ -1,31 +1,82 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 
 interface SectionInfo {
   id: string;
-  title: string;
+  tabLabel: string;
   elements: HTMLElement[];
 }
 
-export function LessonSectionTabs({ children }: { children: ReactNode }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [sections, setSections] = useState<SectionInfo[]>([]);
-  const [activeIdx, setActiveIdx] = useState(0);
+function extractCleanHeadingText(h2: HTMLElement): string {
+  const clone = h2.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('a, button, [aria-hidden="true"], .sr-only').forEach((el) => el.remove());
+  return (clone.textContent || '').replace(/Copy Anchor Link/gi, '').trim();
+}
+
+function shortenTabLabel(rawTitle: string, index: number, usedLabels: Set<string>): string {
+  let label = rawTitle.replace(/^\d+\.\s*/, '').trim();
+  if (label.includes(':')) {
+    label = label.split(':')[0].trim();
+  }
+  label = label.replace(/^The\s+/i, '').trim();
+
+  const words = label.split(/\s+/).filter(Boolean);
+  if (words.length > 3) {
+    label = words.slice(0, 3).join(' ');
+  }
+  if (!label) {
+    label = `Part ${index + 1}`;
+  }
+
+  let candidate = label;
+  let suffix = 2;
+  while (usedLabels.has(candidate)) {
+    candidate = `${label} ${suffix}`;
+    suffix += 1;
+  }
+  usedLabels.add(candidate);
+  return candidate;
+}
+
+function SectionSlot({ elements }: { elements: HTMLElement[] }) {
+  const slotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const root = containerRef.current;
+    const slot = slotRef.current;
+    if (!slot) return;
+    for (const el of elements) {
+      el.removeAttribute('hidden');
+      el.removeAttribute('aria-hidden');
+      slot.appendChild(el);
+    }
+  }, [elements]);
+
+  return <div ref={slotRef} className="lesson-cards" />;
+}
+
+export function LessonSectionTabs({ children }: { children: ReactNode }) {
+  const stagingRef = useRef<HTMLDivElement>(null);
+  const tabsRootRef = useRef<HTMLDivElement>(null);
+  const [sections, setSections] = useState<SectionInfo[]>([]);
+
+  useEffect(() => {
+    const root = stagingRef.current;
     if (!root) return;
 
     const childrenEls = Array.from(root.children) as HTMLElement[];
     const grouped: SectionInfo[] = [];
+    const usedLabels = new Set<string>();
     let current: SectionInfo | null = null;
 
     for (const el of childrenEls) {
       if (el.tagName === 'H2') {
+        const cleanTitle = extractCleanHeadingText(el);
+        const tabLabel = shortenTabLabel(cleanTitle, grouped.length, usedLabels);
         current = {
           id: el.id || `sec-${grouped.length}`,
-          title: (el.textContent || `Section ${grouped.length + 1}`).replace(/^#\s*/, '').trim(),
+          tabLabel,
           elements: [el],
         };
         grouped.push(current);
@@ -34,16 +85,21 @@ export function LessonSectionTabs({ children }: { children: ReactNode }) {
       }
     }
 
-    setSections(grouped);
+    if (grouped.length >= 2) {
+      setSections(grouped);
+    }
 
     function syncFromHash() {
       const hash = window.location.hash.replace(/^#/, '');
-      if (!hash) return;
+      if (!hash || grouped.length < 2) return;
       const idx = grouped.findIndex(
-        (s) => s.id === hash || s.elements.some((el) => el.id === hash || el.querySelector(`#${CSS.escape(hash)}`))
+        (s) =>
+          s.id === hash ||
+          s.elements.some((el) => el.id === hash || el.querySelector(`#${CSS.escape(hash)}`))
       );
       if (idx !== -1) {
-        setActiveIdx(idx);
+        const triggers = tabsRootRef.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+        triggers?.[idx]?.click();
       }
     }
 
@@ -52,79 +108,24 @@ export function LessonSectionTabs({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
-  useEffect(() => {
-    if (sections.length < 2) return;
-    sections.forEach((sec, idx) => {
-      const isVisible = idx === activeIdx;
-      for (const el of sec.elements) {
-        if (isVisible) {
-          el.removeAttribute('hidden');
-          el.removeAttribute('aria-hidden');
-        } else {
-          el.setAttribute('hidden', 'true');
-          el.setAttribute('aria-hidden', 'true');
-        }
-      }
-    });
-  }, [sections, activeIdx]);
-
   return (
-    <div>
+    <div ref={tabsRootRef}>
       {sections.length >= 2 && (
-        <div
-          role="tablist"
-          aria-label="Lesson sections"
-          className="mb-5 flex flex-nowrap gap-1.5 overflow-x-auto border-b border-fd-border pb-3"
-        >
-          {sections.map((sec, idx) => {
-            const active = idx === activeIdx;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveIdx(idx)}
-                className={
-                  active
-                    ? 'shrink-0 rounded-md border border-fd-foreground bg-fd-foreground px-3 py-1.5 font-mono text-[11px] font-medium text-fd-background'
-                    : 'shrink-0 rounded-md border border-fd-border bg-fd-background px-3 py-1.5 font-mono text-[11px] font-medium text-fd-muted-foreground transition hover:bg-fd-accent hover:text-fd-foreground'
-                }
-              >
-                {idx + 1}. {sec.title}
-              </button>
-            );
-          })}
-        </div>
+        <Tabs items={sections.map((s) => s.tabLabel)} defaultIndex={0}>
+          {sections.map((sec) => (
+            <Tab key={sec.id} value={sec.tabLabel}>
+              <SectionSlot elements={sec.elements} />
+            </Tab>
+          ))}
+        </Tabs>
       )}
-
-      <div ref={containerRef} className="lesson-cards">
+      <div
+        ref={stagingRef}
+        className={sections.length >= 2 ? 'hidden' : 'lesson-cards'}
+        aria-hidden={sections.length >= 2 ? 'true' : undefined}
+      >
         {children}
       </div>
-
-      {sections.length >= 2 && (
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-fd-border pt-4">
-          <button
-            type="button"
-            onClick={() => setActiveIdx((i) => Math.max(0, i - 1))}
-            disabled={activeIdx === 0}
-            className="rounded-md border border-fd-border px-3 py-1.5 font-mono text-xs transition hover:bg-fd-accent disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            ← Previous Section
-          </button>
-          <span className="font-mono text-[11px] text-fd-muted-foreground tabular-nums">
-            {activeIdx + 1} / {sections.length}
-          </span>
-          <button
-            type="button"
-            onClick={() => setActiveIdx((i) => Math.min(sections.length - 1, i + 1))}
-            disabled={activeIdx >= sections.length - 1}
-            className="rounded-md border border-fd-foreground bg-fd-foreground px-3 py-1.5 font-mono text-xs font-medium text-fd-background transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            Next Section →
-          </button>
-        </div>
-      )}
     </div>
   );
 }
