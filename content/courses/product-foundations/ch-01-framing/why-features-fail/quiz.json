@@ -4,126 +4,126 @@
   "target_id": "pf-01-01",
   "questions": [
     {
-      "id": "q1",
-      "scenario": "A B2B SaaS product team is pressured by leadership to launch an 'AI-powered team availability heatmap' by the end of the quarter. Stakeholders cite a competitor's similar feature. No user interviews have been conducted, and support tickets show customers are struggling with basic calendar sync, not availability visualization.",
-      "prompt": "What should the product team do first to avoid building another feature nobody opens?",
+      "id": "pf-01-01-q1",
+      "scenario": "Sales requests an AI summary button because a competitor has one. No customer interviews were done.",
+      "prompt": "What should you do before prioritizing this feature?",
       "options": [
         {
-          "id": "q1-a1",
-          "text": "Build the heatmap as specified to meet the roadmap deadline and match the competitor.",
-          "is_correct": false,
-          "tempting_wrong_reason": "Shipping on time feels like progress, but if the problem isn't real, the feature will have zero adoption regardless of how well it is built."
-        },
-        {
-          "id": "q1-a2",
-          "text": "Pause development, run discovery interviews to confirm whether availability planning is a real pain point, and validate problem-solution fit before building.",
+          "id": "pf-01-01-q1-a",
+          "text": "Validate the problem with customers first",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "q1-a3",
-          "text": "Add more advanced AI suggestions and drag-and-drop scheduling to make the feature more impressive at launch.",
+          "id": "pf-01-01-q1-b",
+          "text": "Build it immediately to match competitor",
           "is_correct": false,
-          "tempting_wrong_reason": "Adding polish and AI does not fix a lack of demand; it only increases the cost of building something irrelevant."
+          "tempting_wrong_reason": "Shipping fast feels like progress, but unvalidated features often get zero adoption."
         },
         {
-          "id": "q1-a4",
-          "text": "Launch a beta to a small group and collect usage data after the feature is fully built.",
+          "id": "pf-01-01-q1-c",
+          "text": "Ask engineering to estimate effort",
           "is_correct": false,
-          "tempting_wrong_reason": "Beta testing a fully built solution still validates the solution, not the problem; it wastes the time already spent building."
+          "tempting_wrong_reason": "Effort estimates don't reveal whether the problem is real or painful."
+        },
+        {
+          "id": "pf-01-01-q1-d",
+          "text": "Add it to the backlog for later review",
+          "is_correct": false,
+          "tempting_wrong_reason": "Deferring without validation still risks building the wrong thing later."
         }
       ]
     },
     {
-      "id": "q2",
-      "scenario": "A team ships a technically flawless dashboard feature. It has perfect performance, no bugs, and beautiful UI. Two weeks after launch, daily active users for the feature are near zero. User interviews reveal customers never needed the dashboard because they already get the same data from a weekly email report.",
-      "prompt": "Why did this feature fail despite being technically excellent?",
+      "id": "pf-01-01-q2",
+      "scenario": "A draft problem statement reads: 'Users need a dashboard.' It omits who, what, and why.",
+      "prompt": "Why is this problem statement too weak to guide development?",
       "options": [
         {
-          "id": "q2-a1",
-          "text": "The feature was irrelevant—it solved a problem users did not actually have.",
+          "id": "pf-01-01-q2-a",
+          "text": "Missing who, what, and why workarounds fail",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "q2-a2",
-          "text": "The UI needed more iteration and better onboarding tooltips.",
+          "id": "pf-01-01-q2-b",
+          "text": "Too long for stakeholders to read quickly",
           "is_correct": false,
-          "tempting_wrong_reason": "Improving UI cannot create demand for a feature that addresses no real user pain."
+          "tempting_wrong_reason": "Length matters less than clarity about the user and their pain."
         },
         {
-          "id": "q2-a3",
-          "text": "The team did not spend enough on marketing and launch announcements.",
+          "id": "pf-01-01-q2-c",
+          "text": "Doesn't list specific dashboard metrics to track",
           "is_correct": false,
-          "tempting_wrong_reason": "Marketing can drive initial awareness, but it cannot sustain usage for a feature users do not need."
+          "tempting_wrong_reason": "Metrics come after framing the problem, not inside the statement."
         },
         {
-          "id": "q2-a4",
-          "text": "The backend infrastructure was not scalable enough for production traffic.",
+          "id": "pf-01-01-q2-d",
+          "text": "Doesn't mention the competitor's dashboard",
           "is_correct": false,
-          "tempting_wrong_reason": "The scenario states the feature worked perfectly, so technical performance was not the cause of failure."
+          "tempting_wrong_reason": "Competitor features are not a substitute for understanding user pain."
         }
       ]
     },
     {
-      "id": "q3",
-      "scenario": "During sprint planning, a stakeholder demands a new 'integration hub' feature because a competitor announced one. The product manager notices the team's discovery backlog is empty and there is no evidence that current users struggle with integrations. The roadmap commit date is in six weeks.",
-      "prompt": "How should the product manager respond to avoid the feature factory trap?",
+      "id": "pf-01-01-q3",
+      "scenario": "The team ships a polished feature on schedule, but adoption stays near zero.",
+      "prompt": "What is the most likely root cause?",
       "options": [
         {
-          "id": "q3-a1",
-          "text": "Accept the request and schedule the integration hub for the next release to keep stakeholders happy.",
-          "is_correct": false,
-          "tempting_wrong_reason": "Pleasing stakeholders by shipping on demand is the definition of the feature factory trap; it prioritizes output over outcomes."
-        },
-        {
-          "id": "q3-a2",
-          "text": "Push back on the date, request time for problem validation, and only build if user research confirms a real integration pain point.",
+          "id": "pf-01-01-q3-a",
+          "text": "Solved the wrong problem or no real problem",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "q3-a3",
-          "text": "Build a lightweight MVP of the integration hub in two weeks to test the market quickly.",
+          "id": "pf-01-01-q3-b",
+          "text": "The UI was not intuitive enough",
           "is_correct": false,
-          "tempting_wrong_reason": "An MVP still builds a solution before validating the problem, which risks wasting time on an irrelevant feature."
+          "tempting_wrong_reason": "Usability issues reduce adoption, but zero adoption usually means the problem itself was invalid."
         },
         {
-          "id": "q3-a4",
-          "text": "Survey all users about whether they want an integration hub and build if a majority says yes.",
+          "id": "pf-01-01-q3-c",
+          "text": "Marketing did not announce the launch widely",
           "is_correct": false,
-          "tempting_wrong_reason": "Stated interest in surveys often does not translate to actual behavior or pain; discovery requires observing real problems, not asking for feature preferences."
+          "tempting_wrong_reason": "Poor launch communication hurts visibility, not whether the problem was real."
+        },
+        {
+          "id": "pf-01-01-q3-d",
+          "text": "The feature lacked enough configuration options",
+          "is_correct": false,
+          "tempting_wrong_reason": "More options rarely fix a feature that addresses no genuine user need."
         }
       ]
     },
     {
-      "id": "q4",
-      "scenario": "A product team celebrates shipping five new features in one quarter. Leadership praises their velocity. However, product analytics show that only one of the five features has meaningful adoption, and the other four have less than 5% weekly active usage.",
-      "prompt": "What is the most likely root cause of this outcome?",
+      "id": "pf-01-01-q4",
+      "scenario": "The product manager loves the AI summary idea and keeps adding more AI capabilities.",
+      "prompt": "What does 'fall in love with the problem, not the solution' mean here?",
       "options": [
         {
-          "id": "q4-a1",
-          "text": "The team fell into solution-first thinking, building features without validating problem-solution fit.",
+          "id": "pf-01-01-q4-a",
+          "text": "Define user pain before deciding AI is the fix",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "q4-a2",
-          "text": "The engineers lacked the technical skills to build high-quality features.",
+          "id": "pf-01-01-q4-b",
+          "text": "Build the AI button first, then find users",
           "is_correct": false,
-          "tempting_wrong_reason": "The issue is adoption, not technical quality; the scenario does not indicate bugs or performance problems."
+          "tempting_wrong_reason": "Building first inverts product discovery and wastes engineering time."
         },
         {
-          "id": "q4-a3",
-          "text": "The team did not ship enough features; they need to increase velocity further.",
+          "id": "pf-01-01-q4-c",
+          "text": "Choose AI because it is trendy and attracts investors",
           "is_correct": false,
-          "tempting_wrong_reason": "Shipping more features without validation worsens the feature factory problem and increases waste."
+          "tempting_wrong_reason": "Technology trends do not validate that users have a painful, frequent problem."
         },
         {
-          "id": "q4-a4",
-          "text": "The pricing model was too high, preventing users from trying the new features.",
+          "id": "pf-01-01-q4-d",
+          "text": "Let engineering pick the best AI model immediately",
           "is_correct": false,
-          "tempting_wrong_reason": "Pricing may affect conversion, but it does not explain why four out of five features have almost no usage at all."
+          "tempting_wrong_reason": "Model selection is a solution decision that should follow problem validation."
         }
       ]
     }

@@ -7,8 +7,9 @@ on:
         description: "Optional specific lesson ID to generate (e.g., pf-01-02)"
         required: false
         type: string
-  schedule:
-    - cron: "0 3 * * *"
+  # TODO: re-enable after R8 audit
+  # schedule:
+  #   - cron: "0 3 * * *"
 
 permissions:
   contents: write

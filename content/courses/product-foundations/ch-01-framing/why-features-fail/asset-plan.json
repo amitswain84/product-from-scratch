@@ -1,0 +1,10 @@
+{
+  "include_sim": false,
+  "include_quiz": true,
+  "include_cheatsheet": true,
+  "include_artifact": false,
+  "visual_type": "napkin",
+  "visual_reason": "A rough hand-drawn diagram of the feature failure loop makes the abstract mental model concrete for beginners.",
+  "visual_prompt": "A back-of-napkin sketch in black marker on a crumpled paper napkin. Simple hand-drawn boxes and arrows showing the 'Feature Failure Loop': a lightbulb labeled 'Cool Idea' pointing to a box labeled 'Build Feature' pointing to a box labeled 'No Real Problem' with a big red X, then pointing to 'Feature Fails.' Three small red flag icons in the margin. Informal, messy, beginner-friendly, white background with subtle coffee stain texture.",
+  "visual_asset": null
+}
