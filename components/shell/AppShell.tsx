@@ -322,7 +322,7 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
 
             {/* Anchored Sidebar Footer */}
             {!collapsed && (
-              <div className="space-y-2.5 border-t border-border/60 px-3 py-3 pb-12">
+              <div className="space-y-2.5 border-t border-border/60 px-3 py-3 pb-14 md:pb-14">
                 <Link
                   href="/tracks/foundations"
                   className="block rounded-lg border border-border/70 bg-muted/40 p-2.5 transition-colors hover:border-foreground/20"

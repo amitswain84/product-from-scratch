@@ -22,7 +22,7 @@ export function StreakCard({
   }, []);
 
   return (
-    <Card className="rounded-xl border border-border/80 bg-card p-4 shadow-none">
+    <Card className="rounded-xl border border-border/80 bg-card p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-150 hover:border-foreground/20 dark:border-white/[0.08] dark:bg-zinc-950/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18]">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-lg font-semibold tracking-tight tabular-nums">

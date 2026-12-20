@@ -17,6 +17,9 @@ import { StreakCard } from '@/components/dashboard/StreakCard';
 import { SkillGraphCard } from '@/components/dashboard/SkillGraphCard';
 import { TrackCard } from '@/components/dashboard/TrackCard';
 
+const LAYERED_CARD_CLASS =
+  'rounded-xl border border-border/80 bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all duration-150 hover:border-foreground/20 dark:border-white/[0.08] dark:bg-zinc-950/90 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18]';
+
 export function BentoDashboard({ data }: { data: DashboardData }) {
   const { tracks, featuredLesson, totals } = data;
 
@@ -42,13 +45,17 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
           <div className="order-1 relative pb-2">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-4 bottom-0 h-3 rounded-b-xl border border-t-0 border-border/50 bg-card/60"
+              className="pointer-events-none absolute inset-x-4 bottom-0 h-3 rounded-b-xl border border-t-0 border-border/50 bg-card/60 dark:border-white/[0.05] dark:bg-zinc-950/60"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-2 bottom-1 h-3 rounded-b-xl border border-t-0 border-border/70 bg-card/80"
+              className="pointer-events-none absolute inset-x-2 bottom-1 h-3 rounded-b-xl border border-t-0 border-border/70 bg-card/80 dark:border-white/[0.07] dark:bg-zinc-950/80"
             />
-            <Card className="group relative rounded-xl border border-border/80 bg-card p-4 shadow-none transition-colors hover:border-foreground/20 sm:p-5">
+            <Card className={`group relative overflow-hidden p-4 sm:p-5 ${LAYERED_CARD_CLASS}`}>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/25 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+              />
               {featuredLesson ? (
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch sm:gap-5">
                   {featuredLesson.posterUrl && (
@@ -148,18 +155,24 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
             </h2>
             <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
               <Link href="/tracks/foundations" className="group block h-full">
-                <Card className="flex h-full flex-col justify-between rounded-xl border border-border/80 bg-card p-4 shadow-none transition-colors hover:border-foreground/20 sm:p-5">
-                  <div className="space-y-1.5">
+                <Card className={`relative flex h-full flex-col justify-between overflow-hidden p-4 sm:p-5 ${LAYERED_CARD_CLASS}`}>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/25 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                  />
+                  <div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-muted-foreground">Case Studies</span>
-                      <FolderKanban className="h-4 w-4 text-muted-foreground/60" strokeWidth={1.75} />
+                      <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-muted/40 text-muted-foreground">
+                        <FolderKanban className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </span>
                     </div>
-                    <p className="tracking-tight tabular-nums">
+                    <p className="mt-2 tracking-tight tabular-nums">
                       <span className="text-2xl font-semibold">{totals.caseStudyCount}</span>
                       <span className="ml-1 text-sm font-normal text-muted-foreground">teardowns</span>
                     </p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Real PM scenarios with raw inputs and trade-offs from real product teams
+                    <p className="mt-1.5 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground">
+                      Hands-on scenarios with raw inputs, trade-offs, and post-mortems
                     </p>
                   </div>
                   <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-medium text-foreground">
@@ -173,17 +186,23 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
               </Link>
 
               <Link href="/tracks/foundations" className="group block h-full">
-                <Card className="flex h-full flex-col justify-between rounded-xl border border-border/80 bg-card p-4 shadow-none transition-colors hover:border-foreground/20 sm:p-5">
-                  <div className="space-y-1.5">
+                <Card className={`relative flex h-full flex-col justify-between overflow-hidden p-4 sm:p-5 ${LAYERED_CARD_CLASS}`}>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/25 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                  />
+                  <div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-muted-foreground">Capstones</span>
-                      <Trophy className="h-4 w-4 text-muted-foreground/60" strokeWidth={1.75} />
+                      <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-muted/40 text-muted-foreground">
+                        <Trophy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </span>
                     </div>
-                    <p className="tracking-tight tabular-nums">
+                    <p className="mt-2 tracking-tight tabular-nums">
                       <span className="text-2xl font-semibold">{totals.capstoneCount}</span>
                       <span className="ml-1 text-sm font-normal text-muted-foreground">projects</span>
                     </p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-1.5 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground">
                       End-of-track deliverables with self-grading rubrics
                     </p>
                   </div>
@@ -198,19 +217,25 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
               </Link>
 
               <Link href="/library" className="group block h-full">
-                <Card className="flex h-full flex-col justify-between rounded-xl border border-border/80 bg-card p-4 shadow-none transition-colors hover:border-foreground/20 sm:p-5">
-                  <div className="space-y-1.5">
+                <Card className={`relative flex h-full flex-col justify-between overflow-hidden p-4 sm:p-5 ${LAYERED_CARD_CLASS}`}>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-foreground/25 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                  />
+                  <div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-muted-foreground">
                         Library &amp; Cheatsheets
                       </span>
-                      <BookMarked className="h-4 w-4 text-muted-foreground/60" strokeWidth={1.75} />
+                      <span className="flex h-7 w-7 items-center justify-center rounded-md border border-border/70 bg-muted/40 text-muted-foreground">
+                        <BookMarked className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      </span>
                     </div>
-                    <p className="tracking-tight tabular-nums">
+                    <p className="mt-2 tracking-tight tabular-nums">
                       <span className="text-2xl font-semibold">{totals.cheatsheetCount}</span>
                       <span className="ml-1 text-sm font-normal text-muted-foreground">field guides</span>
                     </p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
+                    <p className="mt-1.5 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground">
                       Field cards, checklists, and reusable templates
                     </p>
                   </div>
@@ -238,7 +263,7 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
           </div>
 
           <div className="order-5">
-            <Card className="rounded-xl border border-border/80 bg-card p-4 shadow-none">
+            <Card className={`p-4 ${LAYERED_CARD_CLASS}`}>
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">
                   Your Library
