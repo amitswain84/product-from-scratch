@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
+import { ImageZoom } from 'fumadocs-ui/components/image-zoom';
 import {
   DocsBody,
   DocsDescription,
@@ -182,17 +183,18 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
       {showVisual && assets.diagramUrl && (
         <figure
           id="visual"
-          className="my-6 scroll-mt-20 overflow-hidden rounded-xl border border-fd-border bg-zinc-950"
+          className="mt-3 mb-5 scroll-mt-20 overflow-hidden rounded-xl border border-fd-border bg-zinc-950"
         >
           <div className="aspect-[1200/628] w-full overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <ImageZoom
               src={assets.diagramUrl}
               alt={`${page.data.title} visual`}
+              width={1200}
+              height={628}
               className="h-full w-full object-cover"
             />
           </div>
-          <figcaption className="flex items-center justify-between border-t border-zinc-800 px-4 py-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+          <figcaption className="flex items-center justify-between border-t border-zinc-800 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
             <span>Visual Overview</span>
             <span>{page.data.slug}</span>
           </figcaption>

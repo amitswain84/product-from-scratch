@@ -15,7 +15,7 @@ description: Drafts punchy Uxcel-style Failure-First micro-learning PM and Produ
 - **Native Fumadocs Components**:
   - `<Callout type="warn|info|tip">` for the failure hook, mental model callout, or key takeaway.
   - `<Tabs items={['Wrong Way', 'Right Way']}><Tab value="Wrong Way">...</Tab><Tab value="Right Way">...</Tab></Tabs>` for side-by-side contrasts. **Never repeat the tab label** (`Wrong Way` / `Right Way`) inside the `<Tab>` body since the tab header already displays it.
-  - `<Steps><Step>...</Step></Steps>` for concise step-by-step frameworks or teardowns.
+  - `<Steps><Step>...</Step></Steps>` for **every** step-by-step teardown, playbook, or takeaway checklist (never plain numbered lists for action steps).
 - **No Raw `## Quick Check` Markdown Lists**: Quizzes live exclusively in `quiz.json` and render via `<QuizRunner>`.
 
 ## Guardrails

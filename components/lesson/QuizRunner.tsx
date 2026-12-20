@@ -180,13 +180,35 @@ export function QuizRunner({ quiz }: { quiz: QuizData }) {
               <div className="flex items-start justify-between gap-3">
                 <span>{opt.text}</span>
                 {submitted && opt.is_correct && (
-                  <span className="shrink-0 rounded border border-emerald-500/50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-500">
-                    CORRECT
+                  <span
+                    aria-label="Correct option"
+                    className="mt-0.5 shrink-0 text-emerald-500"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      className="h-4 w-4"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 8.5 6.5 11.5 12.5 4.5" />
+                    </svg>
                   </span>
                 )}
                 {submitted && isSelected && !opt.is_correct && (
-                  <span className="shrink-0 rounded border border-red-500/50 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-red-500">
-                    RETRY
+                  <span
+                    aria-label="Incorrect option"
+                    className="mt-0.5 shrink-0 text-rose-500"
+                  >
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      className="h-4 w-4"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 4l8 8M12 4l-8 8" />
+                    </svg>
                   </span>
                 )}
               </div>

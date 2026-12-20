@@ -33,31 +33,35 @@ interface FlowNodeData extends Record<string, unknown> {
   sourcePos: Position;
 }
 
-function inferNodeTone(id: string, label: string): NodeTone {
-  const text = `${id} ${label}`.toLowerCase();
-  if (/success|adopt|validate|win|pass|needed/.test(text)) return 'positive';
-  if (/fail|zero|trap|risk|warn|leak|broken|unused/.test(text)) return 'risk';
+function inferNodeTone(id: string, label: string, nodeType?: string): NodeTone {
+  const text = `${id} ${label} ${nodeType ?? ''}`.toLowerCase();
+  if (/bias|wrong|fail|graveyard|risk|ignore|trap|zero|leak|unused|skip/.test(text)) {
+    return 'risk';
+  }
+  if (/validat|fit|right|success|adopt|needed|win|pass|evidence/.test(text)) {
+    return 'positive';
+  }
   return 'neutral';
 }
 
 function FlowNode({ data }: NodeProps<Node<FlowNodeData>>) {
-  const { targetPos, sourcePos } = data;
+  const { targetPos, sourcePos, tone, isActive, isVisited } = data;
 
   let cardStyle =
     'border-zinc-300 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300';
 
-  if (data.isActive) {
-    if (data.tone === 'positive') {
-      cardStyle =
-        'border-2 border-emerald-500 bg-emerald-500/15 text-zinc-950 dark:text-zinc-50 shadow-sm';
-    } else if (data.tone === 'risk') {
-      cardStyle =
-        'border-2 border-rose-500 bg-rose-500/15 text-zinc-950 dark:text-zinc-50 shadow-sm';
-    } else {
-      cardStyle =
-        'border-2 border-zinc-950 bg-zinc-950 text-zinc-50 dark:border-zinc-50 dark:bg-zinc-50 dark:text-zinc-950 shadow-sm';
-    }
-  } else if (data.isVisited) {
+  if (tone === 'positive') {
+    cardStyle = isActive
+      ? 'border-2 border-emerald-500 bg-emerald-500/15 text-zinc-950 dark:text-zinc-50 shadow-sm'
+      : 'border-emerald-500/45 bg-white text-zinc-800 dark:border-emerald-500/40 dark:bg-zinc-950 dark:text-zinc-200';
+  } else if (tone === 'risk') {
+    cardStyle = isActive
+      ? 'border-2 border-rose-500 bg-rose-500/15 text-zinc-950 dark:text-zinc-50 shadow-sm'
+      : 'border-rose-500/45 bg-white text-zinc-800 dark:border-rose-500/40 dark:bg-zinc-950 dark:text-zinc-200';
+  } else if (isActive) {
+    cardStyle =
+      'border-2 border-zinc-950 bg-zinc-950 text-zinc-50 dark:border-zinc-50 dark:bg-zinc-50 dark:text-zinc-950 shadow-sm';
+  } else if (isVisited) {
     cardStyle =
       'border-zinc-500 bg-zinc-100 text-zinc-900 dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-100';
   }
@@ -75,14 +79,19 @@ function FlowNode({ data }: NodeProps<Node<FlowNodeData>>) {
         <span className="font-mono text-[9px] uppercase tracking-wider opacity-75">
           {data.nodeType}
         </span>
-        {data.isActive && (
-          <span className="font-mono text-[9px] font-semibold uppercase">
-            Active
-          </span>
-        )}
-        {!data.isActive && data.isVisited && (
-          <span className="font-mono text-[9px] uppercase opacity-70">✓</span>
-        )}
+        <span className="flex items-center gap-1 font-mono text-[9px] font-semibold uppercase">
+          {tone === 'positive' && (
+            <span className="text-emerald-600 dark:text-emerald-400" aria-label="validated">
+              ✓
+            </span>
+          )}
+          {tone === 'risk' && (
+            <span className="text-rose-600 dark:text-rose-400" aria-label="risk">
+              ✕
+            </span>
+          )}
+          {isActive ? 'Active' : !isActive && isVisited && tone === 'neutral' ? '✓' : null}
+        </span>
       </div>
       <div className="mt-0.5 text-xs font-medium leading-snug">{data.label}</div>
       <Handle
@@ -99,6 +108,7 @@ const nodeTypes = { flowNode: FlowNode };
 interface FlowEdgeData extends Record<string, unknown> {
   labelText: string;
   isActive: boolean;
+  tone: NodeTone;
 }
 
 function FlowEdge({
@@ -124,6 +134,20 @@ function FlowEdge({
 
   const isActive = Boolean(data?.isActive);
   const labelText = data?.labelText ?? '';
+  const tone = data?.tone ?? 'neutral';
+
+  const strokeColor =
+    tone === 'risk'
+      ? isActive
+        ? '#f43f5e'
+        : '#e11d48'
+      : tone === 'positive'
+        ? isActive
+          ? '#10b981'
+          : '#059669'
+        : isActive
+          ? '#a1a1aa'
+          : '#71717a';
 
   return (
     <>
@@ -132,7 +156,7 @@ function FlowEdge({
         path={edgePath}
         markerEnd={markerEnd}
         style={{
-          stroke: isActive ? '#a1a1aa' : '#71717a',
+          stroke: strokeColor,
           strokeWidth: isActive ? 2.25 : 1.5,
           opacity: isActive ? 1 : 0.65,
         }}
@@ -145,8 +169,12 @@ function FlowEdge({
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               pointerEvents: 'all',
               zIndex: 20,
+              maxWidth: 145,
+              whiteSpace: 'normal',
+              textAlign: 'center',
+              lineHeight: 1.25,
             }}
-            className={`max-w-[140px] whitespace-normal rounded-md border px-2 py-1 text-center text-[11px] font-medium leading-tight shadow-sm ${
+            className={`rounded-md border px-2 py-1 text-[11px] font-medium shadow-sm ${
               isActive
                 ? 'border-zinc-900 bg-white text-zinc-950 dark:border-zinc-400 dark:bg-zinc-900 dark:text-zinc-100'
                 : 'border-zinc-300 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300'
@@ -246,8 +274,8 @@ function computeNodePositions(
         const colOffset = (idx - (group.length - 1) / 2) * 230;
         posMap.set(n.id, { x: 220 + colOffset, y: lvl * 175, lvl });
       } else {
-        const rowOffset = (idx - (group.length - 1) / 2) * 160;
-        posMap.set(n.id, { x: col * 280, y: band * 240 + 140 + rowOffset, lvl });
+        const rowOffset = (idx - (group.length - 1) / 2) * 175;
+        posMap.set(n.id, { x: col * 410, y: band * 240 + 150 + rowOffset, lvl });
       }
     });
   }
@@ -325,7 +353,7 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
           nodeType: n.type,
           isActive: activeNodes.has(n.id),
           isVisited: !activeNodes.has(n.id) && visitedNodes.has(n.id),
-          tone: inferNodeTone(n.id, n.label),
+          tone: inferNodeTone(n.id, n.label, n.type),
           targetPos,
           sourcePos,
         },
@@ -334,9 +362,22 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
   }, [rawNodes, rawEdges, isMobile, activeNodes, visitedNodes]);
 
   const flowEdges: Edge<FlowEdgeData>[] = useMemo(() => {
+    const nodeToneMap = new Map(
+      rawNodes.map((n) => [n.id, inferNodeTone(n.id, n.label, n.type)])
+    );
     return rawEdges.map((edge, idx) => {
       const edgeKey = edge.id ?? `${edge.from}-${edge.to}`;
       const isActive = activeEdges.has(edgeKey);
+      const edgeTone = inferNodeTone(edgeKey, edge.label, nodeToneMap.get(edge.to));
+      const arrowColor =
+        edgeTone === 'risk'
+          ? '#f43f5e'
+          : edgeTone === 'positive'
+            ? '#10b981'
+            : isActive
+              ? '#a1a1aa'
+              : '#71717a';
+
       return {
         id: `${edgeKey}-${idx}`,
         type: 'flowEdge',
@@ -347,15 +388,16 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
           type: MarkerType.ArrowClosed,
           width: 14,
           height: 14,
-          color: isActive ? '#a1a1aa' : '#71717a',
+          color: arrowColor,
         },
         data: {
           labelText: edge.label,
           isActive,
+          tone: edgeTone,
         },
       };
     });
-  }, [rawEdges, activeEdges]);
+  }, [rawEdges, rawNodes, activeEdges]);
 
   if (steps.length === 0 || !currentStep) {
     return null;
