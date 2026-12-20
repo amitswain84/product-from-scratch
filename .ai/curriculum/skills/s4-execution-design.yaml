@@ -3,4 +3,353 @@ slug: "execution-design"
 title: "Execution, Design Sense & Technical Fluency"
 level_range: "Beginner -> Intermediate"
 role_tags: ["pm", "design"]
-chapters: []
+chapters:
+  - id: "ch-01-specs"
+    title: "Specs, PRDs & Scoping MVPs"
+    lessons:
+      - id: "s4-01-01"
+        slug: "writing-lightweight-prds"
+        title: "Writing Lightweight PRDs People Actually Read"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 301
+        prerequisite_lesson_ids: []
+        target_path: "content/courses/execution-design/ch-01-specs/writing-lightweight-prds"
+        goal: "Structure a scannable one-page spec around problem, user flows, edge cases, and success metrics."
+
+      - id: "s4-01-02"
+        slug: "user-stories-acceptance-criteria-and-edge-cases"
+        title: "User Stories, Acceptance Criteria & Edge Cases"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 302
+        prerequisite_lesson_ids: ["s4-01-01"]
+        target_path: "content/courses/execution-design/ch-01-specs/user-stories-acceptance-criteria-and-edge-cases"
+        goal: "Write unambiguous Given-When-Then acceptance criteria that eliminate mid-sprint engineering rework."
+
+      - id: "s4-01-03"
+        slug: "scoping-an-mvp"
+        title: "Scoping an MVP (Cut Scope, Never Quality)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 303
+        prerequisite_lesson_ids: ["s4-01-02"]
+        target_path: "content/courses/execution-design/ch-01-specs/scoping-an-mvp"
+        goal: "Ship the smallest complete workflow that proves user value without shipping broken UX or fragile hacks."
+
+      - id: "s4-01-04"
+        slug: "vertical-slicing-and-derisking-launches"
+        title: "Vertical Slicing & De-Risking Launches"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 304
+        prerequisite_lesson_ids: ["s4-01-03"]
+        target_path: "content/courses/execution-design/ch-01-specs/vertical-slicing-and-derisking-launches"
+        goal: "Break large initiatives into end-to-end testable slices instead of months of disconnected backend and UI work."
+
+      - id: "s4-01-05"
+        slug: "documenting-non-goals-and-trade-offs"
+        title: "Documenting Non-Goals & Explicit Trade-Offs"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 305
+        prerequisite_lesson_ids: ["s4-01-04"]
+        target_path: "content/courses/execution-design/ch-01-specs/documenting-non-goals-and-trade-offs"
+        goal: "Prevent silent scope creep by listing explicit out-of-scope decisions and why each was deferred."
+
+      - id: "s4-01-06"
+        slug: "case-rewriting-bloated-prd"
+        title: "Case Study: Rewriting a Bloated 10-Page PRD into a 1-Page Spec"
+        type: "case_study"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 306
+        prerequisite_lesson_ids: ["s4-01-05"]
+        target_path: "content/courses/execution-design/ch-01-specs/case-rewriting-bloated-prd"
+        goal: "Strip filler narrative out of a sprawling spec to surface the three decisions engineering actually needs."
+
+  - id: "ch-02-delivery"
+    title: "Delivery, Shipping & Quality"
+    lessons:
+      - id: "s4-02-01"
+        slug: "agile-without-theatre"
+        title: "Agile Without Theatre (Sprints, Kanban & Shape Up)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 307
+        prerequisite_lesson_ids: ["s4-01-06"]
+        target_path: "content/courses/execution-design/ch-02-delivery/agile-without-theatre"
+        goal: "Pick the delivery cadence that matches team predictability instead of copying rigid ceremony checklists."
+
+      - id: "s4-02-02"
+        slug: "running-unblocking-standups-kickoffs-and-triage"
+        title: "Running Unblocking Standups, Kickoffs & Triage"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 308
+        prerequisite_lesson_ids: ["s4-02-01"]
+        target_path: "content/courses/execution-design/ch-02-delivery/running-unblocking-standups-kickoffs-and-triage"
+        goal: "Keep execution moving by focusing rituals on blockers, risk owners, and severity-based bug triage."
+
+      - id: "s4-02-03"
+        slug: "estimation-velocity-and-why-dates-slip"
+        title: "Estimation, Velocity & Why Dates Slip"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 309
+        prerequisite_lesson_ids: ["s4-02-02"]
+        target_path: "content/courses/execution-design/ch-02-delivery/estimation-velocity-and-why-dates-slip"
+        goal: "Diagnose hidden unknowns and integration drag early rather than treating story points as calendar hours."
+
+      - id: "s4-02-04"
+        slug: "feature-flags-staged-rollouts-and-beta-rings"
+        title: "Feature Flags, Staged Rollouts & Beta Rings"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 310
+        prerequisite_lesson_ids: ["s4-02-03"]
+        target_path: "content/courses/execution-design/ch-02-delivery/feature-flags-staged-rollouts-and-beta-rings"
+        goal: "Decouple code deploy from customer release using dogfooding rings, canary percentages, and instant kill switches."
+
+      - id: "s4-02-05"
+        slug: "qa-bug-bashes-and-release-readiness"
+        title: "QA, Bug Bashes & Release Readiness Checklists"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 311
+        prerequisite_lesson_ids: ["s4-02-04"]
+        target_path: "content/courses/execution-design/ch-02-delivery/qa-bug-bashes-and-release-readiness"
+        goal: "Run focused cross-functional bug bashes and verify analytics, docs, and support readiness before GA."
+
+      - id: "s4-02-06"
+        slug: "incidents-rollbacks-and-blameless-postmortems"
+        title: "Incidents, Rollbacks & Blameless Postmortems"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 312
+        prerequisite_lesson_ids: ["s4-02-05"]
+        target_path: "content/courses/execution-design/ch-02-delivery/incidents-rollbacks-and-blameless-postmortems"
+        goal: "Manage customer communication during outages and turn postmortems into systemic safeguards rather than blame."
+
+  - id: "ch-03-design"
+    title: "Design Sense & UX Critique"
+    lessons:
+      - id: "s4-03-01"
+        slug: "ux-fundamentals-for-pms"
+        title: "UX Fundamentals for PMs (Clarity, Hierarchy & Friction)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 313
+        prerequisite_lesson_ids: ["s4-02-06"]
+        target_path: "content/courses/execution-design/ch-03-design/ux-fundamentals-for-pms"
+        goal: "Spot cognitive overload, weak visual hierarchy, and unnecessary clicks before screens reach engineering."
+
+      - id: "s4-03-02"
+        slug: "information-architecture-and-user-flows"
+        title: "Information Architecture & User Flows"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 314
+        prerequisite_lesson_ids: ["s4-03-01"]
+        target_path: "content/courses/execution-design/ch-03-design/information-architecture-and-user-flows"
+        goal: "Organize navigation and multi-step flows around user mental models rather than internal database schemas."
+
+      - id: "s4-03-03"
+        slug: "empty-loading-error-and-edge-states"
+        title: "Empty, Loading, Error & Edge States"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 315
+        prerequisite_lesson_ids: ["s4-03-02"]
+        target_path: "content/courses/execution-design/ch-03-design/empty-loading-error-and-edge-states"
+        goal: "Design zero-data onboarding, skeleton loaders, and recoverable error states that prevent silent user drop-off."
+
+      - id: "s4-03-04"
+        slug: "giving-actionable-design-critique"
+        title: "Giving Actionable Design Critique (Without Pixel-Pushing)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 316
+        prerequisite_lesson_ids: ["s4-03-03"]
+        target_path: "content/courses/execution-design/ch-03-design/giving-actionable-design-critique"
+        goal: "Frame design feedback around user goals, edge cases, and constraints instead of dictating colors or layouts."
+
+      - id: "s4-03-05"
+        slug: "accessibility-mobile-and-responsive-basics"
+        title: "Accessibility, Mobile & Responsive Basics"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 317
+        prerequisite_lesson_ids: ["s4-03-04"]
+        target_path: "content/courses/execution-design/ch-03-design/accessibility-mobile-and-responsive-basics"
+        goal: "Catch keyboard traps, low contrast, and cramped mobile tap targets as core product quality requirements."
+
+      - id: "s4-03-06"
+        slug: "design-systems-and-component-trade-offs"
+        title: "Design Systems & Component Trade-Offs"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 318
+        prerequisite_lesson_ids: ["s4-03-05"]
+        target_path: "content/courses/execution-design/ch-03-design/design-systems-and-component-trade-offs"
+        goal: "Know when to reuse standard design-system primitives for speed versus investing in bespoke interaction patterns."
+
+      - id: "s4-03-07"
+        slug: "case-fixing-confusing-settings-flow"
+        title: "Case Study: Fixing a Confusing Multi-Step Settings Flow"
+        type: "case_study"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 319
+        prerequisite_lesson_ids: ["s4-03-06"]
+        target_path: "content/courses/execution-design/ch-03-design/case-fixing-confusing-settings-flow"
+        goal: "Simplify a high-support-ticket settings flow by collapsing redundant steps and clarifying permission defaults."
+
+  - id: "ch-04-tech-fluency"
+    title: "Technical Fluency & Engineering Collaboration"
+    lessons:
+      - id: "s4-04-01"
+        slug: "how-modern-web-and-mobile-apps-work"
+        title: "How Modern Web & Mobile Apps Work (Client, Server, DB)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 320
+        prerequisite_lesson_ids: ["s4-03-07"]
+        target_path: "content/courses/execution-design/ch-04-tech-fluency/how-modern-web-and-mobile-apps-work"
+        goal: "Trace how requests flow across client UI, API servers, caches, and databases to scope features realistically."
+
+      - id: "s4-04-02"
+        slug: "apis-webhooks-rate-limits-and-integrations"
+        title: "APIs, Webhooks, Rate Limits & Integrations"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 321
+        prerequisite_lesson_ids: ["s4-04-01"]
+        target_path: "content/courses/execution-design/ch-04-tech-fluency/apis-webhooks-rate-limits-and-integrations"
+        goal: "Account for pagination, webhook retries, and third-party rate limits when designing B2B integrations."
+
+      - id: "s4-04-03"
+        slug: "databases-schemas-and-data-modeling"
+        title: "Databases, Schemas & Data Modeling Basics"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 322
+        prerequisite_lesson_ids: ["s4-04-02"]
+        target_path: "content/courses/execution-design/ch-04-tech-fluency/databases-schemas-and-data-modeling"
+        goal: "Understand how entity relationships and schema migrations affect backward compatibility and future reporting."
+
+      - id: "s4-04-04"
+        slug: "performance-caching-latency-and-reliability"
+        title: "Performance, Caching, Latency & Reliability (SLAs/SLOs)"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 323
+        prerequisite_lesson_ids: ["s4-04-03"]
+        target_path: "content/courses/execution-design/ch-04-tech-fluency/performance-caching-latency-and-reliability"
+        goal: "Balance cache freshness, p95 latency budgets, and error budgets so reliability targets match user expectations."
+
+      - id: "s4-04-05"
+        slug: "security-auth-and-privacy-essentials"
+        title: "Security, Auth & Privacy Essentials for PMs"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 324
+        prerequisite_lesson_ids: ["s4-04-04"]
+        target_path: "content/courses/execution-design/ch-04-tech-fluency/security-auth-and-privacy-essentials"
+        goal: "Build RBAC, SSO, audit logging, and PII minimization into product specs before enterprise deals stall."
+
+      - id: "s4-04-06"
+        slug: "running-engineering-trade-off-conversations"
+        title: "Running Productive Engineering Trade-Off Conversations"
+        type: "lesson"
+        level: "advanced"
+        difficulty: "staff"
+        estimated_minutes: 8
+        status: "queued"
+        priority: 325
+        prerequisite_lesson_ids: ["s4-04-05"]
+        target_path: "content/courses/execution-design/ch-04-tech-fluency/running-engineering-trade-off-conversations"
+        goal: "Partner with tech leads on build options by aligning on constraints, failure modes, and reversible shortcuts."
+
+      - id: "s4-04-07"
+        slug: "capstone-shipping-ready-spec-and-launch-plan"
+        title: "Capstone: Shipping-Ready Spec, UX Critique & Launch Plan"
+        type: "capstone"
+        level: "expert"
+        difficulty: "staff"
+        estimated_minutes: 12
+        status: "queued"
+        priority: 326
+        prerequisite_lesson_ids: ["s4-04-06"]
+        target_path: "content/courses/execution-design/ch-04-tech-fluency/capstone-shipping-ready-spec-and-launch-plan"
+        goal: "Deliver a complete 1-page PRD, edge-state UX audit, API/schema impact review, and staged rollout checklist."
