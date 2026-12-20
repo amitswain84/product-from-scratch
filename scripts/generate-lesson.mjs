@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadCurriculum } from './lib/curriculum-loader.mjs';
 import { callCritic, callWriter, extractJson } from './lib/nvidia-client.mjs';
-import { generateVisual } from './lib/visual-client.mjs';
+import { generateVisual, STRICT_NEGATIVE_PROMPT } from './lib/visual-client.mjs';
 
 const ROOT = process.cwd();
 const AI_DIR = path.join(ROOT, '.ai');
@@ -250,34 +250,64 @@ Rules:
   };
 }
 
+const POSTER_ARCHETYPES = [
+  'bento-system',
+  'before-after-split',
+  'isometric-architecture',
+  'hero-metaphor-editorial',
+];
+
 async function buildArtDirectedVisualPrompt(lesson, contextExcerpt = '') {
   const systemPrompt = [
-    'You are a Principal Editorial Art Director designing 16:9 widescreen hero illustrations for a dark-mode Product Management & Design lab (Linear / Stripe Press / Vercel / Apple keynote aesthetic).',
-    'Return ONLY JSON with key: "art_directed_prompt" (a single vivid, concrete image-generation prompt, 110-170 words).',
+    'You are a Principal Editorial Art Director designing flagship 16:9 widescreen illustrations for a dark-mode Product Management & Design lab (Linear / Cal.com / Vercel / Stripe Press / Apple keynote aesthetic).',
+    'Return ONLY valid JSON with keys: "archetype", "layers", "art_directed_prompt".',
   ].join('\n');
 
   const userPrompt = `
-Create a rich, catchy 16:9 editorial visual prompt for this exact curriculum item:
+Design a studio-grade 16:9 editorial poster brief for this curriculum item:
 - Title: ${lesson.title}
 - Type: ${lesson.type || 'lesson'}
 - Goal: ${lesson.goal || ''}
 - Chapter: ${lesson.chapter_title || ''}
-${contextExcerpt ? `\n### Lesson / Case Study Context\n${contextExcerpt.slice(0, 1400)}` : ''}
+${contextExcerpt ? `\n### Lesson / Case Study Context\n${contextExcerpt.slice(0, 1600)}` : ''}
 
-Requirements for "art_directed_prompt":
-1. CENTRAL VISUAL METAPHOR: Invent a sharp, tangible metaphor specific to "${lesson.title}" (e.g., an architectural bento command board contrasting outcomes vs. outputs, or a before/after visual transforming tangled stakeholder sticky-note requests into a clean focused problem funnel).
-2. 5-8 CONCRETE VISUAL ELEMENTS: Describe 5-8 specific layered objects, tactile matte-3D isometric cards, UI wireframes, directional connectors, precision scales, or structural grids arranged in a balanced left-to-right 16:9 composition. Never an empty void with one sad icon.
-3. LIGHTING & CONTRAST: Deep obsidian/charcoal base (#0B0B0D to #141416), crisp matte white and off-white key surfaces, subtle cool-gray structural grid lines, and ONE restrained high-contrast accent color (#F59E0B amber or #10B981 emerald or #38BDF8 sky).
-4. STRICT NEGATIVE RULES (must be honored in the scene description): NO garbled or misspelled paragraphs of text, NO watermarks, NO stock-photo smiling office workers, NO generic glowing brains or robots, NO cluttered unreadable dashboards. Keep text labels minimal or zero (use pure geometric/symbolic clarity).
+### Step 1: Select ONE Best Archetype
+- "bento-system": Best for roles, frameworks, pillars, comparisons. Structured asymmetric 16:9 bento grid (Linear/Cal.com/Vercel style) with 4-6 tactile floating cards, 1px hairline borders, subtle depth shadows, mini UI diagrams, icons, connector lines.
+- "before-after-split": Best for case_study, rewrites, anti-patterns. Left-to-right editorial transformation split: chaotic tangled "Before" (cluttered cards, muted red/amber warning strokes, messy arrows, noise) on left -> sharp directional prism/arrow in center -> crisp distilled "After" (clean focused structure, aligned path) on right.
+- "isometric-architecture": Best for workflows, funnels, APIs, OSTs, pipelines. 3/4 isometric cutaway on a dark architectural dot-grid stage with layered frosted-glass and matte-anodized blocks, luminous signal paths, flow arrows, nodes, status indicators.
+- "hero-metaphor-editorial": Best for sharp mental models, strategy bets, pitfalls. Magazine-cover focal metaphor (Stripe Press / The Economist style) with one unforgettable physical/architectural central object surrounded by 4-6 subtle supporting geometric elements, measurement ticks, and depth layers.
+
+### Step 2: Explicitly Define ALL 8 Layers in "layers"
+Return "layers" as an object with these exact 8 keys:
+1. "archetype_and_grid": Archetype name + exact left/center/right 16:9 grid layout, rule-of-thirds focal anchor, ~10% safe outer margin.
+2. "core_topic_metaphor": Concrete, lesson-specific visual story derived from this exact title/goal/context.
+3. "depth_layering": Background (#09090B-#121215 faint dot-grid/crosshairs/vignette) + Midground (primary cards/slabs/object with 1px bevel highlights) + Foreground (3-6 purposeful micro-details: status dots, bezier connectors, sparklines, sliders, checklist ticks, filter lens, specular highlights).
+4. "material_physics": Tactile matte-anodized dark aluminum, frosted smoked glass, brushed off-white ceramic/paper accents, ultra-sharp vector-crisp edges.
+5. "color_lighting": High-contrast dark monochrome (#09090B base, #18181B surface, #27272A borders, #F4F4F5 key shapes) + ONE restrained signature accent (#F59E0B amber OR #3B82F6 blue OR #10B981 emerald) + soft top-left studio rim light and ambient occlusion.
+6. "typography_discipline": Zero embedded sentences/paragraphs; at most 2-4 ultra-short uppercase 1-2 word micro-labels (e.g. OUTCOME, OUTPUT, RAW, FRAMED) in razor-sharp geometric sans-serif, or zero text.
+7. "camera_polish": Orthographic or subtle 3/4 editorial perspective, crisp studio render, sharp anti-aliased geometry, balanced negative space.
+8. "negative_prompt": "${STRICT_NEGATIVE_PROMPT}"
+
+### Step 3: Synthesize "art_directed_prompt"
+Combine all 7 positive layers into one cohesive, vivid 150-220 word image-generation prompt (no markdown, no bullet lists).
 `.trim();
 
-  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.55, maxTokens: 4096, jsonMode: true });
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.55, maxTokens: 8192, jsonMode: true });
   const parsed = extractJson(raw);
+  const archetype = POSTER_ARCHETYPES.includes(parsed?.archetype)
+    ? parsed.archetype
+    : lesson.type === 'case_study'
+      ? 'before-after-split'
+      : 'bento-system';
   const prompt = String(parsed?.art_directed_prompt || '').trim();
   if (!prompt) {
     throw new Error('Art Director returned empty art_directed_prompt');
   }
-  return prompt;
+  return {
+    archetype,
+    art_directed_prompt: prompt,
+    negative_prompt: String(parsed?.layers?.negative_prompt || STRICT_NEGATIVE_PROMPT),
+  };
 }
 
 async function generateLessonMdx(lesson, assetPlan, brain, repairFeedback = '') {
@@ -728,22 +758,34 @@ async function main() {
         contextParts.push(fs.readFileSync(p, 'utf8').slice(0, 700));
       }
     }
-    console.log(`[generate-lesson] Step A: Building Art Director brief for "${lesson.id}" (${lesson.slug})...`);
-    const artPrompt = await buildArtDirectedVisualPrompt(lesson, contextParts.join('\n\n'));
-    existingPlan.visual_prompt = artPrompt;
-    console.log(`[generate-lesson] Step B: Generating 16:9 visual for "${lesson.id}" (${lesson.slug})...`);
+    console.log(`[generate-lesson] Step A: Building 8-layer Art Director brief for "${lesson.id}" (${lesson.slug})...`);
+    const artBrief = await buildArtDirectedVisualPrompt(lesson, contextParts.join('\n\n'));
+    existingPlan.visual_prompt = artBrief.art_directed_prompt;
+    console.log(`[generate-lesson] Step B: Generating 16:9 visual (${artBrief.archetype}) for "${lesson.id}" (${lesson.slug})...`);
     const visualRes = await runOptionalAsset('visual', true, () =>
-      generateVisual({ prompt: artPrompt, slug: lesson.slug, outDir: diagramsDir })
+      generateVisual({
+        prompt: artBrief.art_directed_prompt,
+        negativePrompt: artBrief.negative_prompt,
+        slug: lesson.slug,
+        outDir: diagramsDir,
+        lesson,
+        archetype: artBrief.archetype,
+      })
     );
     existingPlan.visual_asset = visualRes.value?.path ?? null;
     existingPlan.assets = existingPlan.assets || {};
     existingPlan.assets.visual = {
       status: visualRes.status,
+      archetype: visualRes.value?.archetype || artBrief.archetype,
       ...(visualRes.value?.provider ? { provider: visualRes.value.provider } : {}),
       ...(visualRes.value?.path ? { path: visualRes.value.path } : {}),
       ...(visualRes.value?.width && visualRes.value?.height
         ? { width: visualRes.value.width, height: visualRes.value.height }
         : {}),
+      ...(visualRes.value?.visual_score !== undefined
+        ? { visual_score: visualRes.value.visual_score }
+        : {}),
+      ...(visualRes.value?.retried !== undefined ? { retried: visualRes.value.retried } : {}),
       ...(visualRes.error ? { error: visualRes.error } : {}),
     };
     fs.writeFileSync(assetPlanPath, `${JSON.stringify(existingPlan, null, 2)}\n`, 'utf8');
@@ -769,23 +811,31 @@ async function main() {
 
   let visualStatus = { status: 'skipped_by_plan' };
   if (['editorial', 'poster', 'napkin'].includes(assetPlan.visual_type)) {
-    const artPrompt = await buildArtDirectedVisualPrompt(lesson, assetPlan.visual_prompt || '');
-    assetPlan.visual_prompt = artPrompt;
+    const artBrief = await buildArtDirectedVisualPrompt(lesson, assetPlan.visual_prompt || '');
+    assetPlan.visual_prompt = artBrief.art_directed_prompt;
     const visualRes = await runOptionalAsset('visual', true, () =>
       generateVisual({
-        prompt: artPrompt,
+        prompt: artBrief.art_directed_prompt,
+        negativePrompt: artBrief.negative_prompt,
         slug: lesson.slug,
         outDir: diagramsDir,
+        lesson,
+        archetype: artBrief.archetype,
       })
     );
     assetPlan.visual_asset = visualRes.value?.path ?? null;
     visualStatus = {
       status: visualRes.status,
+      archetype: visualRes.value?.archetype || artBrief.archetype,
       ...(visualRes.value?.provider ? { provider: visualRes.value.provider } : {}),
       ...(visualRes.value?.path ? { path: visualRes.value.path } : {}),
       ...(visualRes.value?.width && visualRes.value?.height
         ? { width: visualRes.value.width, height: visualRes.value.height }
         : {}),
+      ...(visualRes.value?.visual_score !== undefined
+        ? { visual_score: visualRes.value.visual_score }
+        : {}),
+      ...(visualRes.value?.retried !== undefined ? { retried: visualRes.value.retried } : {}),
       ...(visualRes.error ? { error: visualRes.error } : {}),
     };
   }

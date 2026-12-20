@@ -5,7 +5,7 @@
   "include_artifact": false,
   "visual_type": "editorial",
   "visual_reason": "A quick hand-drawn sketch contrasts the stakeholder's feature demand with the reframed problem, making the mental model instantly scannable.",
-  "visual_prompt": "A balanced 16:9 dark-mode editorial hero for a product management case study. Left side: a chaotic cluster of three tactile matte-3D isometric sticky-note cards bound by tangled amber #F59E0B thread, each marked with a simple geometric icon—circular, square, triangular—representing an urgent VP feature demand. Directional amber connectors feed into a central precision scale: a matte white beam on an obsidian fulcrum weighing stakeholder urgency against engineering capacity. Right side: the scale resolves into a single clean off-white discovery brief card sliding through a matte-3D isometric problem funnel, emerging as one focused problem statement with a restrained sky-blue #38BDF8 checkmark. Deep obsidian #0B0B0D base, subtle cool-gray structural grid lines, crisp white key surfaces, soft diffuse Apple-keynote lighting. No paragraphs of text, no people, no robots, no cluttered dashboards. Pure geometric symbolic clarity.",
+  "visual_prompt": "A studio-grade 16:9 editorial poster for a product management case study, using the before-after-split archetype on a dark #09090B canvas with a 10 percent safe outer margin and faint dot-grid crosshairs. The left third shows a chaotic tangled cluster of stakeholder requests: overlapping matte-anodized cards, muted red and amber warning strokes, messy arrows, and a glowing amber status dot labeled RAW REQUEST. The center features a vertical frosted smoked glass prism on the rule-of-thirds line, acting as a focusing conduit with soft top-left studio rim light and ambient occlusion. The right third reveals a crisp distilled problem brief: one clean aligned card slab with sharp 1px hairline borders, a mini sparkline, a checklist tick, and a blue bezier connector leading to the micro-label FRAMED PROBLEM. Materials include matte-anodized dark aluminum, frosted smoked glass, and brushed off-white ceramic accents with ultra-sharp vector-crisp edges. Color is high-contrast dark monochrome (#18181B surfaces, #27272A borders, #F4F4F5 key shapes) with restrained #F59E0B amber only on the left chaos. Typography contains zero sentences, only four ultra-short uppercase geometric sans-serif micro-labels: RAW, REQUEST, FRAMED, PROBLEM. Orthographic subtle 3/4 editorial perspective, crisp studio render, balanced negative space.",
   "visual_asset": "/diagrams/case-stakeholder-request-to-problem.png",
   "assets": {
     "lesson": {
@@ -13,10 +13,13 @@
     },
     "visual": {
       "status": "generated",
+      "archetype": "before-after-split",
       "provider": "cloudflare",
       "path": "/diagrams/case-stakeholder-request-to-problem.png",
       "width": 1280,
-      "height": 720
+      "height": 720,
+      "visual_score": 8,
+      "retried": true
     },
     "sim": {
       "status": "skipped_by_plan"

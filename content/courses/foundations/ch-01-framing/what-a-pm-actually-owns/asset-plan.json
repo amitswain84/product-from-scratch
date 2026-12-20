@@ -5,7 +5,7 @@
   "include_artifact": false,
   "visual_type": "editorial",
   "visual_reason": "A quick hand-drawn diagram clarifies the boundary between PM outcome ownership, engineering delivery, and stakeholder requests.",
-  "visual_prompt": "A 16:9 dark-mode editorial hero illustration for a product management lesson. Central metaphor: a matte-3D isometric precision balance scale on a charcoal slab, symbolizing outcome ownership versus task coordination. Left side: a stacked cluster of three muted gray isometric task cards and ticket slips with simple geometric glyphs, connected by a thin cool-gray structural grid line flowing right. Center: the scale’s left pan holds heavy gray cubes; the right pan holds a single restrained amber sphere (#F59E0B) as the owned outcome. Right side: the grid line feeds into a clean off-white wireframe funnel that narrows into one matte-white rectangular outcome card bearing a single amber checkmark glyph. Background: deep obsidian #0B0B0D with subtle cool-gray structural grid lines. Lighting: crisp matte white key surfaces, soft top-left keylight, long soft shadows, high contrast. No people, no robots, no glowing brains, no cluttered dashboards, no garbled text, no watermarks. Linear/Stripe Press/Vercel aesthetic.",
+  "visual_prompt": "A studio-grade 16:9 editorial poster using the bento-system archetype, an asymmetric dark layout with a 10 percent safe outer margin and a rule-of-thirds focal anchor at center-left. The core visual metaphor contrasts true product ownership against adjacent duties: one dominant vertical matte-anodized card labeled OUTCOME anchors the composition, surrounded by four smaller recessed cards labeled COORDINATION, ENGINEERING, STAKEHOLDERS, and OUTPUT, linked by faint hairline bezier connectors that suggest relationship without equivalence. Background is #09090B with a faint 24-pixel dot-grid crosshair and radial vignette. Midground features #18181B surfaces with #27272A one-pixel hairline borders and top-left bevel highlights. Foreground micro-details include an amber status dot on the outcome card, a mini sparkline on the output card, a checklist tick on the engineering card, a filter lens on the stakeholder card, and specular rim highlights along all top edges. Material physics are tactile matte-anodized dark aluminum and frosted smoked glass with brushed off-white accents and ultra-sharp vector-crisp edges. Color is high-contrast dark monochrome with #F4F4F5 key shapes and a single restrained #F59E0B amber accent, lit by soft top-left studio rim light and ambient occlusion. Typography is zero paragraphs, only four razor-sharp uppercase one-to-two-word micro-labels in geometric sans-serif. Camera is subtle three-quarter editorial perspective, crisp studio render, sharp anti-aliased geometry, balanced negative space.",
   "visual_asset": "/diagrams/what-a-pm-actually-owns.png",
   "assets": {
     "lesson": {
@@ -13,10 +13,13 @@
     },
     "visual": {
       "status": "generated",
+      "archetype": "bento-system",
       "provider": "cloudflare",
       "path": "/diagrams/what-a-pm-actually-owns.png",
       "width": 1280,
-      "height": 720
+      "height": 720,
+      "visual_score": 8,
+      "retried": false
     },
     "sim": {
       "status": "skipped_by_plan"

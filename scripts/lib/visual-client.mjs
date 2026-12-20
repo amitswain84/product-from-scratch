@@ -10,15 +10,23 @@ if (fs.existsSync(ENV_LOCAL_PATH)) {
 }
 
 const DEFAULT_GEMINI_IMAGE_MODEL = 'gemini-2.5-flash-image';
+const DEFAULT_GEMINI_VISION_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_CLOUDFLARE_IMAGE_MODEL = '@cf/leonardo/lucid-origin';
 const TARGET_WIDTH = 1280;
 const TARGET_HEIGHT = 720;
 
+export const STRICT_NEGATIVE_PROMPT = [
+  'garbled text, misspelled words, unreadable paragraphs, watermarks, logos,',
+  'cartoon clip art, stock photo office people, glowing blue AI brains,',
+  'neon cyberpunk slop, cluttered rainbow colors, low contrast, blurry edges,',
+  'flat empty background with single lonely icon',
+].join(' ');
+
 const EDITORIAL_STYLE_SUFFIX = [
-  '16:9 widescreen editorial product-design illustration (Linear / Stripe Press / Vercel / Apple keynote aesthetic).',
-  'Deep obsidian/charcoal canvas (#0B0B0D to #141416), crisp matte white and off-white key surfaces, subtle cool-gray structural grids, and ONE restrained high-contrast accent color (#F59E0B electric amber or #10B981 emerald or #38BDF8 sky).',
-  'Rich layered depth with 5-8 concrete visual elements, ultra-sharp edges, generous breathing room, balanced left-to-right 16:9 composition.',
-  'STRICT NEGATIVE RULES: NO garbled or misspelled paragraphs of text, NO watermarks, NO stock-photo smiling office workers, NO generic glowing brains or robots, NO cluttered unreadable dashboards. Keep any text labels minimal or zero.',
+  '16:9 widescreen studio editorial product-design illustration (Linear / Stripe Press / Vercel / Apple keynote aesthetic).',
+  'Deep matte obsidian/charcoal canvas (#09090B to #121215), crisp #18181B surfaces, #27272A hairline borders, #F4F4F5 off-white key shapes,',
+  'tactile matte-anodized dark aluminum and smoked glass materials, soft top-left studio rim light, subtle ambient occlusion,',
+  'zero embedded sentences or body text (at most 2-4 ultra-short uppercase 1-2 word labels if essential), ultra-sharp edges, ~10% safe outer margin.',
 ].join(' ');
 
 function detectImageFormat(buf) {
@@ -34,7 +42,7 @@ function detectImageFormat(buf) {
   return null;
 }
 
-async function normalizeAndSaveImage(buf, slug, outDir) {
+async function normalizeToPngBuffer(buf) {
   if (!Buffer.isBuffer(buf) || buf.length <= 10 * 1024) {
     throw new Error(`Generated image too small (${buf?.length ?? 0} bytes, must be > 10KB)`);
   }
@@ -48,7 +56,6 @@ async function normalizeAndSaveImage(buf, slug, outDir) {
     `[visual-client] Raw provider output: ${srcMeta.width}x${srcMeta.height} (${srcFormat}, ${buf.length} bytes)`
   );
 
-  // Normalize to exact 1280x720 (16:9) lossless PNG
   const normalizedBuf = await sharp(buf)
     .resize(TARGET_WIDTH, TARGET_HEIGHT, { fit: 'cover', position: 'center' })
     .png({ compressionLevel: 9 })
@@ -66,23 +73,27 @@ async function normalizeAndSaveImage(buf, slug, outDir) {
     throw new Error(`Normalized PNG too small (${normalizedBuf.length} bytes)`);
   }
 
+  return {
+    buffer: normalizedBuf,
+    bytes: normalizedBuf.length,
+    width: outMeta.width,
+    height: outMeta.height,
+  };
+}
+
+function writeFinalDiagram(normalizedBuf, slug, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
-  // Remove any stale diagram files with old extensions for this slug
   for (const oldExt of ['png', 'jpg', 'webp', 'svg']) {
     const stale = path.join(outDir, `${slug}.${oldExt}`);
     if (fs.existsSync(stale)) {
       fs.unlinkSync(stale);
     }
   }
-
   const outPath = path.join(outDir, `${slug}.png`);
   fs.writeFileSync(outPath, normalizedBuf);
   return {
     outPath,
     publicPath: `/diagrams/${slug}.png`,
-    bytes: normalizedBuf.length,
-    width: outMeta.width,
-    height: outMeta.height,
   };
 }
 
@@ -142,7 +153,7 @@ async function tryGeminiVisual({ styledPrompt }) {
   return { skipped: false, buffer: Buffer.from(b64, 'base64') };
 }
 
-async function tryCloudflareVisual({ styledPrompt }) {
+async function tryCloudflareVisual({ styledPrompt, negativePrompt }) {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
   if (!accountId || !apiToken) {
@@ -165,11 +176,11 @@ async function tryCloudflareVisual({ styledPrompt }) {
     });
   };
 
-  // Explicit 16:9 widescreen dimensions first; if a model rejects width/height or is unavailable, fall back cleanly
   const attempts = [
+    { cfModel: model, body: { prompt: styledPrompt, negative_prompt: negativePrompt, width: 1344, height: 768 } },
     { cfModel: model, body: { prompt: styledPrompt, width: 1344, height: 768 } },
     { cfModel: model, body: { prompt: styledPrompt, width: 1280, height: 720 } },
-    { cfModel: '@cf/leonardo/phoenix-1.0', body: { prompt: styledPrompt, width: 1344, height: 768 } },
+    { cfModel: '@cf/leonardo/phoenix-1.0', body: { prompt: styledPrompt, negative_prompt: negativePrompt, width: 1344, height: 768 } },
     { cfModel: '@cf/black-forest-labs/flux-1-schnell', body: { prompt: styledPrompt, steps: 6 } },
   ];
 
@@ -200,14 +211,7 @@ async function tryCloudflareVisual({ styledPrompt }) {
   return { skipped: false, buffer: Buffer.from(await res.arrayBuffer()) };
 }
 
-/**
- * 2-Provider Visual Pipeline:
- * 1. Primary: Gemini API (GEMINI_API_KEY, optional GEMINI_IMAGE_MODEL)
- * 2. Fallback: Cloudflare Workers AI (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN, optional CLOUDFLARE_IMAGE_MODEL)
- * Normalizes every output to exact 1280x720 (16:9) PNG.
- */
-export async function generateVisual({ prompt, slug, outDir }) {
-  const styledPrompt = `${String(prompt || '').trim()}\n\nArt Direction: ${EDITORIAL_STYLE_SUFFIX}`;
+async function generateOnce({ styledPrompt, negativePrompt }) {
   const errors = [];
 
   try {
@@ -215,17 +219,8 @@ export async function generateVisual({ prompt, slug, outDir }) {
     if (gem.skipped) {
       errors.push(gem.reason);
     } else {
-      const saved = await normalizeAndSaveImage(gem.buffer, slug, outDir);
-      console.log(
-        `[visual-client] Saved Gemini visual to ${saved.publicPath} (${saved.width}x${saved.height}, ${saved.bytes} bytes)`
-      );
-      return {
-        path: saved.publicPath,
-        provider: 'gemini',
-        bytes: saved.bytes,
-        width: saved.width,
-        height: saved.height,
-      };
+      const normalized = await normalizeToPngBuffer(gem.buffer);
+      return { ...normalized, provider: 'gemini' };
     }
   } catch (err) {
     console.warn(`[visual-client] Primary Gemini failed: ${err.message}`);
@@ -233,21 +228,12 @@ export async function generateVisual({ prompt, slug, outDir }) {
   }
 
   try {
-    const cf = await tryCloudflareVisual({ styledPrompt });
+    const cf = await tryCloudflareVisual({ styledPrompt, negativePrompt });
     if (cf.skipped) {
       errors.push(cf.reason);
     } else {
-      const saved = await normalizeAndSaveImage(cf.buffer, slug, outDir);
-      console.log(
-        `[visual-client] Saved Cloudflare visual to ${saved.publicPath} (${saved.width}x${saved.height}, ${saved.bytes} bytes)`
-      );
-      return {
-        path: saved.publicPath,
-        provider: 'cloudflare',
-        bytes: saved.bytes,
-        width: saved.width,
-        height: saved.height,
-      };
+      const normalized = await normalizeToPngBuffer(cf.buffer);
+      return { ...normalized, provider: 'cloudflare' };
     }
   } catch (err) {
     console.warn(`[visual-client] Fallback Cloudflare failed: ${err.message}`);
@@ -255,6 +241,172 @@ export async function generateVisual({ prompt, slug, outDir }) {
   }
 
   throw new Error(errors.join(' | '));
+}
+
+async function critiqueVisualWithGemini({ pngBuffer, lesson, archetype }) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const model = (process.env.GEMINI_VISION_MODEL || DEFAULT_GEMINI_VISION_MODEL).trim();
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const prompt = `
+Score this 16:9 dark-mode editorial poster for the Product Management lesson below on a 1-10 scale.
+Lesson Title: "${lesson?.title || ''}"
+Lesson Goal: "${lesson?.goal || ''}"
+Expected Archetype: "${archetype || 'editorial'}"
+
+Score each criterion from 1 to 10:
+- topic_relevance: Does it visually represent this exact lesson?
+- composition_density: Rich 5-8+ cohesive elements, zero empty barren canvas, balanced 16:9 framing?
+- theme_harmony_contrast: Sharp dark-mode monochrome base (#09090B-#18181B), restrained accent, crisp edges?
+- artifact_check: No garbled text, distorted shapes, or sloppy overlaps?
+
+Return ONLY valid JSON:
+{
+  "topic_relevance": <number 1-10>,
+  "composition_density": <number 1-10>,
+  "theme_harmony_contrast": <number 1-10>,
+  "artifact_check": <number 1-10>,
+  "average_score": <number>,
+  "fix_note": "<concise 1-sentence fix instruction if any score is weak, else empty string>"
+}
+`.trim();
+
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [
+          {
+            parts: [
+              { text: prompt },
+              { inlineData: { mimeType: 'image/png', data: pngBuffer.toString('base64') } },
+            ],
+          },
+        ],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+
+    if (!res.ok) {
+      const shortBody = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
+      console.warn(`[visual-client] Vision critique skipped (${model} HTTP ${res.status}): ${shortBody}`);
+      return null;
+    }
+
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) return null;
+    const parsed = JSON.parse(text);
+    const scores = [
+      Number(parsed.topic_relevance),
+      Number(parsed.composition_density),
+      Number(parsed.theme_harmony_contrast),
+      Number(parsed.artifact_check),
+    ].filter((n) => Number.isFinite(n));
+    if (scores.length < 4) return null;
+
+    const avg = Number((scores.reduce((a, b) => a + b, 0) / 4).toFixed(2));
+    const min = Math.min(...scores);
+    return {
+      topic_relevance: scores[0],
+      composition_density: scores[1],
+      theme_harmony_contrast: scores[2],
+      artifact_check: scores[3],
+      average_score: avg,
+      min_score: min,
+      fix_note: String(parsed.fix_note || '').trim(),
+    };
+  } catch (err) {
+    console.warn(`[visual-client] Vision critique error (${err.message}); keeping generated image.`);
+    return null;
+  }
+}
+
+/**
+ * 2-Provider Visual Pipeline with Vision Self-Critique & 1x Auto-Retry:
+ * 1. Primary: Gemini API
+ * 2. Fallback: Cloudflare Workers AI
+ * 3. Vision Critique: Gemini Vision (scores 1-10; retries once if avg < 7.5 or min < 6)
+ */
+export async function generateVisual({
+  prompt,
+  negativePrompt = STRICT_NEGATIVE_PROMPT,
+  slug,
+  outDir,
+  lesson = null,
+  archetype = 'editorial',
+}) {
+  const baseStyledPrompt = [
+    String(prompt || '').trim(),
+    `Art Direction: ${EDITORIAL_STYLE_SUFFIX}`,
+    `Avoid: ${negativePrompt}`,
+  ].join('\n\n');
+
+  let best = await generateOnce({ styledPrompt: baseStyledPrompt, negativePrompt });
+  let bestCritique = await critiqueVisualWithGemini({
+    pngBuffer: best.buffer,
+    lesson,
+    archetype,
+  });
+
+  if (bestCritique) {
+    console.log(
+      `[visual-client] Vision critique #1: avg=${bestCritique.average_score}/10 (min=${bestCritique.min_score}) — ${JSON.stringify(bestCritique)}`
+    );
+  }
+
+  let retried = false;
+  if (bestCritique && (bestCritique.average_score < 7.5 || bestCritique.min_score < 6)) {
+    retried = true;
+    const retryPrompt = [
+      baseStyledPrompt,
+      `CRITICAL VISUAL FIX REQUIRED: ${bestCritique.fix_note || 'Increase element density, sharp monochrome contrast, and topic clarity; remove any garbled text.'}`,
+    ].join('\n\n');
+
+    console.log('[visual-client] Visual score below threshold (<7.5 avg or <6 min); regenerating once...');
+    try {
+      const candidate = await generateOnce({ styledPrompt: retryPrompt, negativePrompt });
+      const candidateCritique = await critiqueVisualWithGemini({
+        pngBuffer: candidate.buffer,
+        lesson,
+        archetype,
+      });
+
+      if (candidateCritique) {
+        console.log(
+          `[visual-client] Vision critique #2: avg=${candidateCritique.average_score}/10 (min=${candidateCritique.min_score})`
+        );
+        if (candidateCritique.average_score >= bestCritique.average_score) {
+          best = candidate;
+          bestCritique = candidateCritique;
+        }
+      } else {
+        best = candidate;
+      }
+    } catch (retryErr) {
+      console.warn(`[visual-client] Visual retry failed (${retryErr.message}); keeping attempt #1.`);
+    }
+  }
+
+  const saved = writeFinalDiagram(best.buffer, slug, outDir);
+  console.log(
+    `[visual-client] Saved ${best.provider} visual to ${saved.publicPath} (${best.width}x${best.height}, ${best.bytes} bytes, score=${bestCritique?.average_score ?? 'unscored'}, retried=${retried})`
+  );
+
+  return {
+    path: saved.publicPath,
+    provider: best.provider,
+    bytes: best.bytes,
+    width: best.width,
+    height: best.height,
+    archetype,
+    visual_score: bestCritique?.average_score ?? null,
+    retried,
+  };
 }
 
 export async function generatePosterVisual(opts) {
