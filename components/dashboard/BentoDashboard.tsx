@@ -1,16 +1,11 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
-  BarChart2,
-  Bookmark,
   BookMarked,
-  Clock,
   FolderKanban,
-  Layers,
   Trophy,
 } from 'lucide-react';
 import type { DashboardData } from '@/lib/dashboard-data';
@@ -20,16 +15,10 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { StreakCard } from '@/components/dashboard/StreakCard';
 import { SkillGraphCard } from '@/components/dashboard/SkillGraphCard';
+import { TrackCard } from '@/components/dashboard/TrackCard';
 
 export function BentoDashboard({ data }: { data: DashboardData }) {
   const { tracks, featuredLesson, totals } = data;
-  const [bookmarkedTracks, setBookmarkedTracks] = useState<Record<string, boolean>>({});
-
-  const toggleTrackBookmark = (e: React.MouseEvent, trackId: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setBookmarkedTracks((prev) => ({ ...prev, [trackId]: !prev[trackId] }));
-  };
 
   return (
     <motion.div
@@ -146,83 +135,9 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
-              {tracks.map((track) => {
-                const percent =
-                  track.totalCount > 0 ? (track.generatedCount / track.totalCount) * 100 : 0;
-                const isLive = track.generatedCount > 0;
-                const isSaved = Boolean(bookmarkedTracks[track.id]);
-
-                return (
-                  <Link key={track.id} href={track.href} className="group block">
-                    <Card className="flex h-full flex-col justify-between overflow-hidden rounded-xl border border-border/80 bg-card p-0 shadow-none transition-colors hover:border-foreground/20">
-                      {/* Top Header Band */}
-                      <div className="flex items-center justify-between border-b border-border/60 bg-muted/40 px-4 py-2.5">
-                        <span className="rounded-md border border-border/80 bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                          {isLive ? 'Available' : 'Coming soon'}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => toggleTrackBookmark(e, track.id)}
-                          aria-label={isSaved ? 'Remove track bookmark' : 'Bookmark track'}
-                          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                        >
-                          <Bookmark
-                            className="h-3.5 w-3.5"
-                            strokeWidth={1.75}
-                            fill={isSaved ? 'currentColor' : 'none'}
-                          />
-                        </button>
-                      </div>
-
-                      {/* Body */}
-                      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-                        <div className="space-y-3">
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className="text-base font-semibold leading-snug tracking-tight">
-                              {track.title}
-                            </h3>
-                            <span className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums">
-                              {track.generatedCount}/{track.totalCount}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
-                            <span className="inline-flex items-center gap-1">
-                              <BarChart2 className="h-3.5 w-3.5 text-muted-foreground/70" strokeWidth={1.75} />
-                              {track.shortLevel}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <Clock className="h-3.5 w-3.5 text-muted-foreground/70" strokeWidth={1.75} />
-                              {track.estimatedHoursLabel}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <Layers className="h-3.5 w-3.5 text-muted-foreground/70" strokeWidth={1.75} />
-                              {track.totalCount} lessons
-                            </span>
-                          </div>
-
-                          <Progress value={percent} />
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
-                          <span className="truncate text-muted-foreground">
-                            {isLive
-                              ? 'Start: What a PM Owns'
-                              : 'In editing — releasing soon'}
-                          </span>
-                          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground">
-                            Open Track
-                            <ArrowRight
-                              className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
-                              strokeWidth={1.75}
-                            />
-                          </span>
-                        </div>
-                      </div>
-                    </Card>
-                  </Link>
-                );
-              })}
+              {tracks.map((track) => (
+                <TrackCard key={track.id} track={track} />
+              ))}
             </div>
           </section>
 
