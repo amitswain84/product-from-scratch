@@ -16,7 +16,11 @@ import {
 } from 'lucide-react';
 import type { SearchItem } from '@/lib/curriculum-index';
 import { Badge } from '@/components/ui/badge';
-import { Tooltip } from '@/components/ui/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { CommandSearch } from '@/components/shell/CommandSearch';
 
 interface AppShellProps {
@@ -154,7 +158,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
         <div className="flex flex-1">
           <aside
             className={[
-              'hidden md:flex flex-col justify-between shrink-0 border-r border-fd-border bg-fd-background transition-[width] duration-200',
+              'hidden md:flex flex-col shrink-0 border-r border-border bg-background pb-12 transition-[width] duration-200',
               collapsed ? 'w-16' : 'w-56',
             ].join(' ')}
           >
@@ -162,45 +166,41 @@ export function AppShell({ children, searchItems }: AppShellProps) {
               {NAV_ITEMS.map((item) => {
                 const active = isNavActive(item.href);
                 const Icon = item.icon;
+                const linkNode = (
+                  <Link
+                    href={item.href}
+                    className={[
+                      'relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                      collapsed ? 'justify-center px-0' : '',
+                      active
+                        ? 'text-foreground'
+                        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
+                    ].join(' ')}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="nav-active"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-lg border border-border bg-accent"
+                      />
+                    )}
+                    <Icon className="relative z-10 h-4 w-4 shrink-0" />
+                    {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
+                  </Link>
+                );
+
+                if (!collapsed) {
+                  return <div key={item.href}>{linkNode}</div>;
+                }
+
                 return (
-                  <Tooltip key={item.href} label={item.label} enabled={collapsed}>
-                    <Link
-                      href={item.href}
-                      className={[
-                        'relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                        collapsed ? 'justify-center px-0' : '',
-                        active
-                          ? 'text-fd-foreground'
-                          : 'text-fd-muted-foreground hover:bg-fd-accent/50 hover:text-fd-foreground',
-                      ].join(' ')}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="nav-active"
-                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                          className="absolute inset-0 rounded-lg border border-fd-border bg-fd-accent"
-                        />
-                      )}
-                      <Icon className="relative z-10 h-4 w-4 shrink-0" />
-                      {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
-                    </Link>
+                  <Tooltip key={item.href}>
+                    <TooltipTrigger render={linkNode} />
+                    <TooltipContent side="right">{item.label}</TooltipContent>
                   </Tooltip>
                 );
               })}
             </nav>
-
-            <div className="p-3">
-              {collapsed ? (
-                <p className="text-center font-mono text-[10px] text-fd-muted-foreground">v1</p>
-              ) : (
-                <div className="flex items-center justify-between rounded-lg border border-fd-border bg-fd-muted/30 px-2.5 py-2">
-                  <span className="font-mono text-[11px] text-fd-muted-foreground">
-                    v1 · Local-first
-                  </span>
-                  <Badge variant="outline">MIT</Badge>
-                </div>
-              )}
-            </div>
           </aside>
 
           <main className="min-w-0 flex-1 pb-20 md:pb-8">
