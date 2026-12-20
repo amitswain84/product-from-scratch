@@ -6,8 +6,14 @@ import { useRouter } from 'next/navigation';
 import type { LessonStep, ParsedLessonDeck } from '@/lib/lesson-steps';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { HookStep } from '@/components/player/steps/HookStep';
+import { ConceptStep } from '@/components/player/steps/ConceptStep';
+import { LabStep } from '@/components/player/steps/LabStep';
+import { CaseStudyStep } from '@/components/player/steps/CaseStudyStep';
+import { CapstoneStep } from '@/components/player/steps/CapstoneStep';
+import { QuizStep } from '@/components/player/steps/QuizStep';
+import { WrapUpStep } from '@/components/player/steps/WrapUpStep';
 
 interface LessonPlayerProps {
   deck: ParsedLessonDeck;
@@ -24,160 +30,12 @@ const STEP_BADGE_LABELS: Record<LessonStep['type'], string> = {
   wrap_up: 'WRAP-UP',
 };
 
-function StepFallbackPreview({ step }: { step: LessonStep }) {
-  switch (step.type) {
-    case 'hook':
-      return (
-        <Card>
-          <CardHeader>
-            {step.goal && (
-              <p className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
-                {step.goal}
-              </p>
-            )}
-            <CardTitle className="text-2xl font-bold sm:text-3xl">{step.title}</CardTitle>
-            {step.subtitle && (
-              <p className="text-sm leading-relaxed text-fd-muted-foreground sm:text-[15px]">
-                {step.subtitle}
-              </p>
-            )}
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {step.imageUrl && (
-              <div className="aspect-video w-full overflow-hidden rounded-lg border border-fd-border bg-zinc-950">
-                <img
-                  src={step.imageUrl}
-                  alt={`${step.title} visual`}
-                  className="block h-full w-full object-cover object-center"
-                />
-              </div>
-            )}
-            {step.introMarkdown && (
-              <div className="whitespace-pre-line text-sm leading-relaxed text-fd-foreground/90 sm:text-[15px]">
-                {step.introMarkdown}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      );
-
-    case 'concept':
-      return (
-        <Card>
-          <CardHeader>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
-              {step.tabLabel}
-            </p>
-            <CardTitle>{step.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="whitespace-pre-line text-sm leading-relaxed text-fd-foreground/90 sm:text-[15px]">
-              {step.markdown}
-            </div>
-          </CardContent>
-        </Card>
-      );
-
-    case 'lab':
-      return (
-        <Card>
-          <CardHeader>
-            <CardTitle>{step.title}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm text-fd-muted-foreground">
-            <p>
-              Interactive flow simulation ({step.simConfig.nodes.length} nodes,{' '}
-              {step.simConfig.steps.length} steps).
-            </p>
-          </CardContent>
-        </Card>
-      );
-
-    case 'case_study':
-    case 'capstone':
-      return (
-        <Card>
-          <CardHeader>
-            <CardTitle>{step.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="whitespace-pre-line text-sm leading-relaxed text-fd-foreground/90 sm:text-[15px]">
-              {step.markdown}
-            </div>
-          </CardContent>
-        </Card>
-      );
-
-    case 'quiz':
-      return (
-        <Card>
-          <CardHeader>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-fd-muted-foreground">
-              Question {step.questionIndex} of {step.totalQuestions}
-            </p>
-            <CardTitle>{step.question.prompt}</CardTitle>
-            {step.question.scenario && (
-              <p className="text-sm leading-relaxed text-fd-muted-foreground">
-                {step.question.scenario}
-              </p>
-            )}
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {step.question.options.map((opt) => (
-              <div
-                key={opt.id}
-                className="rounded-lg border border-fd-border px-3.5 py-2.5 text-sm text-fd-foreground"
-              >
-                {opt.text}
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      );
-
-    case 'wrap_up':
-      return (
-        <Card>
-          <CardHeader>
-            <CardTitle>{step.title}</CardTitle>
-            {step.keyTakeaway && (
-              <p className="text-sm leading-relaxed text-fd-muted-foreground sm:text-[15px]">
-                {step.keyTakeaway}
-              </p>
-            )}
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {step.cheatsheetMarkdown && (
-              <div className="rounded-lg border border-fd-border bg-fd-muted/40 p-4">
-                <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-fd-muted-foreground">
-                  Cheatsheet Included
-                </p>
-                <div className="line-clamp-6 whitespace-pre-line text-sm text-fd-foreground/90">
-                  {step.cheatsheetMarkdown}
-                </div>
-              </div>
-            )}
-            {step.artifactMarkdown && (
-              <div className="rounded-lg border border-fd-border bg-fd-muted/40 p-4">
-                <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-fd-muted-foreground">
-                  Ship Artifact Included
-                </p>
-                <div className="line-clamp-6 whitespace-pre-line text-sm text-fd-foreground/90">
-                  {step.artifactMarkdown}
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      );
-  }
-}
-
 export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
   const router = useRouter();
   const totalSteps = Math.max(1, deck.steps.length);
   const [stepIndex, setStepIndex] = useState(0);
-  const [canProceed] = useState(true);
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
+  const [canProceed, setCanProceed] = useState(true);
   const [completed, setCompleted] = useState(false);
 
   // Sync initial step from ?step=N (1-indexed) on mount
@@ -189,6 +47,17 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
     }
   }, [totalSteps]);
 
+  const currentStep = deck.steps[stepIndex];
+
+  // Reset canProceed cleanly when switching steps (QuizStep locks until answered)
+  useEffect(() => {
+    if (currentStep.type === 'quiz') {
+      setCanProceed(quizAnswers[currentStep.id] !== undefined);
+    } else {
+      setCanProceed(true);
+    }
+  }, [currentStep, quizAnswers]);
+
   // Keep ?step=N in sync via replaceState
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -198,7 +67,6 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
 
   const isFirstStep = stepIndex === 0;
   const isLastStep = stepIndex === totalSteps - 1;
-  const currentStep = deck.steps[stepIndex];
   const progressPercent = ((stepIndex + 1) / totalSteps) * 100;
 
   const handleBack = useCallback(() => {
@@ -258,6 +126,43 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [canProceed, handleBack, handleNext, isFirstStep]);
 
+  const handleSelectQuizOption = useCallback((stepId: string, optionIndex: number) => {
+    setQuizAnswers((prev) => ({ ...prev, [stepId]: optionIndex }));
+  }, []);
+
+  const renderStepContent = () => {
+    switch (currentStep.type) {
+      case 'hook':
+        return (
+          <HookStep
+            step={currentStep}
+            level={deck.level}
+            skillId={deck.skillId}
+            estimatedMinutes={deck.estimatedMinutes}
+          />
+        );
+      case 'concept':
+        return <ConceptStep step={currentStep} />;
+      case 'lab':
+        return <LabStep step={currentStep} />;
+      case 'case_study':
+        return <CaseStudyStep step={currentStep} slug={deck.slug} />;
+      case 'capstone':
+        return <CapstoneStep step={currentStep} slug={deck.slug} />;
+      case 'quiz':
+        return (
+          <QuizStep
+            step={currentStep}
+            selectedOptionIndex={quizAnswers[currentStep.id] ?? null}
+            onSelectOption={(idx) => handleSelectQuizOption(currentStep.id, idx)}
+            onCanProceedChange={setCanProceed}
+          />
+        );
+      case 'wrap_up':
+        return <WrapUpStep step={currentStep} slug={deck.slug} completed={completed} />;
+    }
+  };
+
   const exitHref = backHref || '/courses';
 
   return (
@@ -313,7 +218,7 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
               ~{deck.estimatedMinutes} min
             </span>
           </div>
-          <StepFallbackPreview step={currentStep} />
+          {renderStepContent()}
         </div>
       </main>
 
@@ -338,7 +243,7 @@ export function LessonPlayer({ deck, backHref }: LessonPlayerProps) {
           </Button>
 
           <Button onClick={handleNext} disabled={!canProceed}>
-            {isLastStep ? (completed ? 'Completed' : 'Complete Lesson') : 'Next'}
+            {isLastStep ? (completed ? 'Completed!' : 'Complete Lesson') : 'Next'}
             {!isLastStep && (
               <svg
                 width="15"
