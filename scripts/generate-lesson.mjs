@@ -84,10 +84,21 @@ function validateSimInline(sim) {
       return `edge "${e?.from} -> ${e?.to}" references missing node ID`;
     }
   }
-  for (const s of sim?.steps ?? []) {
+  const steps = Array.isArray(sim?.steps) ? sim.steps : [];
+  const minSteps = Math.max(3, Math.min(nodes.length, Math.ceil(nodes.length * 0.75)));
+  if (steps.length < minSteps) {
+    return `needs >= ${minSteps} steps for ${nodes.length} nodes (got ${steps.length})`;
+  }
+  const coveredNodes = new Set();
+  for (const s of steps) {
     for (const nid of s?.active_node_ids ?? []) {
       if (!nodeIds.has(nid)) return `step ${s?.step_number} references invalid node ID "${nid}"`;
+      coveredNodes.add(nid);
     }
+  }
+  const minCoverage = Math.min(nodes.length, Math.ceil(nodes.length * 0.75));
+  if (coveredNodes.size < minCoverage) {
+    return `steps[] must cover at least ${minCoverage} of ${nodes.length} nodes (covered ${coveredNodes.size})`;
   }
   return null;
 }
@@ -341,7 +352,8 @@ ${brain.schemas.simConfig}
 
 ### Requirements
 - Output valid JSON matching sim-config.schema.json directly (top-level keys: lesson_id, mode, title, metrics, nodes, edges, steps).
-- lesson_id: "${lesson.id}", mode: "step-flow" or "scrolly-stack", >= 4 connected nodes (zero orphan nodes), and all essential steps needed to teach the concept accurately (no artificial step cap, no filler).
+- Derive steps[] directly from nodes[] and edges[] in logical traversal order: cover every key decision, branch, failure path, and outcome node (at least 75% of distinct nodes covered across steps[], no artificial fixed step cap).
+- Each step must highlight its real active_node_ids / active_edge_ids and explain what happens on that exact transition.
 ${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
 `.trim();
 

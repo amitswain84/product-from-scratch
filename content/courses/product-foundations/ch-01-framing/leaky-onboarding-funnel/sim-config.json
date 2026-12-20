@@ -125,120 +125,131 @@
   "steps": [
     {
       "step_number": 1,
-      "title": "The Funnel Reality",
-      "explanation": "You sign up 2,000 users weekly, but only 300 finish setup. The funnel leaks hardest at step two, where users face a blank dashboard and abandon before connecting a data source.",
+      "title": "Start: Weekly Signups Enter the Funnel",
+      "explanation": "The onboarding journey begins with 2,000 weekly signups entering at the top of the funnel. This is the entry point before any drop-off occurs.",
       "active_node_ids": [
-        "n-signup",
-        "n-step1",
-        "n-leak-step2",
-        "n-step2-pass",
-        "n-steps3-5",
-        "n-activation"
+        "n-signup"
       ],
-      "active_edge_ids": [
-        "e-signup-to-step1",
-        "e-step1-to-leak",
-        "e-step1-to-step2",
-        "e-step2-to-steps35",
-        "e-steps35-to-activation"
-      ],
+      "active_edge_ids": [],
       "metric_values": {
-        "weekly_signups": 2000,
-        "step2_dropoff_rate": 60,
-        "activation_count": 300
+        "weekly_signups": 2000
       }
     },
     {
       "step_number": 2,
-      "title": "The Wrong Instinct",
-      "explanation": "The team responds by A/B testing welcome email subject lines and adding animated tooltips at step five. They polish the end of the funnel while 60% of users never make it past step two.",
+      "title": "Step 1: Account Created",
+      "explanation": "All 2,000 signups proceed to Step 1 where accounts are created. From here the funnel splits: most will abandon at the next screen, while a smaller portion connects their data source.",
       "active_node_ids": [
         "n-signup",
+        "n-step1"
+      ],
+      "active_edge_ids": [
+        "e-signup-to-step1"
+      ],
+      "metric_values": {
+        "weekly_signups": 2000
+      }
+    },
+    {
+      "step_number": 3,
+      "title": "The First Leak: Step 2 Drop-Off",
+      "explanation": "At Step 2, users face a blank dashboard. 60% abandon here (the high-volume leak), while only 40% successfully connect a data source and pass through. This is the critical bottleneck.",
+      "active_node_ids": [
         "n-step1",
         "n-leak-step2",
+        "n-step2-pass"
+      ],
+      "active_edge_ids": [
+        "e-step1-to-leak",
+        "e-step1-to-step2"
+      ],
+      "metric_values": {
+        "step2_dropoff_rate": 60,
+        "weekly_signups": 2000
+      }
+    },
+    {
+      "step_number": 4,
+      "title": "Wrong Focus: Optimizing Step 5 Emails",
+      "explanation": "The team sees 300 weekly activations and responds by A/B testing welcome emails at Step 5. This downstream optimization ignores the fact that most users never reach Step 5 because they dropped off at Step 2.",
+      "active_node_ids": [
         "n-step2-pass",
         "n-steps3-5",
         "n-activation",
         "n-wrong-focus"
       ],
       "active_edge_ids": [
-        "e-signup-to-step1",
-        "e-step1-to-leak",
-        "e-step1-to-step2",
         "e-step2-to-steps35",
         "e-steps35-to-activation",
-        "e-activation-to-wrong",
+        "e-activation-to-wrong"
+      ],
+      "metric_values": {
+        "activation_count": 300,
+        "step5_email_lift": 5
+      }
+    },
+    {
+      "step_number": 5,
+      "title": "Consequence: Ignoring the Earliest Leak",
+      "explanation": "By focusing on welcome emails, the team loops back to the Step 2 drop-off without fixing it. The 60% abandonment at the blank dashboard continues unchecked, keeping the funnel leaky.",
+      "active_node_ids": [
+        "n-wrong-focus",
+        "n-leak-step2"
+      ],
+      "active_edge_ids": [
         "e-wrong-to-leak"
       ],
       "metric_values": {
-        "weekly_signups": 2000,
-        "step2_dropoff_rate": 60,
-        "activation_count": 300,
-        "step5_email_lift": 10
+        "step2_dropoff_rate": 60
       }
     },
     {
-      "step_number": 3,
-      "title": "The First Leak Rule",
-      "explanation": "Fix the earliest high-volume drop-off before optimizing anything downstream. Improving step five conversion helps almost no one if most users abandon at step two before they ever reach it.",
+      "step_number": 6,
+      "title": "Right Focus: Apply the First Leak Rule",
+      "explanation": "The First Leak Rule says to fix the earliest high-volume leak before optimizing later steps. The team shifts attention to Step 2's blank dashboard and prepares to redesign it.",
       "active_node_ids": [
-        "n-signup",
-        "n-step1",
         "n-leak-step2",
-        "n-step2-pass",
-        "n-steps3-5",
-        "n-activation",
-        "n-wrong-focus",
         "n-right-focus"
       ],
       "active_edge_ids": [
-        "e-signup-to-step1",
-        "e-step1-to-leak",
-        "e-step1-to-step2",
-        "e-step2-to-steps35",
-        "e-steps35-to-activation",
-        "e-activation-to-wrong",
-        "e-wrong-to-leak",
-        "e-leak-to-right",
-        "e-right-to-step2"
+        "e-leak-to-right"
       ],
       "metric_values": {
-        "weekly_signups": 2000,
-        "step2_dropoff_rate": 60,
-        "activation_count": 300,
-        "step5_email_lift": 10
+        "step2_dropoff_rate": 60
       }
     },
     {
-      "step_number": 4,
-      "title": "The Fix",
-      "explanation": "By fixing the blank dashboard at step two, more users reach steps three through five. Downstream optimizations like welcome emails only matter once the earliest leak is plugged.",
+      "step_number": 7,
+      "title": "Solution: Fix Step 2 and Restore Flow",
+      "explanation": "By fixing the blank dashboard at Step 2, more users connect their data source. They proceed through Steps 3-5 and reach activation, significantly increasing weekly activations.",
       "active_node_ids": [
-        "n-signup",
-        "n-step1",
-        "n-leak-step2",
+        "n-right-focus",
         "n-step2-pass",
         "n-steps3-5",
-        "n-activation",
-        "n-wrong-focus",
-        "n-right-focus"
+        "n-activation"
       ],
       "active_edge_ids": [
-        "e-signup-to-step1",
-        "e-step1-to-leak",
-        "e-step1-to-step2",
+        "e-right-to-step2",
         "e-step2-to-steps35",
-        "e-steps35-to-activation",
-        "e-activation-to-wrong",
-        "e-wrong-to-leak",
-        "e-leak-to-right",
-        "e-right-to-step2"
+        "e-steps35-to-activation"
       ],
       "metric_values": {
-        "weekly_signups": 2000,
-        "step2_dropoff_rate": 40,
-        "activation_count": 450,
-        "step5_email_lift": 10
+        "step2_dropoff_rate": 30,
+        "activation_count": 700
+      }
+    },
+    {
+      "step_number": 8,
+      "title": "Outcome: Healthy Onboarding Funnel",
+      "explanation": "With the first leak fixed, the funnel flows efficiently from signup to activation. The team can now safely optimize later steps like welcome emails knowing users actually reach them.",
+      "active_node_ids": [
+        "n-activation",
+        "n-step2-pass"
+      ],
+      "active_edge_ids": [],
+      "metric_values": {
+        "activation_count": 700,
+        "step5_email_lift": 5
       }
     }
   ]

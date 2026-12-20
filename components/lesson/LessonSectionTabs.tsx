@@ -15,19 +15,35 @@ function extractCleanHeadingText(h2: HTMLElement): string {
   return (clone.textContent || '').replace(/Copy Anchor Link/gi, '').trim();
 }
 
-function shortenTabLabel(rawTitle: string, index: number, usedLabels: Set<string>): string {
-  let label = rawTitle.replace(/^\d+\.\s*/, '').trim();
-  if (label.includes(':')) {
-    label = label.split(':')[0].trim();
-  }
-  label = label.replace(/^The\s+/i, '').trim();
+function deriveShortTabLabel(rawTitle: string, usedLabels: Set<string>): string {
+  let cleaned = rawTitle
+    .replace(/Copy Anchor Link/gi, '')
+    .replace(/^(?:Step\s*\d+\s*[:.-]?\s*|\d+\.\s*)/i, '')
+    .replace(/^(?:The|A|An)\s+/i, '')
+    .trim();
 
-  const words = label.split(/\s+/).filter(Boolean);
-  if (words.length > 3) {
-    label = words.slice(0, 3).join(' ');
+  let label = '';
+  if (cleaned.includes(':')) {
+    label = cleaned.split(':')[0].trim();
+    label = label.replace(/^(?:The|A|An)\s+/i, '').trim();
+  } else {
+    const words = cleaned.split(/\s+/).filter(Boolean);
+    const picked: string[] = [];
+    for (const w of words) {
+      if (picked.length >= 3) break;
+      const candidate = [...picked, w].join(' ');
+      if (candidate.length > 22 && picked.length >= 1) break;
+      picked.push(w);
+    }
+    label = picked
+      .join(' ')
+      .replace(/[.,;!?:-]+$/, '')
+      .replace(/\s+(?:and|or|for|of|to|in|on|with)$/i, '')
+      .trim();
   }
-  if (!label) {
-    label = `Part ${index + 1}`;
+
+  if (!label || /^(?:part|section)\s*\d*$/i.test(label)) {
+    label = cleaned.split(/\s+/).slice(0, 2).join(' ') || 'Overview';
   }
 
   let candidate = label;
@@ -73,7 +89,7 @@ export function LessonSectionTabs({ children }: { children: ReactNode }) {
     for (const el of childrenEls) {
       if (el.tagName === 'H2') {
         const cleanTitle = extractCleanHeadingText(el);
-        const tabLabel = shortenTabLabel(cleanTitle, grouped.length, usedLabels);
+        const tabLabel = deriveShortTabLabel(cleanTitle, usedLabels);
         current = {
           id: el.id || `sec-${grouped.length}`,
           tabLabel,

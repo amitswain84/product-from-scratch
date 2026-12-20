@@ -8,7 +8,7 @@ description: Drafts punchy Uxcel-style Failure-First micro-learning PM and Produ
 > **Model Note**: Model IDs (`writer_model`, `critic_model`) are configured in `.ai/engine-config.json` and can be swapped easily before testing.
 
 ## Micro-Lesson Structure (Strict)
-- **Rule**: Pick **2–4 natural, topic-specific `##` section titles** that fit the lesson's real concept (e.g., diagnostic teardown, decision framework, worked numbers, trade-offs, pitfalls, or action checklist) — do NOT force identical generic headers (`Failure Mode`, `Mental Model`, `Playbook`) on every lesson. Target **350–550 words** of sharp practitioner prose (~3–5 minutes reading time).
+- **Rule**: Pick **2–4 natural, topic-specific `##` section titles** using the format `## <Short Label>: <Specific Subtitle>` (where `<Short Label>` is 1–2 topic-relevant words, never generic `"Part 1"` or `"Section 1"`). Target **350–550 words** of sharp practitioner prose (~3–5 minutes reading time).
 - **Practitioner Voice**: Use concrete numbers, specific production failure modes, and sharp trade-offs. Zero generic textbook fluff.
 - **No Duplicate `# H1`**: Start `lesson.mdx` body sections at `##` (Fumadocs renders the frontmatter `title` automatically). Every `##` section should map to a crisp Learning Card.
 - **No `Go Deeper` / `DepthToggle` Boxes**: Write at one clear, practical practitioner level. Do NOT use `<DepthToggle>` or `<Accordions><Accordion title="Go Deeper">`.

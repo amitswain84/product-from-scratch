@@ -10,7 +10,8 @@ description: Generates structured JSON for InteractiveFlowCanvas and ScrollyDiag
 ## Instructions
 1. **Interactive Flow & Scrolly Diagrams**:
    - Output valid JSON for step-by-step `<InteractiveFlowCanvas>` / `<ScrollyDiagram>` nodes, edges, live metric scoreboard counters, and `1–N` step explanations.
-   - Include **all essential decisions, failure modes, and milestones** required to teach the concept accurately (`>= 4` connected nodes, zero orphan nodes, no artificial upper step/node cap).
+   - Derive `steps[]` directly from `nodes[]` and `edges[]` in logical traversal order: cover **all essential decisions, failure paths, and outcome nodes** (at least 75% of distinct nodes referenced across `steps[]`, with no artificial fixed step cap).
+   - Each step must highlight its real `active_node_ids` / `active_edge_ids` and explain what happens on that exact element or branch transition.
 2. **Standalone Static SVGs (`public/diagrams/`)**:
    - Emit clean monochromatic SVGs using `#09090B` / `#FAFAFA` / `#27272A` with semantic accents (`#10B981`, `#F59E0B`, `#EF4444`) **only** for state.
    - No gradients or cluttered overlapping labels.

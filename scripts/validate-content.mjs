@@ -209,12 +209,26 @@ function validateLessonBundle(bundleDir, validators) {
       if (steps.length < 3) {
         errors.push(`sim-config.json: must have at least 3 steps (found ${steps.length})`);
       }
+      const minCoverage = Math.min(nodes.length, Math.ceil(nodes.length * 0.75));
+      if (steps.length < minCoverage) {
+        errors.push(
+          `sim-config.json: requires at least ${minCoverage} steps for ${nodes.length} nodes (found ${steps.length})`
+        );
+      }
+      const coveredNodes = new Set();
       for (const step of steps) {
         for (const nid of step?.active_node_ids ?? []) {
           if (!nodeIds.has(nid)) {
             errors.push(`sim-config.json: step ${step?.step_number} references invalid node ID "${nid}"`);
+          } else {
+            coveredNodes.add(nid);
           }
         }
+      }
+      if (coveredNodes.size < minCoverage) {
+        errors.push(
+          `sim-config.json: steps[] must cover at least ${minCoverage} of ${nodes.length} nodes (covered ${coveredNodes.size})`
+        );
       }
     }
   }
