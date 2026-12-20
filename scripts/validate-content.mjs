@@ -164,8 +164,16 @@ function validateLessonBundle(bundleDir, validators) {
         errors.push('lesson.mdx: contains forbidden raw ## Quick Check section');
       }
       const h2Matches = parsed.content.match(/^##\s+/gm) || [];
-      if (h2Matches.length < 2) {
-        errors.push(`lesson.mdx: requires at least 2 ## sections (found ${h2Matches.length})`);
+      if (h2Matches.length < 3) {
+        errors.push(`lesson.mdx: requires at least 3 ## sections (found ${h2Matches.length})`);
+      }
+      const plainProse = parsed.content
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/[#*_`>|[\]-]/g, ' ')
+        .trim();
+      const wordCount = plainProse ? plainProse.split(/\s+/).length : 0;
+      if (wordCount < 300) {
+        errors.push(`lesson.mdx: requires at least 300 words of body prose (found ${wordCount})`);
       }
     } catch (err) {
       errors.push(`lesson.mdx: failed to parse frontmatter (${err.message})`);
@@ -206,8 +214,8 @@ function validateLessonBundle(bundleDir, validators) {
     if (res.parsed && Array.isArray(res.parsed.questions)) {
       for (const q of res.parsed.questions) {
         const opts = Array.isArray(q.options) ? q.options : [];
-        if (opts.length === 0) {
-          errors.push(`quiz.json: question "${q.id || 'unknown'}" has empty options`);
+        if (opts.length !== 4) {
+          errors.push(`quiz.json: question "${q.id || 'unknown'}" must have exactly 4 options (found ${opts.length})`);
         }
         const hasCorrect = opts.some((o) => o?.is_correct === true);
         if (!hasCorrect) {

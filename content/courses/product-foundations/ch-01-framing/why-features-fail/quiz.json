@@ -5,98 +5,122 @@
   "questions": [
     {
       "id": "q1",
-      "prompt": "What is solution bias in product development?",
+      "prompt": "Why do most features fail before launch?",
       "options": [
         {
           "id": "q1a",
-          "text": "Falling in love with a feature before validating the user's problem",
+          "text": "Building a solution before validating the problem",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
           "id": "q1b",
-          "text": "Building features quickly to beat competitors to market",
+          "text": "Bad engineering and buggy code",
           "is_correct": false,
-          "tempting_wrong_reason": "Speed is execution, not the cognitive bias of preferring solutions over problems."
+          "tempting_wrong_reason": "Engineering quality matters, but adoption fails when no real problem exists."
         },
         {
           "id": "q1c",
-          "text": "Letting engineers choose which features to build next",
+          "text": "Not enough marketing budget",
           "is_correct": false,
-          "tempting_wrong_reason": "That is ownership or governance, not the bias of solution-first thinking."
+          "tempting_wrong_reason": "Marketing cannot create demand for a solution to a nonexistent problem."
+        },
+        {
+          "id": "q1d",
+          "text": "Poor UI/UX design",
+          "is_correct": false,
+          "tempting_wrong_reason": "Good design polishes an answer, but cannot fix missing problem-solution fit."
         }
       ]
     },
     {
       "id": "q2",
-      "prompt": "Why do most shipped features see little adoption?",
+      "prompt": "What is a feature in the pain-before-prescription model?",
       "options": [
         {
           "id": "q2a",
-          "text": "Teams optimize for output instead of proven outcomes",
+          "text": "A hypothesis to test, not a deliverable",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
           "id": "q2b",
-          "text": "Engineering quality is usually too low",
+          "text": "A finished output ready to ship",
           "is_correct": false,
-          "tempting_wrong_reason": "The lesson states the issue is rarely engineering quality."
+          "tempting_wrong_reason": "Shipping output does not guarantee outcomes or user adoption."
         },
         {
           "id": "q2c",
-          "text": "Users dislike all new software by default",
+          "text": "A stakeholder requirement document",
           "is_correct": false,
-          "tempting_wrong_reason": "Adoption failure is usually a framing problem, not inherent user resistance."
+          "tempting_wrong_reason": "Requirements describe what to build, not whether the problem is real."
+        },
+        {
+          "id": "q2d",
+          "text": "A competitive response to rivals",
+          "is_correct": false,
+          "tempting_wrong_reason": "Copying competitors does not validate that your users have the pain."
         }
       ]
     },
     {
       "id": "q3",
-      "prompt": "What should teams validate before writing requirements?",
+      "prompt": "What share of shipped features never reach meaningful adoption?",
       "options": [
         {
           "id": "q3a",
-          "text": "That the user's pain is real, frequent, and painful enough",
+          "text": "Roughly 60–70%",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
           "id": "q3b",
-          "text": "That the feature looks good on the roadmap",
+          "text": "Less than 10%",
           "is_correct": false,
-          "tempting_wrong_reason": "Roadmap visibility does not prove user demand or value."
+          "tempting_wrong_reason": "Failure rates are far higher than most teams assume."
         },
         {
           "id": "q3c",
-          "text": "That stakeholders have approved the design mockups",
+          "text": "Exactly 50%",
           "is_correct": false,
-          "tempting_wrong_reason": "Stakeholder approval is not evidence that users will adopt the feature."
+          "tempting_wrong_reason": "The lesson cites a much higher range than half."
+        },
+        {
+          "id": "q3d",
+          "text": "Nearly 100%",
+          "is_correct": false,
+          "tempting_wrong_reason": "Many features ship, but most fail; not all do."
         }
       ]
     },
     {
       "id": "q4",
-      "scenario": "A sales leader demands a custom export dashboard to close one enterprise deal. The team has no evidence other customers need it.",
-      "prompt": "What is the best first response?",
+      "scenario": "A team spends three sprints building an AI dashboard. It ships, but only two users log in weekly.",
+      "prompt": "What is the most likely root cause?",
       "options": [
         {
           "id": "q4a",
-          "text": "Ask what job-to-be-done the deal requires and validate demand beyond one customer",
+          "text": "Solution-first bias without problem validation",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
           "id": "q4b",
-          "text": "Build it quickly to secure the deal and worry about adoption later",
+          "text": "The AI model lacked accuracy",
           "is_correct": false,
-          "tempting_wrong_reason": "Shipping for one deal creates feature-graveyard waste without proven demand."
+          "tempting_wrong_reason": "Model accuracy cannot create adoption if users do not have the underlying problem."
         },
         {
           "id": "q4c",
-          "text": "Add it to the roadmap for next quarter and notify stakeholders",
+          "text": "The dashboard lacked dark mode",
           "is_correct": false,
-          "tempting_wrong_reason": "Roadmap placement is not validation and delays the real framing work."
+          "tempting_wrong_reason": "UI polish does not fix missing problem-solution fit."
+        },
+        {
+          "id": "q4d",
+          "text": "The launch email was not sent",
+          "is_correct": false,
+          "tempting_wrong_reason": "Distribution cannot compensate for building something nobody needs."
         }
       ]
     }

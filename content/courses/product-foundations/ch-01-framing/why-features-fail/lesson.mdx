@@ -4,34 +4,57 @@ course_id: "product-foundations-seed"
 chapter_id: "ch-01-framing"
 slug: "why-features-fail"
 title: "Why Most Features Fail Before Launch"
-summary: "Most shipped features never get used. This lesson breaks down why teams build the wrong things and how to frame real problems before writing a single requirement."
+summary: "Most features die because teams build solutions before validating the problem. Learn the failure mode, the mental model, and the one question that prevents it."
 estimated_minutes: 6
 difficulty: "beginner"
-concepts_introduced: ["Solution Bias", "Feature Graveyard", "Problem-First Framing"]
+concepts_introduced: ["solution-first bias", "problem-solution fit", "feature graveyard"]
 prerequisite_lesson_ids: []
 has_interactive_flow: true
 has_quiz: true
 has_artifact: true
 ---
 
-<Callout type="warn">60–80% of features in typical SaaS products see little to no adoption after launch. The issue usually isn't engineering quality—it's building solutions before the problem is proven.</Callout>
+## The Failure Mode: Solution-First Bias
 
-## The Feature Graveyard
-Teams ship features that look good on roadmaps but die in production. The failure mode is specific: stakeholders request a solution, designers mock it up, engineers build it, and nobody uses it. You don't have an execution problem. You have a framing problem—optimizing for output instead of outcome.
+<Callout type="warn">
+Roughly 60–70% of shipped features never reach meaningful adoption. The killer isn't bad engineering. It's building a polished answer to a question nobody asked.
+</Callout>
 
-## Mental Model: Solution Bias
-Solution bias is the instinct to fall in love with a feature before validating the user's job-to-be-done. Teams treat "shipped" as success instead of "used," skipping evidence that the pain is real, frequent, and painful enough to change behavior. That's how roadmaps fill with zombies.
+Teams fall in love with their solution before they understand the problem. A product team spends three sprints designing an AI-powered dashboard, ships it, and watches two weekly active users log in. Another team builds a Slack integration that saves users 10 seconds per task—except the task happens once a quarter. These features don't fail because the code is buggy. They fail because there was no problem-solution fit to begin with.
 
-<Tabs items={['Wrong Way', 'Right Way']}>
-<Tab value="Wrong Way">"Competitors have an AI summary button, so we need one too." The team builds it in Q3, ships on time, then watches daily active users flatline because no one asked for it.</Tab>
-<Tab value="Right Way">"Users drop off at onboarding step 3 because setup takes 12 minutes." The team validates the pain, prototypes a fix, and measures time-to-value before committing engineering time.</Tab>
+## The Mental Model: Pain Before Prescription
+
+<Callout type="info">
+A feature is a hypothesis, not a deliverable. Your job isn't to ship output. It's to reduce a specific, painful customer behavior before you write a single line of production code.
+</Callout>
+
+Think like a doctor, not a vending machine. A vending machine dispenses whatever you select. A doctor refuses to prescribe until they diagnose the symptom, measure its frequency, and confirm it's worth treating. In product terms, that means validating three things before roadmap approval: the problem is frequent, the pain is acute, and the customer will pay—or change behavior—to solve it. Without that triad, you're just decorating a ghost town.
+
+<Tabs items={["Wrong Way", "Right Way"]}>
+<Tab value="Wrong Way">
+Stakeholder requests a "customer health score" feature. Team designs it in Figma for two weeks, builds it for four, launches with fanfare. Zero customers configure it because no one defined what "unhealthy" looks like in their workflow.
+</Tab>
+<Tab value="Right Way">
+Same request. Product manager interviews five CSMs, discovers churn signals live in support tickets not product usage. Team prototypes a ticket-tagging workflow in one day, validates with three customers, then decides not to build the dashboard at all. Problem solved. Zero wasted sprints.
+</Tab>
 </Tabs>
 
-## Takeaway: The 48-Hour Problem Test
-Before any feature enters the roadmap, answer three questions in writing: Who exactly has this pain? What painful workaround are they using today? Which metric improves if we solve it? If you can't complete this in 48 hours, the feature doesn't exist yet.
+## The Concrete Takeaway: Run a Pre-Mortem Before the PRD
+
+<Callout type="tip">
+If you can't write the failure scenario before you build, you're not ready to build.
+</Callout>
 
 <Steps>
-<Step>Name one specific user segment experiencing the problem.</Step>
-<Step>Document their current workaround and estimate the time or money it costs them.</Step>
-<Step>Define the single metric that moves if the problem is solved.</Step>
+<Step>
+Write a one-page problem brief. Include who has the pain, how often it occurs, and what they do today to work around it. No solution allowed.
+</Step>
+<Step>
+Talk to five customers who experienced the problem in the last 30 days. If you can't find them, the problem isn't acute enough to justify a feature.
+</Step>
+<Step>
+Define the kill criteria. What adoption metric, in what timeframe, means this feature lives or dies? Write it down before design starts.
+</Step>
 </Steps>
+
+One question kills more bad features than any prioritization framework: "What happens if we don't build this?" If the answer is "nothing measurable," don't build it.

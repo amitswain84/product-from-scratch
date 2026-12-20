@@ -10,6 +10,7 @@ description: Creates short rapid-fire micro-quizzes, 1-page cheat sheets, and au
 ## Instructions
 1. **Short Rapid-Fire Micro-Quizzes (`quiz.json`)**:
    - Cap quizzes at **3–5 questions** total.
+   - **Exactly 4 options per question** (1 correct + 3 realistic traps).
    - **70–80% short rapid-fire questions**: 1–2 sentences max `prompt`, punchy options under ~12 words each (`scenario` optional or `null`).
    - Allow **at most 1 short scenario question** per lesson.
    - Every wrong option (`is_correct: false`) must include a crisp `tempting_wrong_reason` (**1 concise sentence** explaining why it fails in production).

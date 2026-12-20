@@ -4,8 +4,8 @@
   "include_cheatsheet": true,
   "include_artifact": true,
   "visual_type": "napkin",
-  "visual_reason": "A lightweight hand-drawn failure cascade turns abstract root causes into a memorable visual for beginners.",
-  "visual_prompt": "Napkin-style hand-drawn sketch on kraft paper texture showing a left-to-right Feature Failure Cascade: lightbulb icon → wrench icon → rocket icon → downward crash arrow. Three rough sticky-note branches above the arrow labeled 'No real problem,' 'Wrong user,' and 'No success metric.' Informal marker lines, handwritten labels, coffee-stain aesthetic, muted blue and orange accents, whiteboard sketch feel.",
+  "visual_reason": "A quick hand-drawn failure-path diagram makes abstract failure modes concrete and memorable for beginners.",
+  "visual_prompt": "A napkin-style hand-drawn sketch on a crumpled paper background with coffee stains. Draw a rough left-to-right flowchart in marker: 'Feature Idea' → 'No Real User Problem' → 'Built Anyway' → 'Launch' → 'No Adoption' → 'Feature Fails'. Add handwritten red-flag annotations like 'Red Flag: no pain point' and 'Red Flag: no success metric'. Include simple stick figures and informal arrows. Beginner-friendly, informal tone.",
   "visual_asset": "/diagrams/why-features-fail.png",
   "assets": {
     "lesson": {

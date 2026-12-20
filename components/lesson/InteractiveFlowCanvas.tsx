@@ -29,7 +29,8 @@ interface FlowNodeData extends Record<string, unknown> {
   isActive: boolean;
   isVisited: boolean;
   tone: NodeTone;
-  isVertical: boolean;
+  targetPos: Position;
+  sourcePos: Position;
 }
 
 function inferNodeTone(id: string, label: string): NodeTone {
@@ -40,8 +41,7 @@ function inferNodeTone(id: string, label: string): NodeTone {
 }
 
 function FlowNode({ data }: NodeProps<Node<FlowNodeData>>) {
-  const targetPos = data.isVertical ? Position.Top : Position.Left;
-  const sourcePos = data.isVertical ? Position.Bottom : Position.Right;
+  const { targetPos, sourcePos } = data;
 
   let cardStyle =
     'border-zinc-300 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300';
@@ -174,7 +174,7 @@ function FlowViewportSync({
   const { fitView } = useReactFlow();
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      fitView({ padding: 0.18, minZoom: 0.15, duration: 200 });
+      fitView({ padding: 0.2, minZoom: 0.15, duration: 200 });
     });
     return () => cancelAnimationFrame(id);
   }, [fitView, nodesCount, stepsCount, isMobile]);
@@ -233,24 +233,51 @@ function computeNodePositions(
     byLevel.get(lvl)?.push(n);
   }
 
-  const posMap = new Map<string, { x: number; y: number }>();
+  const posMap = new Map<string, { x: number; y: number; lvl: number }>();
   for (const [lvl, group] of byLevel.entries()) {
-    const col = lvl % 3;
     const band = Math.floor(lvl / 3);
+    const stepInBand = lvl % 3;
+    const col = band % 2 === 0 ? stepInBand : 2 - stepInBand;
+
     group.forEach((n, idx) => {
       if (typeof n.x === 'number' && typeof n.y === 'number') {
-        posMap.set(n.id, { x: n.x, y: n.y });
+        posMap.set(n.id, { x: n.x, y: n.y, lvl });
       } else if (isVertical) {
         const colOffset = (idx - (group.length - 1) / 2) * 230;
-        posMap.set(n.id, { x: 220 + colOffset, y: lvl * 175 });
+        posMap.set(n.id, { x: 220 + colOffset, y: lvl * 175, lvl });
       } else {
         const rowOffset = (idx - (group.length - 1) / 2) * 160;
-        posMap.set(n.id, { x: col * 280, y: band * 240 + 140 + rowOffset });
+        posMap.set(n.id, { x: col * 280, y: band * 240 + 140 + rowOffset, lvl });
       }
     });
   }
 
   return posMap;
+}
+
+function getHandlePositions(lvl: number, isVertical: boolean) {
+  if (isVertical) {
+    return { targetPos: Position.Top, sourcePos: Position.Bottom };
+  }
+  const band = Math.floor(lvl / 3);
+  const stepInBand = lvl % 3;
+  const isOddBand = band % 2 === 1;
+
+  const targetPos =
+    lvl > 0 && stepInBand === 0
+      ? Position.Top
+      : isOddBand
+        ? Position.Right
+        : Position.Left;
+
+  const sourcePos =
+    stepInBand === 2
+      ? Position.Bottom
+      : isOddBand
+        ? Position.Left
+        : Position.Right;
+
+  return { targetPos, sourcePos };
 }
 
 export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
@@ -286,19 +313,24 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
 
   const flowNodes: Node<FlowNodeData>[] = useMemo(() => {
     const posMap = computeNodePositions(rawNodes, rawEdges, isMobile);
-    return rawNodes.map((n) => ({
-      id: n.id,
-      type: 'flowNode',
-      position: posMap.get(n.id) ?? { x: 0, y: 0 },
-      data: {
-        label: n.label,
-        nodeType: n.type,
-        isActive: activeNodes.has(n.id),
-        isVisited: !activeNodes.has(n.id) && visitedNodes.has(n.id),
-        tone: inferNodeTone(n.id, n.label),
-        isVertical: isMobile,
-      },
-    }));
+    return rawNodes.map((n) => {
+      const info = posMap.get(n.id) ?? { x: 0, y: 0, lvl: 0 };
+      const { targetPos, sourcePos } = getHandlePositions(info.lvl, isMobile);
+      return {
+        id: n.id,
+        type: 'flowNode',
+        position: { x: info.x, y: info.y },
+        data: {
+          label: n.label,
+          nodeType: n.type,
+          isActive: activeNodes.has(n.id),
+          isVisited: !activeNodes.has(n.id) && visitedNodes.has(n.id),
+          tone: inferNodeTone(n.id, n.label),
+          targetPos,
+          sourcePos,
+        },
+      };
+    });
   }, [rawNodes, rawEdges, isMobile, activeNodes, visitedNodes]);
 
   const flowEdges: Edge<FlowEdgeData>[] = useMemo(() => {
@@ -467,11 +499,11 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             onNodeClick={handleNodeClick}
-            onInit={(instance) => instance.fitView({ padding: 0.18, minZoom: 0.15 })}
+            onInit={(instance) => instance.fitView({ padding: 0.2, minZoom: 0.15 })}
             minZoom={0.15}
             elevateEdgesOnSelect
             fitView
-            fitViewOptions={{ padding: 0.18, minZoom: 0.15 }}
+            fitViewOptions={{ padding: 0.2, minZoom: 0.15 }}
             nodesDraggable={false}
             nodesConnectable={false}
             proOptions={{ hideAttribution: true }}

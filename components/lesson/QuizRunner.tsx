@@ -138,13 +138,15 @@ export function QuizRunner({ quiz }: { quiz: QuizData }) {
         <p className="mt-3 text-sm font-semibold">{question.prompt}</p>
       </div>
 
-      {/* Options: adaptive 2x2 grid for short/medium options (<= 58 chars), 1x4 stack for longer options */}
+      {/* Options: mobile 2x2 only if <=22 chars, desktop 2x2 if <=65 chars */}
       <div
-        className={`mt-4 grid ${
-          options.length > 0 && options.every((o) => o.text.length <= 58)
-            ? 'grid-cols-1 gap-3 sm:grid-cols-2'
-            : 'grid-cols-1 gap-2.5'
-        }`}
+        className={`mt-4 grid ${(() => {
+          const maxLen = Math.max(0, ...options.map((o) => o.text.length));
+          const mobileCols = maxLen <= 22 ? 'grid-cols-2 gap-2' : 'grid-cols-1 gap-2.5';
+          const desktopCols =
+            maxLen <= 65 ? 'sm:grid-cols-2 sm:gap-3' : 'sm:grid-cols-1 sm:gap-2.5';
+          return `${mobileCols} ${desktopCols}`;
+        })()}`}
       >
         {options.map((opt) => {
           const isSelected = selectedIds.includes(opt.id);

@@ -97,7 +97,7 @@ function validateQuizInline(quiz) {
   if (qs.length === 0) return 'questions array is empty';
   for (const q of qs) {
     const opts = Array.isArray(q?.options) ? q.options : [];
-    if (opts.length === 0) return `question "${q?.id}" has empty options`;
+    if (opts.length !== 4) return `question "${q?.id}" must have exactly 4 options (got ${opts.length})`;
     if (!opts.some((o) => o?.is_correct === true)) return `question "${q?.id}" has no correct option`;
     for (const o of opts) {
       if (o?.is_correct === false && (!o?.tempting_wrong_reason || !String(o.tempting_wrong_reason).trim())) {
@@ -236,7 +236,7 @@ ${brain.schemas.lesson}
   has_interactive_flow: ${assetPlan.include_sim}
   has_quiz: ${assetPlan.include_quiz}
   has_artifact: ${assetPlan.include_artifact}
-- 1 lesson = 1 failure mode + 1 mental model + 1 concrete takeaway (~60-90 words max per ## section, concrete practitioner voice with real numbers and specific failure modes).
+- 1 lesson = 1 failure mode + 1 mental model + 1 concrete takeaway (target 350-550 words of concrete practitioner prose across at least 3 ## sections, with real numbers and specific failure modes).
 - Do NOT include a duplicate # H1 title in the MDX body; start sections at ##.
 - Do NOT use <DepthToggle>, "Go Deeper" / <Accordions>, or raw ## Quick Check markdown quiz lists.
 - Use native Fumadocs components (<Callout>, <Tabs>/<Tab>, <Steps>/<Step>). Never repeat the tab label ("Wrong Way" / "Right Way") inside the <Tab> body.
@@ -371,8 +371,8 @@ ${brain.schemas.quiz}
 
 ### Requirements
 - Output valid JSON matching quiz.schema.json directly (top-level keys: id, scope, target_id, questions).
-- id: "${lesson.id}-quiz", scope: "lesson", target_id: "${lesson.id}", 3-4 scenario questions.
-- Every question must have at least one option with is_correct: true, and every wrong option must have a non-empty tempting_wrong_reason.
+- id: "${lesson.id}-quiz", scope: "lesson", target_id: "${lesson.id}", 3-4 scenario/rapid-fire questions.
+- Every question MUST have EXACTLY 4 options (1 with is_correct: true, 3 with is_correct: false and non-empty tempting_wrong_reason).
 ${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
 `.trim();
 
