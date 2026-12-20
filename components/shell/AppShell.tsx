@@ -15,7 +15,6 @@ import {
   Sun,
 } from 'lucide-react';
 import type { SearchItem } from '@/lib/curriculum-index';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import {
   Tooltip,
@@ -94,9 +93,9 @@ export function AppShell({ children, searchItems }: AppShellProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col overflow-x-hidden bg-background text-foreground">
+      <div className="flex min-h-dvh flex-col overflow-x-hidden bg-muted/30 text-foreground dark:bg-background">
         {/* Slim Sticky Top Bar */}
-        <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/90 backdrop-blur">
+        <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/95 backdrop-blur">
           <div className="flex h-full items-center justify-between gap-3 px-3 sm:px-4">
             {/* Left: Rail Collapse + Brand */}
             <div className="flex shrink-0 items-center gap-2">
@@ -104,7 +103,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
                 type="button"
                 onClick={toggleRail}
                 aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="hidden md:inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="hidden md:inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <PanelLeft className="h-4 w-4" />
               </button>
@@ -124,13 +123,13 @@ export function AppShell({ children, searchItems }: AppShellProps) {
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="flex h-9 w-full max-w-sm cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="flex h-8 w-full max-w-sm cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-muted/40 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <span className="flex items-center gap-2 truncate">
                   <Search className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">Search lessons, tracks, IDs...</span>
                 </span>
-                <kbd className="hidden sm:inline-block rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px]">
+                <kbd className="hidden sm:inline-block rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[10px]">
                   ⌘K
                 </kbd>
               </button>
@@ -138,15 +137,15 @@ export function AppShell({ children, searchItems }: AppShellProps) {
 
             {/* Right: Streak Pill + Theme Toggle + GitHub Link */}
             <div className="flex shrink-0 items-center gap-1.5">
-              <Badge variant="outline" className="px-2.5 py-1 font-mono text-xs tabular-nums">
+              <span className="inline-flex h-8 items-center rounded-md border border-border bg-background px-2.5 text-xs font-medium tabular-nums text-foreground">
                 🔥 0
-              </Badge>
+              </span>
 
               <button
                 type="button"
                 onClick={toggleTheme}
                 aria-label="Toggle color theme"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
@@ -156,7 +155,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Open source on GitHub"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <ExternalLink className="h-4 w-4" />
               </a>
@@ -168,7 +167,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
         <div className="flex flex-1">
           <aside
             className={[
-              'hidden md:flex flex-col shrink-0 border-r border-border bg-sidebar pb-12 transition-[width] duration-200',
+              'hidden md:flex flex-col shrink-0 border-r border-border bg-background pb-12 transition-[width] duration-200 dark:bg-sidebar',
               collapsed ? 'w-16' : 'w-56',
             ].join(' ')}
           >
@@ -176,7 +175,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
               {/* Group 1: LEARN */}
               <div className="space-y-1">
                 {!collapsed && (
-                  <p className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                     Learn
                   </p>
                 )}
@@ -187,7 +186,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
                     <Link
                       href={item.href}
                       className={[
-                        'relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                        'relative flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors',
                         collapsed ? 'justify-center px-0' : '',
                         active
                           ? 'text-foreground'
@@ -198,7 +197,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
                         <motion.span
                           layoutId="nav-active"
                           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                          className="absolute inset-0 rounded-lg border border-border bg-accent"
+                          className="absolute inset-0 rounded-md border border-border/80 bg-accent"
                         />
                       )}
                       <Icon className="relative z-10 h-4 w-4 shrink-0" />
@@ -224,7 +223,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
               {/* Group 2: SKILL TRACKS */}
               <div className="space-y-1">
                 {!collapsed && (
-                  <p className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                     Skill Tracks
                   </p>
                 )}
@@ -234,14 +233,21 @@ export function AppShell({ children, searchItems }: AppShellProps) {
                     <Link
                       href={track.href}
                       className={[
-                        'relative flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                        'flex h-8 w-full items-center rounded-md px-2.5 text-sm font-medium transition-colors',
                         collapsed ? 'justify-center px-0' : '',
                         active
-                          ? 'border border-border bg-accent text-foreground'
+                          ? 'border border-border/80 bg-accent text-foreground'
                           : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
                       ].join(' ')}
                     >
-                      <span className="font-mono text-[11px] font-semibold">{track.code}</span>
+                      <span
+                        className={[
+                          'font-mono text-[11px] font-medium text-muted-foreground',
+                          collapsed ? '' : 'inline-block w-5 shrink-0',
+                        ].join(' ')}
+                      >
+                        {track.code}
+                      </span>
                       {!collapsed && <span className="truncate">{track.label}</span>}
                     </Link>
                   );
