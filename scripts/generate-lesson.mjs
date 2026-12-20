@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { callCritic, callWriter, extractJson } from './lib/nvidia-client.mjs';
+import { generateNapkinVisual, generatePosterVisual } from './lib/visual-client.mjs';
 
 const ROOT = process.cwd();
 const AI_DIR = path.join(ROOT, '.ai');
@@ -453,7 +454,23 @@ async function main() {
   let writtenFiles = [];
 
   const assetPlan = await planLessonAssets(lesson, brain);
+  assetPlan.visual_asset = null;
   console.log('[generate-lesson] Asset plan:', JSON.stringify(assetPlan));
+
+  const diagramsDir = path.join(ROOT, 'public', 'diagrams');
+  if (assetPlan.visual_type === 'napkin' && assetPlan.visual_prompt.trim()) {
+    assetPlan.visual_asset = await generateNapkinVisual({
+      prompt: assetPlan.visual_prompt,
+      slug: lesson.slug,
+      outDir: diagramsDir,
+    });
+  } else if (assetPlan.visual_type === 'poster' && assetPlan.visual_prompt.trim()) {
+    assetPlan.visual_asset = await generatePosterVisual({
+      prompt: assetPlan.visual_prompt,
+      slug: lesson.slug,
+      outDir: diagramsDir,
+    });
+  }
 
   for (let attempt = 0; attempt <= maxRepairs; attempt += 1) {
     console.log(`\n[generate-lesson] Generating "${lesson.id}" (attempt ${attempt + 1}/${maxRepairs + 1})...`);
@@ -464,15 +481,13 @@ async function main() {
     const quiz = assetPlan.include_quiz
       ? await generateQuiz(lesson, proseBundle, brain, repairFeedback)
       : null;
-    // React Flow renders sim-config.json natively; reserve public/diagrams/* for Napkin AI / Poster assets (R7)
-    const diagram_svg =
-      assetPlan.visual_type === 'napkin' || assetPlan.visual_type === 'poster'
-        ? await generateDiagramSvg(lesson, proseBundle, brain, repairFeedback)
-        : null;
-    const interactiveBundle = { sim_config, quiz, diagram_svg };
+    const interactiveBundle = { sim_config, quiz };
     lastCritic = await gradeBundle(lesson, proseBundle, interactiveBundle, brain);
 
     writtenFiles = writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, lastCritic);
+    if (assetPlan.visual_asset) {
+      writtenFiles.push(assetPlan.visual_asset.replace(/^\//, 'public/'));
+    }
     lastValidation = runValidator(lesson.target_path);
 
     const criticPassed =

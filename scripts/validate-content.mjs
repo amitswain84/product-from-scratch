@@ -235,20 +235,28 @@ function validateLessonBundle(bundleDir, validators) {
     }
   }
 
-  // Validate matching diagrams in public/diagrams/<lesson-slug>*.svg
+  // Validate matching diagrams in public/diagrams/<lesson-slug>*.svg or *.png
   if (fs.existsSync(DIAGRAMS_DIR)) {
-    const svgFiles = fs
+    const diagramFiles = fs
       .readdirSync(DIAGRAMS_DIR)
-      .filter((f) => f.startsWith(lessonSlug) && f.endsWith('.svg'));
+      .filter((f) => f.startsWith(lessonSlug) && (f.endsWith('.svg') || f.endsWith('.png')));
 
-    for (const svgFile of svgFiles) {
-      const svgContent = fs.readFileSync(path.join(DIAGRAMS_DIR, svgFile), 'utf8');
-      const lower = svgContent.toLowerCase();
-      if (!lower.includes('<svg') || !lower.includes('</svg>')) {
-        errors.push(`public/diagrams/${svgFile}: missing <svg> or </svg> tag`);
-      }
-      if (lower.includes('<script')) {
-        errors.push(`public/diagrams/${svgFile}: contains forbidden <script tag`);
+    for (const file of diagramFiles) {
+      const full = path.join(DIAGRAMS_DIR, file);
+      if (file.endsWith('.svg')) {
+        const svgContent = fs.readFileSync(full, 'utf8');
+        const lower = svgContent.toLowerCase();
+        if (!lower.includes('<svg') || !lower.includes('</svg>')) {
+          errors.push(`public/diagrams/${file}: missing <svg> or </svg> tag`);
+        }
+        if (lower.includes('<script')) {
+          errors.push(`public/diagrams/${file}: contains forbidden <script tag`);
+        }
+      } else if (file.endsWith('.png')) {
+        const stat = fs.statSync(full);
+        if (stat.size === 0) {
+          errors.push(`public/diagrams/${file}: PNG file is empty`);
+        }
       }
     }
   }

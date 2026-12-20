@@ -161,19 +161,22 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
       </DocsTitle>
       <DocsDescription>{page.data.summary ?? page.data.description}</DocsDescription>
 
-      {!assets.simConfig && assets.diagramUrl && (
-        <div className="my-4 overflow-hidden rounded-lg border border-fd-border bg-[#09090B] p-4">
-          <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-            System Diagram · {page.data.slug}
+      {assets.diagramUrl &&
+        (!assets.simConfig ||
+          assets.assetPlan?.visual_type === 'napkin' ||
+          assets.assetPlan?.visual_type === 'poster') && (
+          <div className="my-4 overflow-hidden rounded-lg border border-fd-border bg-[#09090B] p-4">
+            <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+              {assets.assetPlan?.visual_type === 'poster' ? 'Editorial Poster' : 'Visual Diagram'} · {page.data.slug}
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={assets.diagramUrl}
+              alt={`${page.data.title} visual`}
+              className="mx-auto max-h-[420px] w-full object-contain"
+            />
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={assets.diagramUrl}
-            alt={`${page.data.title} diagram`}
-            className="mx-auto max-h-[380px] w-full object-contain"
-          />
-        </div>
-      )}
+        )}
 
       <DocsBody>
         <MDX

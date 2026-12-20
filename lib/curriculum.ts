@@ -101,12 +101,24 @@ export interface CriticReportData {
   actionable_fixes: string[];
 }
 
+export interface AssetPlanData {
+  include_sim: boolean;
+  include_quiz: boolean;
+  include_cheatsheet: boolean;
+  include_artifact: boolean;
+  visual_type: 'reactflow' | 'napkin' | 'poster' | 'none';
+  visual_reason?: string;
+  visual_prompt?: string;
+  visual_asset?: string | null;
+}
+
 export interface LessonBundleAssets {
   simConfig: SimConfigData | null;
   quiz: QuizData | null;
   cheatsheet: string | null;
   artifact: string | null;
   criticReport: CriticReportData | null;
+  assetPlan: AssetPlanData | null;
   diagramUrl: string | null;
 }
 
@@ -185,7 +197,13 @@ export function getAdjacentLessons(lessonId: string): {
 export function loadLessonAssets(targetPath: string, lessonSlug?: string): LessonBundleAssets {
   const absDir = path.resolve(ROOT, targetPath);
   const slug = lessonSlug || path.basename(absDir);
+  const pngPath = path.join(ROOT, 'public', 'diagrams', `${slug}.png`);
   const svgPath = path.join(ROOT, 'public', 'diagrams', `${slug}.svg`);
+  const diagramUrl = fs.existsSync(pngPath)
+    ? `/diagrams/${slug}.png`
+    : fs.existsSync(svgPath)
+      ? `/diagrams/${slug}.svg`
+      : null;
 
   return {
     simConfig: readJsonSafe<SimConfigData>(path.join(absDir, 'sim-config.json')),
@@ -193,6 +211,7 @@ export function loadLessonAssets(targetPath: string, lessonSlug?: string): Lesso
     cheatsheet: readTextSafe(path.join(absDir, 'cheatsheet.md')),
     artifact: readTextSafe(path.join(absDir, 'artifact.md')),
     criticReport: readJsonSafe<CriticReportData>(path.join(absDir, 'critic-report.json')),
-    diagramUrl: fs.existsSync(svgPath) ? `/diagrams/${slug}.svg` : null,
+    assetPlan: readJsonSafe<AssetPlanData>(path.join(absDir, 'asset-plan.json')),
+    diagramUrl,
   };
 }

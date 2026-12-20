@@ -218,13 +218,14 @@ async function main() {
       files: [`${normTarget}/cheatsheet.md`, `${normTarget}/artifact.md`],
     },
     {
-      message: `content(${id}): add diagram svg`,
-      files: [`public/diagrams/${slug}.svg`],
+      message: `content(${id}): add diagram visual`,
+      files: [`public/diagrams/${slug}.svg`, `public/diagrams/${slug}.png`],
     },
     {
       message: `chore(memory): log critic report for ${id}`,
       files: [
         `${normTarget}/critic-report.json`,
+        `${normTarget}/asset-plan.json`,
         '.ai/memory/covered-concepts.json',
         '.ai/memory/engine-state.json',
       ],
