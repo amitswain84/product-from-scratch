@@ -492,126 +492,103 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
           </aside>
 
           {/* Independently Scrollable Main Content Area */}
-          <main className="min-w-0 flex-1 overflow-y-auto pb-24 md:pb-8">
+          <main className="min-w-0 flex-1 overflow-y-auto pb-20 md:pb-8">
             <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
               {children}
             </div>
           </main>
         </div>
 
-        {/* 5-Item Floating Mobile Bottom Dock */}
+        {/* Flush Edge-to-Edge 5-Item Mobile Bottom Navigation Bar */}
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden fixed bottom-4 inset-x-4 z-40 mx-auto max-w-sm rounded-2xl border border-border/80 bg-background/85 backdrop-blur-xl shadow-lg shadow-black/10 dark:bg-zinc-950/85 dark:border-white/[0.1] dark:shadow-black/40 mb-[env(safe-area-inset-bottom)]"
+          className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
         >
-          <div className="grid h-14 grid-cols-5 items-center px-1.5">
+          <div className="grid h-16 w-full grid-cols-5">
             {/* 1. Home */}
             <Link
               href="/dashboard"
               aria-current={isNavActive('/dashboard') ? 'page' : undefined}
-              className="relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium"
+              className={[
+                'relative flex h-full min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors',
+                isNavActive('/dashboard')
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              ].join(' ')}
             >
               {isNavActive('/dashboard') && (
                 <motion.span
-                  layoutId="mobile-nav-active"
+                  layoutId="mobile-tab-indicator"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-xl bg-accent"
+                  className="absolute top-0 right-3 left-3 h-[2px] rounded-full bg-foreground"
                 />
               )}
-              <LayoutGrid
-                className={[
-                  'relative z-10 h-4 w-4',
-                  isNavActive('/dashboard') ? 'text-foreground' : 'text-muted-foreground',
-                ].join(' ')}
-                strokeWidth={1.75}
-              />
-              <span
-                className={[
-                  'relative z-10 leading-none',
-                  isNavActive('/dashboard') ? 'text-foreground' : 'text-muted-foreground',
-                ].join(' ')}
-              >
-                Home
-              </span>
+              <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <span className="leading-none">Home</span>
             </Link>
 
             {/* 2. Tracks */}
             <Link
               href="/tracks"
               aria-current={isNavActive('/tracks') ? 'page' : undefined}
-              className="relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium"
+              className={[
+                'relative flex h-full min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors',
+                isNavActive('/tracks')
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              ].join(' ')}
             >
               {isNavActive('/tracks') && (
                 <motion.span
-                  layoutId="mobile-nav-active"
+                  layoutId="mobile-tab-indicator"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-xl bg-accent"
+                  className="absolute top-0 right-3 left-3 h-[2px] rounded-full bg-foreground"
                 />
               )}
-              <Layers
-                className={[
-                  'relative z-10 h-4 w-4',
-                  isNavActive('/tracks') ? 'text-foreground' : 'text-muted-foreground',
-                ].join(' ')}
-                strokeWidth={1.75}
-              />
-              <span
-                className={[
-                  'relative z-10 leading-none',
-                  isNavActive('/tracks') ? 'text-foreground' : 'text-muted-foreground',
-                ].join(' ')}
-              >
-                Tracks
-              </span>
+              <Layers className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <span className="leading-none">Tracks</span>
             </Link>
 
-            {/* 3. Search (Center Action Button) */}
+            {/* 3. Search */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Open search"
-              className="mx-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-foreground text-background shadow-sm transition-transform active:scale-95"
+              className="relative flex h-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Search className="h-4 w-4" strokeWidth={1.9} />
+              <Search className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <span className="leading-none">Search</span>
             </button>
 
             {/* 4. Library */}
             <Link
               href="/library"
               aria-current={pathname === '/library' ? 'page' : undefined}
-              className="relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium"
+              className={[
+                'relative flex h-full min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors',
+                pathname === '/library'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              ].join(' ')}
             >
               {pathname === '/library' && (
                 <motion.span
-                  layoutId="mobile-nav-active"
+                  layoutId="mobile-tab-indicator"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-xl bg-accent"
+                  className="absolute top-0 right-3 left-3 h-[2px] rounded-full bg-foreground"
                 />
               )}
-              <BookOpen
-                className={[
-                  'relative z-10 h-4 w-4',
-                  pathname === '/library' ? 'text-foreground' : 'text-muted-foreground',
-                ].join(' ')}
-                strokeWidth={1.75}
-              />
-              <span
-                className={[
-                  'relative z-10 leading-none',
-                  pathname === '/library' ? 'text-foreground' : 'text-muted-foreground',
-                ].join(' ')}
-              >
-                Library
-              </span>
+              <BookOpen className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <span className="leading-none">Library</span>
             </Link>
 
             {/* 5. Saved */}
             <Link
               href="/library?tab=saved"
-              className="relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium text-muted-foreground"
+              className="relative flex h-full min-w-0 flex-col items-center justify-center gap-1 text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              <Bookmark className="relative z-10 h-4 w-4" strokeWidth={1.75} />
-              <span className="relative z-10 leading-none">Saved</span>
+              <Bookmark className="h-[18px] w-[18px]" strokeWidth={1.75} />
+              <span className="leading-none">Saved</span>
             </Link>
           </div>
         </nav>
