@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 
 export const metadata = {
   title: 'Tracks | Product From Scratch',
@@ -6,18 +6,18 @@ export const metadata = {
 
 export default function TracksPage() {
   return (
-    <Card className="w-full max-w-lg">
-      <CardHeader className="space-y-2">
-        <CardTitle className="text-2xl font-bold tracking-tight">
-          Tracks
-        </CardTitle>
-        <p className="text-sm leading-relaxed text-fd-muted-foreground">
-          Skill tracks and visual learning paths coming in Step 3.
+    <div className="space-y-6">
+      <div className="border-b border-border pb-5">
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Tracks</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          S1 – S8 · Product Foundations to AI-Native Execution
         </p>
-      </CardHeader>
-      <CardContent className="font-mono text-xs text-fd-muted-foreground">
-        S1 – S8 · Product Foundations to AI-Native Execution
-      </CardContent>
-    </Card>
+      </div>
+      <Card className="p-5">
+        <CardContent className="p-0 text-sm text-muted-foreground">
+          Full interactive Track Explorer coming next.
+        </CardContent>
+      </Card>
+    </div>
   );
 }

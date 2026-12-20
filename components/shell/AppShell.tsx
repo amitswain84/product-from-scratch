@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { SearchItem } from '@/lib/curriculum-index';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import {
   Tooltip,
   TooltipContent,
@@ -34,6 +35,13 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/tracks', label: 'Tracks', icon: Layers },
   { href: '/library', label: 'Library', icon: BookMarked },
+] as const;
+
+const SKILL_TRACK_LINKS = [
+  { code: 'S1', label: 'Foundations', href: '/tracks/foundations' },
+  { code: 'S2', label: 'Strategy', href: '/tracks/strategy' },
+  { code: 'S3', label: 'Data & Analytics', href: '/tracks/data-analytics' },
+  { code: 'S4', label: 'Execution & Design', href: '/tracks/execution-design' },
 ] as const;
 
 export function AppShell({ children, searchItems }: AppShellProps) {
@@ -80,47 +88,49 @@ export function AppShell({ children, searchItems }: AppShellProps) {
   };
 
   const isNavActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`);
+    href === '/tracks'
+      ? pathname === '/tracks'
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col overflow-x-hidden bg-fd-background text-fd-foreground">
+      <div className="flex min-h-dvh flex-col overflow-x-hidden bg-background text-foreground">
         {/* Slim Sticky Top Bar */}
-        <header className="sticky top-0 z-40 h-14 border-b border-fd-border bg-fd-background/90 backdrop-blur">
-          <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-4">
-            {/* Left: Brand + Desktop Rail Collapse */}
+        <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/90 backdrop-blur">
+          <div className="flex h-full items-center justify-between gap-3 px-3 sm:px-4">
+            {/* Left: Rail Collapse + Brand */}
             <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={toggleRail}
                 aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="hidden md:inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground"
+                className="hidden md:inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <PanelLeft className="h-4 w-4" />
               </button>
               <Link
                 href="/"
-                className="flex items-center gap-2 text-sm font-semibold tracking-tight text-fd-foreground"
+                className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground"
               >
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-fd-border bg-zinc-900 font-mono text-[11px] font-bold text-zinc-50 dark:bg-zinc-100 dark:text-zinc-950">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-border bg-primary font-mono text-[11px] font-bold text-primary-foreground">
                   P
                 </span>
                 <span className="hidden sm:inline">Product From Scratch</span>
               </Link>
             </div>
 
-            {/* Center/Flex: Search Trigger Pill */}
-            <div className="flex flex-1 justify-center px-1 sm:px-4">
+            {/* Left-Aligned Search Trigger Closer to Sidebar Seam */}
+            <div className="flex flex-1 items-center justify-start md:pl-3">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="flex h-9 w-full max-w-sm cursor-pointer items-center justify-between gap-2 rounded-lg border border-fd-border bg-fd-muted/40 px-3 text-xs text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground"
+                className="flex h-9 w-full max-w-sm cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <span className="flex items-center gap-2 truncate">
                   <Search className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">Search lessons, tracks, IDs...</span>
                 </span>
-                <kbd className="hidden sm:inline-block rounded border border-fd-border bg-fd-background px-1.5 py-0.5 font-mono text-[10px]">
+                <kbd className="hidden sm:inline-block rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px]">
                   ⌘K
                 </kbd>
               </button>
@@ -136,7 +146,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
                 type="button"
                 onClick={toggleTheme}
                 aria-label="Toggle color theme"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-fd-border text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
@@ -146,7 +156,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Open source on GitHub"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-fd-border text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 <ExternalLink className="h-4 w-4" />
               </a>
@@ -158,53 +168,103 @@ export function AppShell({ children, searchItems }: AppShellProps) {
         <div className="flex flex-1">
           <aside
             className={[
-              'hidden md:flex flex-col shrink-0 border-r border-border bg-background pb-12 transition-[width] duration-200',
+              'hidden md:flex flex-col shrink-0 border-r border-border bg-sidebar pb-12 transition-[width] duration-200',
               collapsed ? 'w-16' : 'w-56',
             ].join(' ')}
           >
-            <nav className="sticky top-14 flex flex-col gap-1 p-2.5" aria-label="Primary">
-              {NAV_ITEMS.map((item) => {
-                const active = isNavActive(item.href);
-                const Icon = item.icon;
-                const linkNode = (
-                  <Link
-                    href={item.href}
-                    className={[
-                      'relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                      collapsed ? 'justify-center px-0' : '',
-                      active
-                        ? 'text-foreground'
-                        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
-                    ].join(' ')}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="nav-active"
-                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                        className="absolute inset-0 rounded-lg border border-border bg-accent"
-                      />
-                    )}
-                    <Icon className="relative z-10 h-4 w-4 shrink-0" />
-                    {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
-                  </Link>
-                );
+            <nav className="sticky top-14 flex flex-col gap-4 p-2.5" aria-label="Primary">
+              {/* Group 1: LEARN */}
+              <div className="space-y-1">
+                {!collapsed && (
+                  <p className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Learn
+                  </p>
+                )}
+                {NAV_ITEMS.map((item) => {
+                  const active = isNavActive(item.href);
+                  const Icon = item.icon;
+                  const linkNode = (
+                    <Link
+                      href={item.href}
+                      className={[
+                        'relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                        collapsed ? 'justify-center px-0' : '',
+                        active
+                          ? 'text-foreground'
+                          : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                      ].join(' ')}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="nav-active"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-lg border border-border bg-accent"
+                        />
+                      )}
+                      <Icon className="relative z-10 h-4 w-4 shrink-0" />
+                      {!collapsed && <span className="relative z-10 truncate">{item.label}</span>}
+                    </Link>
+                  );
 
-                if (!collapsed) {
-                  return <div key={item.href}>{linkNode}</div>;
-                }
+                  if (!collapsed) {
+                    return <div key={item.href}>{linkNode}</div>;
+                  }
 
-                return (
-                  <Tooltip key={item.href}>
-                    <TooltipTrigger render={linkNode} />
-                    <TooltipContent side="right">{item.label}</TooltipContent>
-                  </Tooltip>
-                );
-              })}
+                  return (
+                    <Tooltip key={item.href}>
+                      <TooltipTrigger render={linkNode} />
+                      <TooltipContent side="right">{item.label}</TooltipContent>
+                    </Tooltip>
+                  );
+                })}
+              </div>
+
+              <Separator />
+
+              {/* Group 2: SKILL TRACKS */}
+              <div className="space-y-1">
+                {!collapsed && (
+                  <p className="px-3 pb-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Skill Tracks
+                  </p>
+                )}
+                {SKILL_TRACK_LINKS.map((track) => {
+                  const active = pathname === track.href;
+                  const linkNode = (
+                    <Link
+                      href={track.href}
+                      className={[
+                        'relative flex w-full items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                        collapsed ? 'justify-center px-0' : '',
+                        active
+                          ? 'border border-border bg-accent text-foreground'
+                          : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
+                      ].join(' ')}
+                    >
+                      <span className="font-mono text-[11px] font-semibold">{track.code}</span>
+                      {!collapsed && <span className="truncate">{track.label}</span>}
+                    </Link>
+                  );
+
+                  if (!collapsed) {
+                    return <div key={track.href}>{linkNode}</div>;
+                  }
+
+                  return (
+                    <Tooltip key={track.href}>
+                      <TooltipTrigger render={linkNode} />
+                      <TooltipContent side="right">
+                        {track.code} {track.label}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
+                })}
+              </div>
             </nav>
           </aside>
 
           <main className="min-w-0 flex-1 pb-20 md:pb-8">
-            <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
+            <div className="mx-auto w-full max-w-6xl px-5 py-7 sm:px-8 sm:py-8">
               {children}
             </div>
           </main>
@@ -213,7 +273,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
         {/* Mobile Fixed Bottom Nav Bar */}
         <nav
           aria-label="Mobile Navigation"
-          className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-fd-border bg-fd-background/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
+          className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
         >
           <div className="grid grid-cols-3">
             {NAV_ITEMS.map((item) => {
@@ -225,7 +285,7 @@ export function AppShell({ children, searchItems }: AppShellProps) {
                   href={item.href}
                   className={[
                     'flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors',
-                    active ? 'text-fd-foreground' : 'text-fd-muted-foreground',
+                    active ? 'text-foreground' : 'text-muted-foreground',
                   ].join(' ')}
                 >
                   <Icon className="h-4 w-4" />
