@@ -260,7 +260,7 @@ const POSTER_ARCHETYPES = [
 async function buildArtDirectedVisualPrompt(lesson, contextExcerpt = '') {
   const systemPrompt = [
     'You are a Principal Editorial Art Director designing flagship 16:9 widescreen illustrations for a dark-mode Product Management & Design lab (Linear / Cal.com / Vercel / Stripe Press / Apple keynote aesthetic).',
-    'Return ONLY valid JSON with keys: "archetype", "layers", "art_directed_prompt".',
+    'Return ONLY valid JSON with keys: "archetype" and "art_directed_prompt".',
   ].join('\n');
 
   const userPrompt = `
@@ -277,19 +277,14 @@ ${contextExcerpt ? `\n### Lesson / Case Study Context\n${contextExcerpt.slice(0,
 - "isometric-architecture": Best for workflows, funnels, APIs, OSTs, pipelines. 3/4 isometric cutaway on a dark architectural dot-grid stage with layered frosted-glass and matte-anodized blocks, luminous signal paths, flow arrows, nodes, status indicators.
 - "hero-metaphor-editorial": Best for sharp mental models, strategy bets, pitfalls. Magazine-cover focal metaphor (Stripe Press / The Economist style) with one unforgettable physical/architectural central object surrounded by 4-6 subtle supporting geometric elements, measurement ticks, and depth layers.
 
-### Step 2: Explicitly Define ALL 8 Layers in "layers"
-Return "layers" as an object with these exact 8 keys:
-1. "archetype_and_grid": Archetype name + exact left/center/right 16:9 grid layout, rule-of-thirds focal anchor, ~10% safe outer margin.
-2. "core_topic_metaphor": Concrete, lesson-specific visual story derived from this exact title/goal/context.
-3. "depth_layering": Background (#09090B-#121215 faint dot-grid/crosshairs/vignette) + Midground (primary cards/slabs/object with 1px bevel highlights) + Foreground (3-6 purposeful micro-details: status dots, bezier connectors, sparklines, sliders, checklist ticks, filter lens, specular highlights).
-4. "material_physics": Tactile matte-anodized dark aluminum, frosted smoked glass, brushed off-white ceramic/paper accents, ultra-sharp vector-crisp edges.
-5. "color_lighting": High-contrast dark monochrome (#09090B base, #18181B surface, #27272A borders, #F4F4F5 key shapes) + ONE restrained signature accent (#F59E0B amber OR #3B82F6 blue OR #10B981 emerald) + soft top-left studio rim light and ambient occlusion.
-6. "typography_discipline": Zero embedded sentences/paragraphs; at most 2-4 ultra-short uppercase 1-2 word micro-labels (e.g. OUTCOME, OUTPUT, RAW, FRAMED) in razor-sharp geometric sans-serif, or zero text.
-7. "camera_polish": Orthographic or subtle 3/4 editorial perspective, crisp studio render, sharp anti-aliased geometry, balanced negative space.
-8. "negative_prompt": "${STRICT_NEGATIVE_PROMPT}"
-
-### Step 3: Synthesize "art_directed_prompt"
-Combine all 7 positive layers into one cohesive, vivid 150-220 word image-generation prompt (no markdown, no bullet lists).
+### Step 2: Synthesize ALL 8 Layers into "art_directed_prompt" (140-200 words, pure prose, no markdown)
+1. Archetype & exact left/center/right 16:9 grid layout, rule-of-thirds focal anchor, ~10% safe outer margin.
+2. Core topic metaphor derived from this exact title/goal/context.
+3. Depth layering: Background (#09090B-#121215 faint dot-grid/crosshairs/vignette) + Midground (primary cards/slabs/object with 1px bevel highlights) + Foreground (3-6 purposeful micro-details: status dots, bezier connectors, sparklines, sliders, checklist ticks, filter lens, specular highlights).
+4. Material physics: Tactile matte-anodized dark aluminum, frosted smoked glass, brushed off-white ceramic/paper accents, ultra-sharp vector-crisp edges.
+5. Color & lighting: High-contrast dark monochrome (#09090B base, #18181B surface, #27272A borders, #F4F4F5 key shapes) + ONE restrained signature accent (#F59E0B amber OR #3B82F6 blue OR #10B981 emerald) + soft top-left studio rim light and ambient occlusion.
+6. STRICT ZERO-TEXT MANDATE: ZERO text, ZERO words, ZERO letters, ZERO numbers, ZERO typography anywhere inside the generated image. Represent all UI cards, dashboards, bento grids, funnels, and comparisons using PURE VISUAL ABSTRACTION: sleek horizontal skeleton bars, rounded pill placeholders, geometric status dots, sparkline curves, progress rings, checkmark/cross glyphs, directional flow arrows, interlocking shapes, magnifying lenses, and clean iconography—never readable or faux-readable labels, captions, headings, or chart axis numbers.
+7. Camera polish: Orthographic or subtle 3/4 editorial perspective, crisp studio render, sharp anti-aliased geometry, balanced negative space.
 `.trim();
 
   const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.55, maxTokens: 8192, jsonMode: true });
@@ -306,7 +301,7 @@ Combine all 7 positive layers into one cohesive, vivid 150-220 word image-genera
   return {
     archetype,
     art_directed_prompt: prompt,
-    negative_prompt: String(parsed?.layers?.negative_prompt || STRICT_NEGATIVE_PROMPT),
+    negative_prompt: STRICT_NEGATIVE_PROMPT,
   };
 }
 
@@ -772,18 +767,22 @@ async function main() {
         archetype: artBrief.archetype,
       })
     );
-    existingPlan.visual_asset = visualRes.value?.path ?? null;
+    existingPlan.visual_asset = visualRes.value?.url ?? visualRes.value?.path ?? null;
     existingPlan.assets = existingPlan.assets || {};
     existingPlan.assets.visual = {
       status: visualRes.status,
       archetype: visualRes.value?.archetype || artBrief.archetype,
       ...(visualRes.value?.provider ? { provider: visualRes.value.provider } : {}),
       ...(visualRes.value?.path ? { path: visualRes.value.path } : {}),
+      ...(visualRes.value?.url ? { url: visualRes.value.url } : {}),
       ...(visualRes.value?.width && visualRes.value?.height
         ? { width: visualRes.value.width, height: visualRes.value.height }
         : {}),
       ...(visualRes.value?.visual_score !== undefined
         ? { visual_score: visualRes.value.visual_score }
+        : {}),
+      ...(visualRes.value?.contains_text_or_gibberish !== undefined
+        ? { contains_text_or_gibberish: visualRes.value.contains_text_or_gibberish }
         : {}),
       ...(visualRes.value?.retried !== undefined ? { retried: visualRes.value.retried } : {}),
       ...(visualRes.error ? { error: visualRes.error } : {}),
@@ -823,17 +822,21 @@ async function main() {
         archetype: artBrief.archetype,
       })
     );
-    assetPlan.visual_asset = visualRes.value?.path ?? null;
+    assetPlan.visual_asset = visualRes.value?.url ?? visualRes.value?.path ?? null;
     visualStatus = {
       status: visualRes.status,
       archetype: visualRes.value?.archetype || artBrief.archetype,
       ...(visualRes.value?.provider ? { provider: visualRes.value.provider } : {}),
       ...(visualRes.value?.path ? { path: visualRes.value.path } : {}),
+      ...(visualRes.value?.url ? { url: visualRes.value.url } : {}),
       ...(visualRes.value?.width && visualRes.value?.height
         ? { width: visualRes.value.width, height: visualRes.value.height }
         : {}),
       ...(visualRes.value?.visual_score !== undefined
         ? { visual_score: visualRes.value.visual_score }
+        : {}),
+      ...(visualRes.value?.contains_text_or_gibberish !== undefined
+        ? { contains_text_or_gibberish: visualRes.value.contains_text_or_gibberish }
         : {}),
       ...(visualRes.value?.retried !== undefined ? { retried: visualRes.value.retried } : {}),
       ...(visualRes.error ? { error: visualRes.error } : {}),

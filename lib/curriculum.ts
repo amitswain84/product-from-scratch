@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import * as yaml from 'js-yaml';
 
 const ROOT = process.cwd();
@@ -109,7 +110,7 @@ export interface AssetPlanData {
   include_quiz: boolean;
   include_cheatsheet: boolean;
   include_artifact: boolean;
-  visual_type: 'reactflow' | 'napkin' | 'poster' | 'none';
+  visual_type: 'reactflow' | 'editorial' | 'napkin' | 'poster' | 'none';
   visual_reason?: string;
   visual_prompt?: string;
   visual_asset?: string | null;
@@ -241,8 +242,14 @@ export function loadLessonAssets(targetPath: string, lessonSlug?: string): Lesso
   const diagramCandidates = ['png', 'webp', 'jpg', 'svg'];
   let diagramUrl: string | null = null;
   for (const ext of diagramCandidates) {
-    if (fs.existsSync(path.join(ROOT, 'public', 'diagrams', `${slug}.${ext}`))) {
-      diagramUrl = `/diagrams/${slug}.${ext}`;
+    const candidatePath = path.join(ROOT, 'public', 'diagrams', `${slug}.${ext}`);
+    if (fs.existsSync(candidatePath)) {
+      const hash = crypto
+        .createHash('sha256')
+        .update(fs.readFileSync(candidatePath))
+        .digest('hex')
+        .slice(0, 8);
+      diagramUrl = `/diagrams/${slug}.${ext}?v=${hash}`;
       break;
     }
   }

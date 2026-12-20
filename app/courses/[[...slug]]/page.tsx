@@ -136,6 +136,7 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
   const showVisual = Boolean(
     assets.diagramUrl &&
       (!assets.simConfig ||
+        assets.assetPlan?.visual_type === 'editorial' ||
         assets.assetPlan?.visual_type === 'napkin' ||
         assets.assetPlan?.visual_type === 'poster')
   );

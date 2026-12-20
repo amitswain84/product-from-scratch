@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
@@ -16,9 +17,11 @@ const TARGET_WIDTH = 1280;
 const TARGET_HEIGHT = 720;
 
 export const STRICT_NEGATIVE_PROMPT = [
-  'garbled text, misspelled words, unreadable paragraphs, watermarks, logos,',
-  'cartoon clip art, stock photo office people, glowing blue AI brains,',
-  'neon cyberpunk slop, cluttered rainbow colors, low contrast, blurry edges,',
+  'text, words, letters, typography, numbers, labels, titles, captions, UI copy,',
+  'illegible text, gibberish, garbled letters, fake handwriting, Lorem ipsum,',
+  'watermarks, logos, font characters, speech bubbles, code snippets, axis labels, sticky note writing,',
+  'misspelled words, unreadable paragraphs, cartoon clip art, stock photo office people,',
+  'glowing blue AI brains, neon cyberpunk slop, cluttered rainbow colors, low contrast, blurry edges,',
   'flat empty background with single lonely icon',
 ].join(' ');
 
@@ -26,7 +29,8 @@ const EDITORIAL_STYLE_SUFFIX = [
   '16:9 widescreen studio editorial product-design illustration (Linear / Stripe Press / Vercel / Apple keynote aesthetic).',
   'Deep matte obsidian/charcoal canvas (#09090B to #121215), crisp #18181B surfaces, #27272A hairline borders, #F4F4F5 off-white key shapes,',
   'tactile matte-anodized dark aluminum and smoked glass materials, soft top-left studio rim light, subtle ambient occlusion,',
-  'zero embedded sentences or body text (at most 2-4 ultra-short uppercase 1-2 word labels if essential), ultra-sharp edges, ~10% safe outer margin.',
+  'STRICT ZERO-TEXT POLICY: ZERO text, ZERO words, ZERO letters, ZERO numbers, ZERO typography anywhere inside the image—represent all UI/card content with sleek horizontal skeleton bars, rounded pill placeholders, geometric status dots, sparklines, progress rings, and pure icons.',
+  'Ultra-sharp edges, ~10% safe outer margin.',
 ].join(' ');
 
 function detectImageFormat(buf) {
@@ -91,9 +95,12 @@ function writeFinalDiagram(normalizedBuf, slug, outDir) {
   }
   const outPath = path.join(outDir, `${slug}.png`);
   fs.writeFileSync(outPath, normalizedBuf);
+  const hash = crypto.createHash('sha256').update(normalizedBuf).digest('hex').slice(0, 8);
   return {
     outPath,
     publicPath: `/diagrams/${slug}.png`,
+    cacheBustedUrl: `/diagrams/${slug}.png?v=${hash}`,
+    hash,
   };
 }
 
@@ -256,20 +263,25 @@ Lesson Title: "${lesson?.title || ''}"
 Lesson Goal: "${lesson?.goal || ''}"
 Expected Archetype: "${archetype || 'editorial'}"
 
+CRITICAL ZERO-TEXT CHECK:
+- Inspect the ENTIRE image carefully for ANY visible letters, words, numbers, fake UI text, labels, captions, or gibberish typography.
+- If ANY text/letters/numbers/gibberish appear anywhere, set "contains_text_or_gibberish": true AND score "artifact_check" <= 3.
+
 Score each criterion from 1 to 10:
 - topic_relevance: Does it visually represent this exact lesson?
 - composition_density: Rich 5-8+ cohesive elements, zero empty barren canvas, balanced 16:9 framing?
 - theme_harmony_contrast: Sharp dark-mode monochrome base (#09090B-#18181B), restrained accent, crisp edges?
-- artifact_check: No garbled text, distorted shapes, or sloppy overlaps?
+- artifact_check: Zero text/letters/numbers/gibberish, no distorted shapes or sloppy overlaps? (<= 3 if contains_text_or_gibberish is true)
 
 Return ONLY valid JSON:
 {
+  "contains_text_or_gibberish": <boolean>,
   "topic_relevance": <number 1-10>,
   "composition_density": <number 1-10>,
   "theme_harmony_contrast": <number 1-10>,
   "artifact_check": <number 1-10>,
   "average_score": <number>,
-  "fix_note": "<concise 1-sentence fix instruction if any score is weak, else empty string>"
+  "fix_note": "<concise 1-sentence fix instruction if any score is weak or text appears, else empty string>"
 }
 `.trim();
 
@@ -301,17 +313,20 @@ Return ONLY valid JSON:
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) return null;
     const parsed = JSON.parse(text);
+    const containsText = Boolean(parsed.contains_text_or_gibberish);
+    const artifactScore = containsText ? Math.min(3, Number(parsed.artifact_check) || 3) : Number(parsed.artifact_check);
     const scores = [
       Number(parsed.topic_relevance),
       Number(parsed.composition_density),
       Number(parsed.theme_harmony_contrast),
-      Number(parsed.artifact_check),
+      artifactScore,
     ].filter((n) => Number.isFinite(n));
     if (scores.length < 4) return null;
 
     const avg = Number((scores.reduce((a, b) => a + b, 0) / 4).toFixed(2));
     const min = Math.min(...scores);
     return {
+      contains_text_or_gibberish: containsText,
       topic_relevance: scores[0],
       composition_density: scores[1],
       theme_harmony_contrast: scores[2],
@@ -360,14 +375,21 @@ export async function generateVisual({
   }
 
   let retried = false;
-  if (bestCritique && (bestCritique.average_score < 7.5 || bestCritique.min_score < 6)) {
+  const needsRetry =
+    bestCritique &&
+    (bestCritique.contains_text_or_gibberish || bestCritique.average_score < 7.5 || bestCritique.min_score < 6);
+
+  if (needsRetry) {
     retried = true;
+    const zeroTextFix = bestCritique.contains_text_or_gibberish
+      ? 'Regenerate the exact same 16:9 composition and visual quality, but completely remove ALL letters, words, numbers, and text from every card, block, and shape—replace all text lines with clean solid geometric skeleton bars and pure icons.'
+      : '';
     const retryPrompt = [
       baseStyledPrompt,
-      `CRITICAL VISUAL FIX REQUIRED: ${bestCritique.fix_note || 'Increase element density, sharp monochrome contrast, and topic clarity; remove any garbled text.'}`,
+      `CRITICAL VISUAL FIX REQUIRED: ${[zeroTextFix, bestCritique.fix_note].filter(Boolean).join(' ')}`,
     ].join('\n\n');
 
-    console.log('[visual-client] Visual score below threshold (<7.5 avg or <6 min); regenerating once...');
+    console.log('[visual-client] Visual failed zero-text/quality threshold; regenerating once...');
     try {
       const candidate = await generateOnce({ styledPrompt: retryPrompt, negativePrompt });
       const candidateCritique = await critiqueVisualWithGemini({
@@ -378,9 +400,12 @@ export async function generateVisual({
 
       if (candidateCritique) {
         console.log(
-          `[visual-client] Vision critique #2: avg=${candidateCritique.average_score}/10 (min=${candidateCritique.min_score})`
+          `[visual-client] Vision critique #2: avg=${candidateCritique.average_score}/10 (min=${candidateCritique.min_score}, text=${candidateCritique.contains_text_or_gibberish})`
         );
-        if (candidateCritique.average_score >= bestCritique.average_score) {
+        // Prefer a clean zero-text image over one with gibberish letters
+        const bestHasText = bestCritique.contains_text_or_gibberish;
+        const candHasText = candidateCritique.contains_text_or_gibberish;
+        if ((bestHasText && !candHasText) || (bestHasText === candHasText && candidateCritique.average_score >= bestCritique.average_score)) {
           best = candidate;
           bestCritique = candidateCritique;
         }
@@ -394,17 +419,20 @@ export async function generateVisual({
 
   const saved = writeFinalDiagram(best.buffer, slug, outDir);
   console.log(
-    `[visual-client] Saved ${best.provider} visual to ${saved.publicPath} (${best.width}x${best.height}, ${best.bytes} bytes, score=${bestCritique?.average_score ?? 'unscored'}, retried=${retried})`
+    `[visual-client] Saved ${best.provider} visual to ${saved.cacheBustedUrl} (${best.width}x${best.height}, ${best.bytes} bytes, score=${bestCritique?.average_score ?? 'unscored'}, text=${bestCritique?.contains_text_or_gibberish ?? 'unknown'}, retried=${retried})`
   );
 
   return {
     path: saved.publicPath,
+    url: saved.cacheBustedUrl,
+    hash: saved.hash,
     provider: best.provider,
     bytes: best.bytes,
     width: best.width,
     height: best.height,
     archetype,
     visual_score: bestCritique?.average_score ?? null,
+    contains_text_or_gibberish: bestCritique?.contains_text_or_gibberish ?? null,
     retried,
   };
 }
