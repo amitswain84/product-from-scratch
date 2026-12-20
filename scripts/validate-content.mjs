@@ -164,8 +164,8 @@ function validateLessonBundle(bundleDir, validators) {
         errors.push('lesson.mdx: contains forbidden raw ## Quick Check section');
       }
       const h2Matches = parsed.content.match(/^##\s+/gm) || [];
-      if (h2Matches.length < 3) {
-        errors.push(`lesson.mdx: requires at least 3 ## sections (found ${h2Matches.length})`);
+      if (h2Matches.length < 2) {
+        errors.push(`lesson.mdx: requires at least 2 ## sections (found ${h2Matches.length})`);
       }
       const plainProse = parsed.content
         .replace(/<[^>]+>/g, ' ')
@@ -255,15 +255,9 @@ function validateLessonBundle(bundleDir, validators) {
   const cheatsheetPath = path.join(bundleDir, 'cheatsheet.md');
   if (fs.existsSync(cheatsheetPath)) {
     const content = fs.readFileSync(cheatsheetPath, 'utf8');
-    for (const heading of CHEATSHEET_HEADINGS) {
-      if (!content.includes(heading)) {
-        errors.push(`cheatsheet.md: missing required heading "${heading}"`);
-      }
-    }
-    const redFlagSection = content.split('## 3 Red Flags to Watch For')[1]?.split(/^##\s+/m)[0] || '';
-    const redFlagItems = redFlagSection.match(/^\s*(?:\d+\.|-|\*)\s+/gm) || [];
-    if (redFlagItems.length < 3) {
-      errors.push(`cheatsheet.md: requires at least 3 red flags (found ${redFlagItems.length})`);
+    const h2Matches = content.match(/^##\s+/gm) || [];
+    if (h2Matches.length < 2) {
+      errors.push(`cheatsheet.md: requires at least 2 ## sections (found ${h2Matches.length})`);
     }
     const checklistItems = content.match(/^\s*-\s+\[[ xX]\]\s+/gm) || [];
     if (checklistItems.length < 4) {

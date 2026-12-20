@@ -20,6 +20,7 @@ import { CheatsheetCard } from '@/components/lesson/CheatsheetCard';
 import { ArtifactCard } from '@/components/lesson/ArtifactCard';
 import { LessonProgressBar } from '@/components/lesson/LessonProgressBar';
 import { LessonCompleteCard } from '@/components/lesson/LessonCompleteCard';
+import { LessonSectionTabs } from '@/components/lesson/LessonSectionTabs';
 
 function resolveCoursePage(slug?: string[]) {
   if (!slug || slug.length === 0) return null;
@@ -152,7 +153,7 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
   ];
 
   return (
-    <DocsPage toc={enhancedToc} full={page.data.full}>
+    <DocsPage toc={enhancedToc} full={page.data.full} footer={{ enabled: false }}>
       <LessonProgressBar slug={page.data.slug} />
 
       <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-wider text-fd-muted-foreground">
@@ -201,13 +202,15 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
         </figure>
       )}
 
-      <DocsBody className="lesson-cards text-sm leading-relaxed sm:text-[15px]">
-        <MDX
-          components={getMDXComponents({
-            h1: () => null,
-            a: createRelativeLink(coursesSource, page),
-          })}
-        />
+      <DocsBody className="text-sm leading-relaxed sm:text-[15px]">
+        <LessonSectionTabs>
+          <MDX
+            components={getMDXComponents({
+              h1: () => null,
+              a: createRelativeLink(coursesSource, page),
+            })}
+          />
+        </LessonSectionTabs>
       </DocsBody>
 
       {(assets.simConfig || assets.quiz || assets.cheatsheet || assets.artifact) && (

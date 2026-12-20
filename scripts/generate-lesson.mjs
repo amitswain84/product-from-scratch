@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import * as yaml from 'js-yaml';
 import { callCritic, callWriter, extractJson } from './lib/nvidia-client.mjs';
 import { generateNapkinVisual, generatePosterVisual } from './lib/visual-client.mjs';
 
@@ -57,9 +58,8 @@ async function runOptionalAsset(name, shouldRun, fn, validateFn = null) {
 }
 
 function validateCheatsheetInline(md) {
-  if (!md.includes('## Core Mental Model')) return 'missing ## Core Mental Model';
-  const redFlags = (md.split('## 3 Red Flags to Watch For')[1]?.split(/^##\s+/m)[0] || '').match(/^\s*(?:\d+\.|-|\*)\s+/gm) || [];
-  if (redFlags.length < 3) return `needs >= 3 red flags (got ${redFlags.length})`;
+  const h2Matches = md.match(/^##\s+/gm) || [];
+  if (h2Matches.length < 2) return `needs >= 2 ## sections (got ${h2Matches.length})`;
   const checks = md.match(/^\s*-\s+\[[ xX]\]\s+/gm) || [];
   if (checks.length < 4) return `needs >= 4 checklist items (got ${checks.length})`;
   return null;
@@ -236,7 +236,7 @@ ${brain.schemas.lesson}
   has_interactive_flow: ${assetPlan.include_sim}
   has_quiz: ${assetPlan.include_quiz}
   has_artifact: ${assetPlan.include_artifact}
-- 1 lesson = 1 failure mode + 1 mental model + 1 concrete takeaway (target 350-550 words of concrete practitioner prose across at least 3 ## sections, with real numbers and specific failure modes).
+- Pick 2-4 natural, topic-specific ## section titles that fit the lesson's real concept (never force identical boilerplate headings). Target 350-550 words of concrete practitioner prose with real numbers and specific failure modes.
 - Do NOT include a duplicate # H1 title in the MDX body; start sections at ##.
 - Do NOT use <DepthToggle>, "Go Deeper" / <Accordions>, or raw ## Quick Check markdown quiz lists.
 - Use native Fumadocs components (<Callout>, <Tabs>/<Tab>, <Steps>/<Step>). Never repeat the tab label ("Wrong Way" / "Right Way") inside the <Tab> body.
@@ -268,7 +268,7 @@ ${lessonMdx.slice(0, 1400)}
 ${brain.skills.quizAndCheatsheet}
 
 ### Requirements
-- "cheatsheet_md": Must include "# ${lesson.title} — 1-Page Field Card", "## Core Mental Model", "## 3 Red Flags to Watch For" (at least 3 numbered/bulleted items), "## Quick Action Checklist" (at least 4 - [ ] items).
+- "cheatsheet_md": Must include "# ${lesson.title} — 1-Page Field Card", at least 2 topic-fitted ## sections (e.g. Diagnostic Table, Decision Rules, Key Thresholds, Red Flags, Before You Ship), and at least 4 - [ ] checklist items.
 ${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
 `.trim();
 
@@ -496,6 +496,28 @@ function writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, cr
   const criticPath = path.join(targetDir, 'critic-report.json');
   fs.writeFileSync(criticPath, `${JSON.stringify(criticReport, null, 2)}\n`, 'utf8');
   written.push(criticPath);
+
+  // Sync chapter meta.json in exact .ai/curriculum.yaml order
+  try {
+    const curriculum = yaml.load(fs.readFileSync(path.join(ROOT, '.ai', 'curriculum.yaml'), 'utf8'));
+    const course = (curriculum?.courses ?? []).find((c) => c.id === lesson.course_id);
+    const chapter = (course?.chapters ?? []).find((ch) => ch.id === lesson.chapter_id);
+    if (chapter) {
+      const chapterDir = path.dirname(targetDir);
+      const orderedPages = (chapter.lessons ?? [])
+        .filter((l) => fs.existsSync(path.join(ROOT, l.target_path, 'lesson.mdx')))
+        .map((l) => l.slug);
+      const metaPath = path.join(chapterDir, 'meta.json');
+      fs.writeFileSync(
+        metaPath,
+        `${JSON.stringify({ title: chapter.title, pages: orderedPages }, null, 2)}\n`,
+        'utf8'
+      );
+      written.push(metaPath);
+    }
+  } catch (err) {
+    console.warn(`[generate-lesson] Could not update chapter meta.json: ${err.message}`);
+  }
 
   return written.map((f) => path.relative(ROOT, f));
 }

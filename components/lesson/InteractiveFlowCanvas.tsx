@@ -2,6 +2,7 @@
 
 import '@xyflow/react/dist/style.css';
 import { useEffect, useMemo, useState } from 'react';
+import dagre from 'dagre';
 import {
   Background,
   BackgroundVariant,
@@ -209,103 +210,53 @@ function FlowViewportSync({
   return null;
 }
 
-function computeNodePositions(
+function computeDagreLayout(
   rawNodes: SimConfigData['nodes'],
   rawEdges: SimConfigData['edges'],
   isVertical: boolean
 ) {
-  const inDegree = new Map<string, number>();
-  const adj = new Map<string, string[]>();
+  const g = new dagre.graphlib.Graph();
+  g.setDefaultEdgeLabel(() => ({}));
+  g.setGraph({
+    rankdir: isVertical ? 'TB' : 'LR',
+    ranksep: isVertical ? 120 : 190,
+    nodesep: isVertical ? 70 : 90,
+    marginx: 24,
+    marginy: 24,
+  });
+
+  const nodeWidth = 200;
+  const nodeHeight = 76;
 
   for (const n of rawNodes) {
-    inDegree.set(n.id, 0);
-    adj.set(n.id, []);
+    g.setNode(n.id, { width: nodeWidth, height: nodeHeight });
   }
   for (const e of rawEdges) {
-    if (inDegree.has(e.to)) {
-      inDegree.set(e.to, (inDegree.get(e.to) ?? 0) + 1);
-    }
-    if (adj.has(e.from)) {
-      adj.get(e.from)?.push(e.to);
+    if (g.hasNode(e.from) && g.hasNode(e.to)) {
+      g.setEdge(e.from, e.to);
     }
   }
 
-  const levelMap = new Map<string, number>();
-  const queue: string[] = [];
+  dagre.layout(g);
+
+  const posMap = new Map<string, { x: number; y: number }>();
   for (const n of rawNodes) {
-    if ((inDegree.get(n.id) ?? 0) === 0) {
-      levelMap.set(n.id, 0);
-      queue.push(n.id);
-    }
-  }
-  if (queue.length === 0 && rawNodes[0]) {
-    levelMap.set(rawNodes[0].id, 0);
-    queue.push(rawNodes[0].id);
-  }
-
-  while (queue.length > 0) {
-    const curr = queue.shift()!;
-    const currLevel = levelMap.get(curr) ?? 0;
-    for (const next of adj.get(curr) ?? []) {
-      if (!levelMap.has(next)) {
-        levelMap.set(next, currLevel + 1);
-        queue.push(next);
-      }
-    }
-  }
-
-  const byLevel = new Map<number, SimConfigData['nodes']>();
-  for (const n of rawNodes) {
-    const lvl = levelMap.get(n.id) ?? 0;
-    if (!byLevel.has(lvl)) byLevel.set(lvl, []);
-    byLevel.get(lvl)?.push(n);
-  }
-
-  const posMap = new Map<string, { x: number; y: number; lvl: number }>();
-  for (const [lvl, group] of byLevel.entries()) {
-    const band = Math.floor(lvl / 3);
-    const stepInBand = lvl % 3;
-    const col = band % 2 === 0 ? stepInBand : 2 - stepInBand;
-
-    group.forEach((n, idx) => {
-      if (typeof n.x === 'number' && typeof n.y === 'number') {
-        posMap.set(n.id, { x: n.x, y: n.y, lvl });
-      } else if (isVertical) {
-        const colOffset = (idx - (group.length - 1) / 2) * 230;
-        posMap.set(n.id, { x: 220 + colOffset, y: lvl * 175, lvl });
+    if (typeof n.x === 'number' && typeof n.y === 'number') {
+      posMap.set(n.id, { x: n.x, y: n.y });
+    } else {
+      const layoutNode = g.node(n.id);
+      if (layoutNode) {
+        posMap.set(n.id, {
+          x: layoutNode.x - nodeWidth / 2,
+          y: layoutNode.y - nodeHeight / 2,
+        });
       } else {
-        const rowOffset = (idx - (group.length - 1) / 2) * 175;
-        posMap.set(n.id, { x: col * 410, y: band * 240 + 150 + rowOffset, lvl });
+        posMap.set(n.id, { x: 0, y: 0 });
       }
-    });
+    }
   }
 
   return posMap;
-}
-
-function getHandlePositions(lvl: number, isVertical: boolean) {
-  if (isVertical) {
-    return { targetPos: Position.Top, sourcePos: Position.Bottom };
-  }
-  const band = Math.floor(lvl / 3);
-  const stepInBand = lvl % 3;
-  const isOddBand = band % 2 === 1;
-
-  const targetPos =
-    lvl > 0 && stepInBand === 0
-      ? Position.Top
-      : isOddBand
-        ? Position.Right
-        : Position.Left;
-
-  const sourcePos =
-    stepInBand === 2
-      ? Position.Bottom
-      : isOddBand
-        ? Position.Left
-        : Position.Right;
-
-  return { targetPos, sourcePos };
 }
 
 export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
@@ -340,14 +291,16 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
   );
 
   const flowNodes: Node<FlowNodeData>[] = useMemo(() => {
-    const posMap = computeNodePositions(rawNodes, rawEdges, isMobile);
+    const posMap = computeDagreLayout(rawNodes, rawEdges, isMobile);
+    const targetPos = isMobile ? Position.Top : Position.Left;
+    const sourcePos = isMobile ? Position.Bottom : Position.Right;
+
     return rawNodes.map((n) => {
-      const info = posMap.get(n.id) ?? { x: 0, y: 0, lvl: 0 };
-      const { targetPos, sourcePos } = getHandlePositions(info.lvl, isMobile);
+      const pos = posMap.get(n.id) ?? { x: 0, y: 0 };
       return {
         id: n.id,
         type: 'flowNode',
-        position: { x: info.x, y: info.y },
+        position: pos,
         data: {
           label: n.label,
           nodeType: n.type,
