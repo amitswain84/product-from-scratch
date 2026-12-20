@@ -1,0 +1,30 @@
+{
+  "include_sim": true,
+  "include_quiz": true,
+  "include_cheatsheet": true,
+  "include_artifact": false,
+  "visual_type": "reactflow",
+  "visual_reason": "An interactive onboarding funnel flow visualizes drop-off points and debugging decision paths.",
+  "visual_prompt": "",
+  "visual_asset": null,
+  "assets": {
+    "lesson": {
+      "status": "generated"
+    },
+    "visual": {
+      "status": "skipped_by_plan"
+    },
+    "sim": {
+      "status": "generated"
+    },
+    "quiz": {
+      "status": "generated"
+    },
+    "cheatsheet": {
+      "status": "generated"
+    },
+    "artifact": {
+      "status": "skipped_by_plan"
+    }
+  }
+}

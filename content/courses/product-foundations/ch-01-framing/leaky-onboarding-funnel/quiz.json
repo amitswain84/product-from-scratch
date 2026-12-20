@@ -1,0 +1,131 @@
+{
+  "id": "pf-01-02-quiz",
+  "scope": "lesson",
+  "target_id": "pf-01-02",
+  "questions": [
+    {
+      "id": "pf-01-02-q1",
+      "scenario": null,
+      "prompt": "Where should you fix a leaky onboarding funnel first?",
+      "options": [
+        {
+          "id": "pf-01-02-q1-a",
+          "text": "The earliest high-volume drop-off",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "pf-01-02-q1-b",
+          "text": "The last step before activation",
+          "is_correct": false,
+          "tempting_wrong_reason": "Downstream fixes cannot recover users lost earlier in the funnel."
+        },
+        {
+          "id": "pf-01-02-q1-c",
+          "text": "Welcome email subject lines",
+          "is_correct": false,
+          "tempting_wrong_reason": "Emails do not help users who quit before reaching step two."
+        },
+        {
+          "id": "pf-01-02-q1-d",
+          "text": "Animated tooltips on later steps",
+          "is_correct": false,
+          "tempting_wrong_reason": "Tooltips cannot retain users who abandon at the first blank dashboard."
+        }
+      ]
+    },
+    {
+      "id": "pf-01-02-q2",
+      "scenario": null,
+      "prompt": "If 60% of users drop at step two, what is the priority?",
+      "options": [
+        {
+          "id": "pf-01-02-q2-a",
+          "text": "Fix step two before later steps",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "pf-01-02-q2-b",
+          "text": "A/B test welcome emails first",
+          "is_correct": false,
+          "tempting_wrong_reason": "Optimizing emails ignores the largest point of user loss."
+        },
+        {
+          "id": "pf-01-02-q2-c",
+          "text": "Add tooltips to step five",
+          "is_correct": false,
+          "tempting_wrong_reason": "Step five improvements reach only the small fraction surviving step two."
+        },
+        {
+          "id": "pf-01-02-q2-d",
+          "text": "Send more reminder emails",
+          "is_correct": false,
+          "tempting_wrong_reason": "Reminders cannot fix a product experience that loses users early."
+        }
+      ]
+    },
+    {
+      "id": "pf-01-02-q3",
+      "scenario": null,
+      "prompt": "What best defines an activation moment?",
+      "options": [
+        {
+          "id": "pf-01-02-q3-a",
+          "text": "First high-value action showing core value",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "pf-01-02-q3-b",
+          "text": "Account creation completion",
+          "is_correct": false,
+          "tempting_wrong_reason": "Creating an account does not prove the user received product value."
+        },
+        {
+          "id": "pf-01-02-q3-c",
+          "text": "Email verification click",
+          "is_correct": false,
+          "tempting_wrong_reason": "Verification is a friction step, not evidence of activation."
+        },
+        {
+          "id": "pf-01-02-q3-d",
+          "text": "First login to dashboard",
+          "is_correct": false,
+          "tempting_wrong_reason": "Logging in does not mean the user completed a meaningful action."
+        }
+      ]
+    },
+    {
+      "id": "pf-01-02-q4",
+      "scenario": "You sign up 2,000 users weekly. 60% drop at step two (connecting a data source). Only 300 finish setup. Your team wants to A/B test step five welcome emails.",
+      "prompt": "What should the team do first?",
+      "options": [
+        {
+          "id": "pf-01-02-q4-a",
+          "text": "Fix step two, the earliest high-volume leak",
+          "is_correct": true,
+          "tempting_wrong_reason": null
+        },
+        {
+          "id": "pf-01-02-q4-b",
+          "text": "Run the welcome email A/B test",
+          "is_correct": false,
+          "tempting_wrong_reason": "Email tests do not address the step where most users quit."
+        },
+        {
+          "id": "pf-01-02-q4-c",
+          "text": "Add animated tooltips to step five",
+          "is_correct": false,
+          "tempting_wrong_reason": "Step five polish cannot recover users lost at step two."
+        },
+        {
+          "id": "pf-01-02-q4-d",
+          "text": "Increase weekly signup volume",
+          "is_correct": false,
+          "tempting_wrong_reason": "More signups only amplify the existing leak at step two."
+        }
+      ]
+    }
+  ]
+}

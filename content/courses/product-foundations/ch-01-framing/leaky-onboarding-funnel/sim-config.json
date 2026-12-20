@@ -1,0 +1,245 @@
+{
+  "lesson_id": "pf-01-02",
+  "mode": "step-flow",
+  "title": "Debugging a Leaky Onboarding Funnel",
+  "metrics": [
+    {
+      "id": "weekly_signups",
+      "label": "Weekly Signups",
+      "unit": "users"
+    },
+    {
+      "id": "step2_dropoff_rate",
+      "label": "Step 2 Drop-off Rate",
+      "unit": "percent"
+    },
+    {
+      "id": "activation_count",
+      "label": "Weekly Activations",
+      "unit": "users"
+    },
+    {
+      "id": "step5_email_lift",
+      "label": "Step 5 Email Lift",
+      "unit": "percent"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n-signup",
+      "label": "Weekly Signups",
+      "type": "entry"
+    },
+    {
+      "id": "n-step1",
+      "label": "Step 1: Account Created",
+      "type": "funnel_step"
+    },
+    {
+      "id": "n-leak-step2",
+      "label": "Step 2: Connect Data Source (60% Drop Off)",
+      "type": "drop_off"
+    },
+    {
+      "id": "n-step2-pass",
+      "label": "Step 2: Data Connected",
+      "type": "funnel_step"
+    },
+    {
+      "id": "n-steps3-5",
+      "label": "Steps 3-5: Setup & Invite",
+      "type": "funnel_step"
+    },
+    {
+      "id": "n-activation",
+      "label": "Activation: Setup Complete",
+      "type": "outcome"
+    },
+    {
+      "id": "n-wrong-focus",
+      "label": "Team A/B Tests Welcome Emails",
+      "type": "failure_mode"
+    },
+    {
+      "id": "n-right-focus",
+      "label": "Fix Step 2: Blank Dashboard",
+      "type": "solution"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-signup-to-step1",
+      "from": "n-signup",
+      "to": "n-step1",
+      "label": "100% start onboarding"
+    },
+    {
+      "id": "e-step1-to-leak",
+      "from": "n-step1",
+      "to": "n-leak-step2",
+      "label": "60% abandon at blank dashboard"
+    },
+    {
+      "id": "e-step1-to-step2",
+      "from": "n-step1",
+      "to": "n-step2-pass",
+      "label": "40% connect data source"
+    },
+    {
+      "id": "e-step2-to-steps35",
+      "from": "n-step2-pass",
+      "to": "n-steps3-5",
+      "label": "Proceed through setup"
+    },
+    {
+      "id": "e-steps35-to-activation",
+      "from": "n-steps3-5",
+      "to": "n-activation",
+      "label": "Complete final steps"
+    },
+    {
+      "id": "e-activation-to-wrong",
+      "from": "n-activation",
+      "to": "n-wrong-focus",
+      "label": "Team optimizes step 5 emails"
+    },
+    {
+      "id": "e-wrong-to-leak",
+      "from": "n-wrong-focus",
+      "to": "n-leak-step2",
+      "label": "Ignores earliest high-volume leak"
+    },
+    {
+      "id": "e-leak-to-right",
+      "from": "n-leak-step2",
+      "to": "n-right-focus",
+      "label": "Apply First Leak Rule"
+    },
+    {
+      "id": "e-right-to-step2",
+      "from": "n-right-focus",
+      "to": "n-step2-pass",
+      "label": "Fix dashboard, reduce drop off"
+    }
+  ],
+  "steps": [
+    {
+      "step_number": 1,
+      "title": "The Funnel Reality",
+      "explanation": "You sign up 2,000 users weekly, but only 300 finish setup. The funnel leaks hardest at step two, where users face a blank dashboard and abandon before connecting a data source.",
+      "active_node_ids": [
+        "n-signup",
+        "n-step1",
+        "n-leak-step2",
+        "n-step2-pass",
+        "n-steps3-5",
+        "n-activation"
+      ],
+      "active_edge_ids": [
+        "e-signup-to-step1",
+        "e-step1-to-leak",
+        "e-step1-to-step2",
+        "e-step2-to-steps35",
+        "e-steps35-to-activation"
+      ],
+      "metric_values": {
+        "weekly_signups": 2000,
+        "step2_dropoff_rate": 60,
+        "activation_count": 300
+      }
+    },
+    {
+      "step_number": 2,
+      "title": "The Wrong Instinct",
+      "explanation": "The team responds by A/B testing welcome email subject lines and adding animated tooltips at step five. They polish the end of the funnel while 60% of users never make it past step two.",
+      "active_node_ids": [
+        "n-signup",
+        "n-step1",
+        "n-leak-step2",
+        "n-step2-pass",
+        "n-steps3-5",
+        "n-activation",
+        "n-wrong-focus"
+      ],
+      "active_edge_ids": [
+        "e-signup-to-step1",
+        "e-step1-to-leak",
+        "e-step1-to-step2",
+        "e-step2-to-steps35",
+        "e-steps35-to-activation",
+        "e-activation-to-wrong",
+        "e-wrong-to-leak"
+      ],
+      "metric_values": {
+        "weekly_signups": 2000,
+        "step2_dropoff_rate": 60,
+        "activation_count": 300,
+        "step5_email_lift": 10
+      }
+    },
+    {
+      "step_number": 3,
+      "title": "The First Leak Rule",
+      "explanation": "Fix the earliest high-volume drop-off before optimizing anything downstream. Improving step five conversion helps almost no one if most users abandon at step two before they ever reach it.",
+      "active_node_ids": [
+        "n-signup",
+        "n-step1",
+        "n-leak-step2",
+        "n-step2-pass",
+        "n-steps3-5",
+        "n-activation",
+        "n-wrong-focus",
+        "n-right-focus"
+      ],
+      "active_edge_ids": [
+        "e-signup-to-step1",
+        "e-step1-to-leak",
+        "e-step1-to-step2",
+        "e-step2-to-steps35",
+        "e-steps35-to-activation",
+        "e-activation-to-wrong",
+        "e-wrong-to-leak",
+        "e-leak-to-right",
+        "e-right-to-step2"
+      ],
+      "metric_values": {
+        "weekly_signups": 2000,
+        "step2_dropoff_rate": 60,
+        "activation_count": 300,
+        "step5_email_lift": 10
+      }
+    },
+    {
+      "step_number": 4,
+      "title": "The Fix",
+      "explanation": "By fixing the blank dashboard at step two, more users reach steps three through five. Downstream optimizations like welcome emails only matter once the earliest leak is plugged.",
+      "active_node_ids": [
+        "n-signup",
+        "n-step1",
+        "n-leak-step2",
+        "n-step2-pass",
+        "n-steps3-5",
+        "n-activation",
+        "n-wrong-focus",
+        "n-right-focus"
+      ],
+      "active_edge_ids": [
+        "e-signup-to-step1",
+        "e-step1-to-leak",
+        "e-step1-to-step2",
+        "e-step2-to-steps35",
+        "e-steps35-to-activation",
+        "e-activation-to-wrong",
+        "e-wrong-to-leak",
+        "e-leak-to-right",
+        "e-right-to-step2"
+      ],
+      "metric_values": {
+        "weekly_signups": 2000,
+        "step2_dropoff_rate": 40,
+        "activation_count": 450,
+        "step5_email_lift": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+---
+id: "pf-01-02"
+course_id: "product-foundations-seed"
+chapter_id: "ch-01-framing"
+slug: "leaky-onboarding-funnel"
+title: "Debugging a Leaky Onboarding Funnel"
+summary: "Learn to find where new users drop off during onboarding and fix the first high-volume leak before optimizing later steps."
+estimated_minutes: 7
+difficulty: "practitioner"
+concepts_introduced: ["Onboarding funnel analysis", "Activation moment identification", "Drop-off segmentation"]
+prerequisite_lesson_ids: ["pf-01-01"]
+has_interactive_flow: true
+has_quiz: true
+has_artifact: false
+---
+
+## The Failure: Optimizing the Wrong Leak
+
+<Callout type="warn">
+Your onboarding funnel isn't leaking at the end. It's hemorrhaging at step two.
+</Callout>
+
+You sign up 2,000 users a week. Only 300 finish setup. Your team responds by A/B testing welcome email subject lines and adding animated tooltips. Meanwhile, 60% of new users drop off before they ever connect a data source or invite a teammate. You're polishing step five while step two is a revolving door. Fixing the welcome email won't move activation if most users never make it past the first blank dashboard.
+
+## Mental Model: The First Leak Rule
+
+<Callout type="info">
+Fix the earliest high-volume drop-off before optimizing anything downstream.
+</Callout>
+
+Onboarding is a chain. If 60% of users abandon at step two, improving step five conversion from 80% to 90% gains you almost nothing. The math is brutal: 2,000 signups × 40% step-two retention × 90% step-five completion equals 720 activated users. Fix step two to 60% retention, and you jump to 1,080—without touching a single later screen. Always patch the first leak with volume before polishing the finish line.
+
+## Playbook: Find and Patch the Leak
+
+<Steps>
+<Step>
+Instrument every onboarding event: signup, welcome screen, first core action, and aha moment. Do not stop at "account created."
+</Step>
+<Step>
+Calculate step-to-step conversion. Flag any drop-off above 30% to 40% as your primary leak.
+</Step>
+<Step>
+Segment by acquisition source, plan tier, and device. A leak that hides in aggregate often screams in one segment, such as mobile signups from paid social.
+</Step>
+<Step>
+Run one intervention on that step. Remove a required field, add a pre-filled template, or skip optional setup. Measure for 14 days before moving to the next leak.
+</Step>
+</Steps>
+
+<Tabs items={['Wrong Way', 'Right Way']}>
+<Tab value="Wrong Way">
+Copy a competitor's six-screen wizard. Add three tooltips. Send daily push notifications to nudge incomplete users. Hope engagement improves.
+</Tab>
+<Tab value="Right Way">
+Instrument step-level drop-off. Identify that 55% abandon at "connect data source." Replace manual CSV upload with a one-click integration. Watch activation rise from 12% to 28% in two weeks.
+</Tab>
+</Tabs>
