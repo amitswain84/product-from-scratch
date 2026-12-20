@@ -14,6 +14,8 @@ export interface DashboardTrackSummary {
   generatedCount: number;
   caseStudyCount: number;
   capstoneCount: number;
+  estimatedHoursLabel: string;
+  shortLevel: string;
   nextLessonTitle: string | null;
   href: string;
 }
@@ -83,6 +85,7 @@ export function getDashboardData(): DashboardData {
     let trackGenerated = 0;
     let trackCaseStudies = 0;
     let trackCapstones = 0;
+    let trackMinutes = 0;
     let nextLessonTitle: string | null = null;
 
     for (const ch of course.chapters ?? []) {
@@ -93,6 +96,7 @@ export function getDashboardData(): DashboardData {
 
         trackTotal += 1;
         totalItems += 1;
+        trackMinutes += lesson.estimated_minutes || 6;
 
         if (itemType === 'case_study') {
           trackCaseStudies += 1;
@@ -132,6 +136,15 @@ export function getDashboardData(): DashboardData {
       }
     }
 
+    const rawHours = Math.max(1, Math.round((trackMinutes / 60) * 2) / 2);
+    const estimatedHoursLabel = `~${rawHours}h`;
+    const rawLevel = (course.level_range || '').replace(/->/g, '→').trim();
+    const shortLevel = /beginner/i.test(rawLevel) && !/intermediate/i.test(rawLevel)
+      ? 'Beginner'
+      : /advanced|expert/i.test(rawLevel)
+        ? 'Advanced'
+        : 'Intermediate';
+
     tracks.push({
       id: course.id,
       code,
@@ -143,6 +156,8 @@ export function getDashboardData(): DashboardData {
       generatedCount: trackGenerated,
       caseStudyCount: trackCaseStudies,
       capstoneCount: trackCapstones,
+      estimatedHoursLabel,
+      shortLevel,
       nextLessonTitle,
       href: `/tracks/${skillSlug}`,
     });

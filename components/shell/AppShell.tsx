@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { MotionConfig, motion } from 'motion/react';
 import {
+  Bookmark,
   BookMarked,
   Flame,
   Layers,
@@ -12,6 +13,7 @@ import {
   Moon,
   PanelLeft,
   Search,
+  Sparkles,
   Sun,
 } from 'lucide-react';
 import type { SearchItem } from '@/lib/curriculum-index';
@@ -39,7 +41,10 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/tracks', label: 'Tracks', icon: Layers },
   { href: '/library', label: 'Library', icon: BookMarked },
+  { href: '/library?tab=saved', label: 'Bookmarks', icon: Bookmark },
 ] as const;
+
+const MOBILE_NAV_ITEMS = NAV_ITEMS.slice(0, 3);
 
 const SKILL_TRACK_LINKS = [
   { code: 'S1', slug: 'foundations', label: 'Foundations', href: '/tracks/foundations' },
@@ -100,10 +105,12 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
     setIsDark(nextDark);
   };
 
-  const isNavActive = (href: string) =>
-    href === '/tracks'
+  const isNavActive = (href: string) => {
+    if (href.includes('?')) return false;
+    return href === '/tracks'
       ? pathname === '/tracks'
       : pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -155,8 +162,13 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
               </button>
             </div>
 
-            {/* Right: Streak Pill + Theme Toggle + GitHub Link (hidden on < sm) */}
+            {/* Right: XP Pill + Streak Pill + Theme Toggle + GitHub Link (hidden on < sm) */}
             <div className="flex shrink-0 items-center gap-1.5">
+              <span className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium tabular-nums text-muted-foreground">
+                <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>0 XP</span>
+              </span>
+
               <span className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium tabular-nums text-foreground">
                 <Flame
                   className={
@@ -315,12 +327,24 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
 
             {/* Anchored Sidebar Footer */}
             {!collapsed && (
-              <div className="border-t border-border/60 px-4 py-3 pb-12">
+              <div className="space-y-2.5 border-t border-border/60 px-3 py-3 pb-12">
+                <Link
+                  href="/tracks/foundations"
+                  className="block rounded-lg border border-border/70 bg-muted/40 p-2.5 transition-colors hover:border-foreground/20"
+                >
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                    New updates
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-foreground">
+                    {trackCounts.foundations?.generated ?? 2} live lessons in S1
+                  </p>
+                </Link>
+
                 <a
                   href="https://github.com/amitswain84/product-from-scratch"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                  className="flex items-center justify-between px-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <span>Open Source · MIT</span>
                   <GitHubIcon className="h-3.5 w-3.5" />
@@ -342,7 +366,7 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
           className="md:hidden fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
         >
           <div className="grid grid-cols-3">
-            {NAV_ITEMS.map((item) => {
+            {MOBILE_NAV_ITEMS.map((item) => {
               const active = isNavActive(item.href);
               const Icon = item.icon;
               return (
