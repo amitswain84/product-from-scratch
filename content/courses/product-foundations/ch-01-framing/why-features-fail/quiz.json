@@ -4,126 +4,99 @@
   "target_id": "pf-01-01",
   "questions": [
     {
-      "id": "pf-01-01-q1",
-      "scenario": null,
-      "prompt": "Why do most features fail before launch?",
+      "id": "q1",
+      "prompt": "What is solution bias in product development?",
       "options": [
         {
-          "id": "a",
-          "text": "They solve a problem nobody has",
+          "id": "q1a",
+          "text": "Falling in love with a feature before validating the user's problem",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "b",
-          "text": "They have too many buttons",
+          "id": "q1b",
+          "text": "Building features quickly to beat competitors to market",
           "is_correct": false,
-          "tempting_wrong_reason": "UI clutter can hurt, but features die mainly because they lack real demand."
+          "tempting_wrong_reason": "Speed is execution, not the cognitive bias of preferring solutions over problems."
         },
         {
-          "id": "c",
-          "text": "They launch on a Tuesday",
+          "id": "q1c",
+          "text": "Letting engineers choose which features to build next",
           "is_correct": false,
-          "tempting_wrong_reason": "Launch day timing does not determine whether a problem is worth solving."
-        },
-        {
-          "id": "d",
-          "text": "They cost too much to build",
-          "is_correct": false,
-          "tempting_wrong_reason": "Expensive features can succeed if they address a real, painful need."
+          "tempting_wrong_reason": "That is ownership or governance, not the bias of solution-first thinking."
         }
       ]
     },
     {
-      "id": "pf-01-01-q2",
-      "scenario": null,
-      "prompt": "What is solution bias?",
+      "id": "q2",
+      "prompt": "Why do most shipped features see little adoption?",
       "options": [
         {
-          "id": "a",
-          "text": "Falling in love with a feature before proving the problem",
+          "id": "q2a",
+          "text": "Teams optimize for output instead of proven outcomes",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "b",
-          "text": "Preferring simple solutions over complex ones",
+          "id": "q2b",
+          "text": "Engineering quality is usually too low",
           "is_correct": false,
-          "tempting_wrong_reason": "Simplicity is good, but solution bias is about skipping problem validation."
+          "tempting_wrong_reason": "The lesson states the issue is rarely engineering quality."
         },
         {
-          "id": "c",
-          "text": "Building only what stakeholders request",
+          "id": "q2c",
+          "text": "Users dislike all new software by default",
           "is_correct": false,
-          "tempting_wrong_reason": "Stakeholder requests can be valid if the underlying problem is real."
-        },
-        {
-          "id": "d",
-          "text": "Skipping design reviews",
-          "is_correct": false,
-          "tempting_wrong_reason": "Design reviews matter, but they are not the definition of solution bias."
+          "tempting_wrong_reason": "Adoption failure is usually a framing problem, not inherent user resistance."
         }
       ]
     },
     {
-      "id": "pf-01-01-q3",
-      "scenario": null,
-      "prompt": "What should you ask before building a feature?",
+      "id": "q3",
+      "prompt": "What should teams validate before writing requirements?",
       "options": [
         {
-          "id": "a",
-          "text": "What painful job is the customer trying to accomplish?",
+          "id": "q3a",
+          "text": "That the user's pain is real, frequent, and painful enough",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "b",
-          "text": "How fast can we ship this?",
+          "id": "q3b",
+          "text": "That the feature looks good on the roadmap",
           "is_correct": false,
-          "tempting_wrong_reason": "Speed matters only after you confirm the problem is worth solving."
+          "tempting_wrong_reason": "Roadmap visibility does not prove user demand or value."
         },
         {
-          "id": "c",
-          "text": "What does the competitor's dashboard look like?",
+          "id": "q3c",
+          "text": "That stakeholders have approved the design mockups",
           "is_correct": false,
-          "tempting_wrong_reason": "Copying competitors does not validate that your users have the same pain."
-        },
-        {
-          "id": "d",
-          "text": "How many features can we fit in this release?",
-          "is_correct": false,
-          "tempting_wrong_reason": "Feature count is a roadmap metric, not a problem-validation signal."
+          "tempting_wrong_reason": "Stakeholder approval is not evidence that users will adopt the feature."
         }
       ]
     },
     {
-      "id": "pf-01-01-q4",
-      "scenario": "A stakeholder requests a dashboard. You spec, design, and ship it. Two weeks later, adoption is flat.",
-      "prompt": "What is the most likely root cause?",
+      "id": "q4",
+      "scenario": "A sales leader demands a custom export dashboard to close one enterprise deal. The team has no evidence other customers need it.",
+      "prompt": "What is the best first response?",
       "options": [
         {
-          "id": "a",
-          "text": "The team validated the build but not the underlying problem",
+          "id": "q4a",
+          "text": "Ask what job-to-be-done the deal requires and validate demand beyond one customer",
           "is_correct": true,
           "tempting_wrong_reason": null
         },
         {
-          "id": "b",
-          "text": "The dashboard needed more charts",
+          "id": "q4b",
+          "text": "Build it quickly to secure the deal and worry about adoption later",
           "is_correct": false,
-          "tempting_wrong_reason": "Adding charts rarely fixes a feature that solves no real pain."
+          "tempting_wrong_reason": "Shipping for one deal creates feature-graveyard waste without proven demand."
         },
         {
-          "id": "c",
-          "text": "The launch happened on a Friday",
+          "id": "q4c",
+          "text": "Add it to the roadmap for next quarter and notify stakeholders",
           "is_correct": false,
-          "tempting_wrong_reason": "Launch timing does not create demand for an unwanted feature."
-        },
-        {
-          "id": "d",
-          "text": "Users need more training sessions",
-          "is_correct": false,
-          "tempting_wrong_reason": "Training cannot make users adopt a feature they do not need."
+          "tempting_wrong_reason": "Roadmap placement is not validation and delays the real framing work."
         }
       ]
     }

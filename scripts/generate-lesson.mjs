@@ -25,27 +25,87 @@ function parseArgs(argv) {
   return args;
 }
 
-async function runOptionalAsset(name, shouldRun, fn) {
+async function runOptionalAsset(name, shouldRun, fn, validateFn = null) {
   if (!shouldRun) {
     return { value: null, status: 'skipped_by_plan' };
   }
   let lastError = null;
-  for (let attempt = 1; attempt <= 2; attempt += 1) {
+  let feedback = '';
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const value = await fn();
+      const value = await fn(feedback);
       if (value === null || value === undefined || value === '') {
         throw new Error(`${name} returned empty result`);
+      }
+      if (validateFn) {
+        const validationErr = validateFn(value);
+        if (validationErr) {
+          throw new Error(validationErr);
+        }
       }
       return { value, status: 'generated' };
     } catch (err) {
       lastError = err;
-      if (attempt === 1) {
-        console.warn(`[generate-lesson] ${name} failed (${err.message}); retrying once...`);
+      feedback = err?.message || 'Validation failed';
+      if (attempt < 3) {
+        console.warn(`[generate-lesson] ${name} attempt ${attempt}/3 failed (${feedback}); retrying...`);
       }
     }
   }
-  console.warn(`[generate-lesson] ${name} failed after retry: ${lastError?.message}`);
+  console.warn(`[generate-lesson] ${name} failed after 2 retries: ${lastError?.message}`);
   return { value: null, status: 'failed', error: lastError?.message || 'Unknown error' };
+}
+
+function validateCheatsheetInline(md) {
+  if (!md.includes('## Core Mental Model')) return 'missing ## Core Mental Model';
+  const redFlags = (md.split('## 3 Red Flags to Watch For')[1]?.split(/^##\s+/m)[0] || '').match(/^\s*(?:\d+\.|-|\*)\s+/gm) || [];
+  if (redFlags.length < 3) return `needs >= 3 red flags (got ${redFlags.length})`;
+  const checks = md.match(/^\s*-\s+\[[ xX]\]\s+/gm) || [];
+  if (checks.length < 4) return `needs >= 4 checklist items (got ${checks.length})`;
+  return null;
+}
+
+function validateArtifactInline(md) {
+  if (!md.includes('## Template')) return 'missing ## Template';
+  if (!md.includes('## Worked Example')) return 'missing ## Worked Example';
+  const tmpl = md.split('## Template')[1]?.split(/^##\s+/m)[0] || '';
+  if (!tmpl.includes('|') && !/\[[^\]]+\]/.test(tmpl) && !/^###\s+/m.test(tmpl)) {
+    return '## Template lacks structured table, placeholders, or subheadings';
+  }
+  return null;
+}
+
+function validateSimInline(sim) {
+  const nodes = Array.isArray(sim?.nodes) ? sim.nodes : [];
+  if (nodes.length < 4) return `needs >= 4 nodes (got ${nodes.length})`;
+  const nodeIds = new Set(nodes.map((n) => n?.id).filter(Boolean));
+  for (const e of sim?.edges ?? []) {
+    if (!nodeIds.has(e?.from) || !nodeIds.has(e?.to)) {
+      return `edge "${e?.from} -> ${e?.to}" references missing node ID`;
+    }
+  }
+  for (const s of sim?.steps ?? []) {
+    for (const nid of s?.active_node_ids ?? []) {
+      if (!nodeIds.has(nid)) return `step ${s?.step_number} references invalid node ID "${nid}"`;
+    }
+  }
+  return null;
+}
+
+function validateQuizInline(quiz) {
+  const qs = Array.isArray(quiz?.questions) ? quiz.questions : [];
+  if (qs.length === 0) return 'questions array is empty';
+  for (const q of qs) {
+    const opts = Array.isArray(q?.options) ? q.options : [];
+    if (opts.length === 0) return `question "${q?.id}" has empty options`;
+    if (!opts.some((o) => o?.is_correct === true)) return `question "${q?.id}" has no correct option`;
+    for (const o of opts) {
+      if (o?.is_correct === false && (!o?.tempting_wrong_reason || !String(o.tempting_wrong_reason).trim())) {
+        return `wrong option "${o?.id}" missing tempting_wrong_reason`;
+      }
+    }
+  }
+  return null;
 }
 
 function readText(relPath) {
@@ -176,10 +236,10 @@ ${brain.schemas.lesson}
   has_interactive_flow: ${assetPlan.include_sim}
   has_quiz: ${assetPlan.include_quiz}
   has_artifact: ${assetPlan.include_artifact}
-- 1 lesson = 1 failure mode + 1 mental model + 1 concrete takeaway (~60-90 words max per section).
+- 1 lesson = 1 failure mode + 1 mental model + 1 concrete takeaway (~60-90 words max per ## section, concrete practitioner voice with real numbers and specific failure modes).
 - Do NOT include a duplicate # H1 title in the MDX body; start sections at ##.
-- Do NOT use <DepthToggle> or raw ## Quick Check markdown quiz lists.
-- Use native Fumadocs components (<Callout>, <Tabs>/<Tab>, <Steps>/<Step>, and at most 1-2 <Accordions><Accordion title="Go Deeper">).
+- Do NOT use <DepthToggle>, "Go Deeper" / <Accordions>, or raw ## Quick Check markdown quiz lists.
+- Use native Fumadocs components (<Callout>, <Tabs>/<Tab>, <Steps>/<Step>). Never repeat the tab label ("Wrong Way" / "Right Way") inside the <Tab> body.
 ${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
 `.trim();
 
@@ -208,7 +268,7 @@ ${lessonMdx.slice(0, 1400)}
 ${brain.skills.quizAndCheatsheet}
 
 ### Requirements
-- "cheatsheet_md": Must include "# ${lesson.title} — 1-Page Field Card", "## Core Mental Model", "## 3 Red Flags to Watch For", "## Quick Action Checklist" (with - [ ] items).
+- "cheatsheet_md": Must include "# ${lesson.title} — 1-Page Field Card", "## Core Mental Model", "## 3 Red Flags to Watch For" (at least 3 numbered/bulleted items), "## Quick Action Checklist" (at least 4 - [ ] items).
 ${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
 `.trim();
 
@@ -234,6 +294,8 @@ ${brain.skills.quizAndCheatsheet}
 
 ### Requirements
 - "artifact_md": Must include YAML frontmatter (id, title, type, role_tags) and sections "## When to Use", "## Template", "## Worked Example".
+- "## Template" MUST be a copy-ready structured template (Markdown table or labelled brief with explicit fill-in placeholders like [Target User], [Metric], [Owner]).
+- "## Worked Example" MUST show a realistic filled-in version of that exact same structure.
 ${repairFeedback ? `\n### REPAIR FEEDBACK:\n${repairFeedback}` : ''}
 `.trim();
 
@@ -536,11 +598,17 @@ async function main() {
   for (let attempt = 0; attempt <= maxRepairs; attempt += 1) {
     console.log(`\n[generate-lesson] Generating "${lesson.id}" (attempt ${attempt + 1}/${maxRepairs + 1})...`);
     const lessonMdx = await generateLessonMdx(lesson, assetPlan, brain, repairFeedback);
-    const cheatsheetRes = await runOptionalAsset('cheatsheet', assetPlan.include_cheatsheet, () =>
-      generateCheatsheet(lesson, lessonMdx, brain, repairFeedback)
+    const cheatsheetRes = await runOptionalAsset(
+      'cheatsheet',
+      assetPlan.include_cheatsheet,
+      (fb) => generateCheatsheet(lesson, lessonMdx, brain, [repairFeedback, fb].filter(Boolean).join('\n')),
+      validateCheatsheetInline
     );
-    const artifactRes = await runOptionalAsset('artifact', assetPlan.include_artifact, () =>
-      generateArtifact(lesson, lessonMdx, brain, repairFeedback)
+    const artifactRes = await runOptionalAsset(
+      'artifact',
+      assetPlan.include_artifact,
+      (fb) => generateArtifact(lesson, lessonMdx, brain, [repairFeedback, fb].filter(Boolean).join('\n')),
+      validateArtifactInline
     );
     const proseBundle = {
       lesson_mdx: lessonMdx,
@@ -548,11 +616,17 @@ async function main() {
       artifact_md: artifactRes.value,
     };
 
-    const simRes = await runOptionalAsset('sim', assetPlan.include_sim, () =>
-      generateSimConfig(lesson, proseBundle, brain, repairFeedback)
+    const simRes = await runOptionalAsset(
+      'sim',
+      assetPlan.include_sim,
+      (fb) => generateSimConfig(lesson, proseBundle, brain, [repairFeedback, fb].filter(Boolean).join('\n')),
+      validateSimInline
     );
-    const quizRes = await runOptionalAsset('quiz', assetPlan.include_quiz, () =>
-      generateQuiz(lesson, proseBundle, brain, repairFeedback)
+    const quizRes = await runOptionalAsset(
+      'quiz',
+      assetPlan.include_quiz,
+      (fb) => generateQuiz(lesson, proseBundle, brain, [repairFeedback, fb].filter(Boolean).join('\n')),
+      validateQuizInline
     );
 
     assetStatuses = {

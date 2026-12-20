@@ -4,19 +4,19 @@
   "title": "Why Most Features Fail Before Launch",
   "metrics": [
     {
-      "id": "solution_bias",
-      "label": "Solution Bias",
-      "unit": "score"
+      "id": "features_shipped",
+      "label": "Features Shipped",
+      "unit": "count"
     },
     {
-      "id": "problem_clarity",
-      "label": "Problem Clarity",
-      "unit": "score"
-    },
-    {
-      "id": "adoption",
-      "label": "Feature Adoption",
+      "id": "adoption_rate",
+      "label": "Adoption Rate",
       "unit": "%"
+    },
+    {
+      "id": "wasted_effort",
+      "label": "Engineering Hours Wasted",
+      "unit": "hours"
     }
   ],
   "nodes": [
@@ -26,109 +26,121 @@
       "type": "trigger"
     },
     {
-      "id": "solution_bias",
-      "label": "Team Falls in Love with Solution",
-      "type": "bias"
+      "id": "solution_design",
+      "label": "Team Designs Solution",
+      "type": "activity"
     },
     {
-      "id": "build_launch",
-      "label": "Build & Launch Feature",
-      "type": "action"
+      "id": "engineering_build",
+      "label": "Engineering Builds Feature",
+      "type": "activity"
     },
     {
-      "id": "crickets",
-      "label": "Adoption Flat / Crickets",
+      "id": "launch",
+      "label": "Feature Launches",
+      "type": "milestone"
+    },
+    {
+      "id": "graveyard",
+      "label": "Feature Graveyard (No Adoption)",
       "type": "outcome"
-    },
-    {
-      "id": "problem_first",
-      "label": "Validate Problem First",
-      "type": "correction"
     }
   ],
   "edges": [
     {
+      "id": "e1",
       "from": "stakeholder_request",
-      "to": "solution_bias",
-      "label": "Jump to solution"
+      "to": "solution_design",
+      "label": "Solution bias kicks in"
     },
     {
-      "from": "solution_bias",
-      "to": "build_launch",
-      "label": "Spec and ship"
+      "id": "e2",
+      "from": "solution_design",
+      "to": "engineering_build",
+      "label": "Mockups approved"
     },
     {
-      "from": "build_launch",
-      "to": "crickets",
-      "label": "No validated pain"
+      "id": "e3",
+      "from": "engineering_build",
+      "to": "launch",
+      "label": "Shipped to production"
     },
     {
-      "from": "stakeholder_request",
-      "to": "problem_first",
-      "label": "Frame the problem"
+      "id": "e4",
+      "from": "launch",
+      "to": "graveyard",
+      "label": "Users ignore it"
     }
   ],
   "steps": [
     {
       "step_number": 1,
-      "title": "The Request Arrives",
-      "explanation": "A stakeholder requests a dashboard. The team immediately starts thinking about features instead of the user's job-to-be-done.",
+      "title": "The Request",
+      "explanation": "A stakeholder proposes a feature based on a hunch, not validated user pain. The team falls in love with the solution before proving the problem.",
       "active_node_ids": [
         "stakeholder_request"
       ],
       "active_edge_ids": [],
       "metric_values": {
-        "solution_bias": 10,
-        "problem_clarity": 20,
-        "adoption": 0
+        "features_shipped": 0,
+        "adoption_rate": 0,
+        "wasted_effort": 0
       }
     },
     {
       "step_number": 2,
-      "title": "Solution Bias Kicks In",
-      "explanation": "The team falls in love with the dashboard idea before validating whether the problem is real. They spec, design, and prioritize the build.",
+      "title": "Design and Build",
+      "explanation": "Designers mock up the requested solution and engineers build it. No one checks whether the pain is real, frequent, or painful enough to change behavior.",
       "active_node_ids": [
         "stakeholder_request",
-        "solution_bias"
+        "solution_design",
+        "engineering_build"
       ],
-      "active_edge_ids": [],
+      "active_edge_ids": [
+        "e1",
+        "e2"
+      ],
       "metric_values": {
-        "solution_bias": 90,
-        "problem_clarity": 20,
-        "adoption": 0
+        "features_shipped": 0,
+        "adoption_rate": 0,
+        "wasted_effort": 120
       }
     },
     {
       "step_number": 3,
-      "title": "Build and Launch",
-      "explanation": "Without problem validation, the team ships the feature. Two weeks later, adoption is flat because no one needed another view.",
+      "title": "Launch",
+      "explanation": "The feature ships to production. Success is measured as 'shipped' rather than 'used,' so the team celebrates the output instead of the outcome.",
       "active_node_ids": [
         "stakeholder_request",
-        "solution_bias",
-        "build_launch"
+        "solution_design",
+        "engineering_build",
+        "launch"
       ],
-      "active_edge_ids": [],
+      "active_edge_ids": [
+        "e1",
+        "e2",
+        "e3"
+      ],
       "metric_values": {
-        "solution_bias": 90,
-        "problem_clarity": 20,
-        "adoption": 5
+        "features_shipped": 1,
+        "adoption_rate": 0,
+        "wasted_effort": 120
       }
     },
     {
       "step_number": 4,
-      "title": "Crickets vs. Problem-First",
-      "explanation": "The feature dies in the graveyard. The right way starts with the user's painful job-to-be-done and validates workarounds before building anything.",
+      "title": "The Graveyard",
+      "explanation": "60–80% of features see little to no adoption. The feature joins the graveyard because the team optimized for output instead of outcome.",
       "active_node_ids": [
-        "stakeholder_request",
-        "build_launch",
-        "crickets",
-        "problem_first"
+        "graveyard"
       ],
-      "active_edge_ids": [],
+      "active_edge_ids": [
+        "e4"
+      ],
       "metric_values": {
-        "solution_bias": 90,
-        "problem_clarity": 80,
-        "adoption": 5
+        "features_shipped": 1,
+        "adoption_rate": 5,
+        "wasted_effort": 120
       }
     }
   ]

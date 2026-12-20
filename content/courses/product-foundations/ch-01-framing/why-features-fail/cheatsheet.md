@@ -1,15 +1,15 @@
 # Why Most Features Fail Before Launch — 1-Page Field Card
 
 ## Core Mental Model
-Problem-First Framing: Start with the user's painful job-to-be-done, not your roadmap. Validate the problem before you validate the build. Most features die in the feature graveyard because teams fall in love with solutions (Solution Bias) before proving the problem is real.
+Shipped is not success. Validate the job-to-be-done and prove the pain is real, frequent, and urgent before writing requirements. Optimize for outcome (adoption/behavior change), not output (features shipped).
 
 ## 3 Red Flags to Watch For
-- Stakeholder requests a specific feature without describing the user pain it solves.
-- Team discusses design, specs, and launch dates before defining success metrics for the problem.
-- No one can articulate what customers are currently doing as a workaround or why it's failing.
+1. Stakeholders request a specific feature without describing the user problem or job-to-be-done.
+2. Success is defined as \"launch date\" or \"story points completed\" rather than usage or retention.
+3. No evidence that the pain is frequent or painful enough to make users change behavior.
 
 ## Quick Action Checklist
-- [ ] Write down the job-to-be-done in one sentence before opening Figma or Jira.
-- [ ] Interview at least 3 users about the pain and current workarounds.
-- [ ] Define the problem statement and success metric before drafting requirements.
-- [ ] Kill or pivot the feature if the problem isn't validated.
+- [ ] Write the problem statement before any solution sketching.
+- [ ] Identify the target user and their job-to-be-done.
+- [ ] Define the adoption metric that proves the feature works.
+- [ ] Run a quick evidence check (interviews, data, support tickets) before roadmap commitment.

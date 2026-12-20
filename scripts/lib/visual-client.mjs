@@ -9,7 +9,7 @@ if (fs.existsSync(ENV_LOCAL_PATH)) {
 }
 
 const POSTER_STYLE_SUFFIX =
-  'Landscape 16:9 editorial minimalist illustration on a deep charcoal matte dark background (#0A0A0A), crisp monochrome lines (#FAFAFA), at most 1-2 subtle accent colors (#10B981 or #F59E0B), avoid bright beige or yellow paper backgrounds, zero clutter, no watermarks.';
+  'Landscape 1200x628 (1.91:1) editorial minimalist illustration on a matte dark background (#0A0A0A), crisp monochrome lines (#FAFAFA), at most 1-2 subtle accent colors (#10B981 or #F59E0B), avoid bright beige or yellow paper backgrounds, zero clutter, no watermarks.';
 
 export async function generateNapkinVisual({ prompt, slug, outDir }) {
   const apiKey = process.env.NAPKIN_API_KEY;
@@ -33,6 +33,8 @@ export async function generateNapkinVisual({ prompt, slug, outDir }) {
         content: prompt,
         color_mode: 'dark',
         transparent: true,
+        width: 1200,
+        height: 628,
       }),
       signal: AbortSignal.timeout(45_000),
     });
@@ -90,10 +92,20 @@ async function tryCloudflarePoster({ styledPrompt, outPath }) {
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
   if (!accountId || !apiToken) return false;
 
-  console.log('[visual-client] Generating poster via Cloudflare Workers AI...');
-  const res = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
-    {
+  console.log('[visual-client] Generating 1200x628 poster via Cloudflare Workers AI...');
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
+  let res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ prompt: styledPrompt, steps: 4, width: 1200, height: 628 }),
+    signal: AbortSignal.timeout(60_000),
+  });
+
+  if (res.status === 400) {
+    res = await fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiToken}`,
@@ -101,8 +113,8 @@ async function tryCloudflarePoster({ styledPrompt, outPath }) {
       },
       body: JSON.stringify({ prompt: styledPrompt, steps: 4 }),
       signal: AbortSignal.timeout(60_000),
-    }
-  );
+    });
+  }
 
   if (!res.ok) {
     throw new Error(`Cloudflare AI returned ${res.status}`);

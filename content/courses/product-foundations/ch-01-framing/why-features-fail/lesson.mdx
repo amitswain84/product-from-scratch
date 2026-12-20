@@ -1,59 +1,37 @@
 ---
-id: pf-01-01
-course_id: product-foundations-seed
-chapter_id: ch-01-framing
-slug: why-features-fail
-title: Why Most Features Fail Before Launch
-summary: Teams ship features nobody asked for because they fall in love with solutions before validating the problem.
+id: "pf-01-01"
+course_id: "product-foundations-seed"
+chapter_id: "ch-01-framing"
+slug: "why-features-fail"
+title: "Why Most Features Fail Before Launch"
+summary: "Most shipped features never get used. This lesson breaks down why teams build the wrong things and how to frame real problems before writing a single requirement."
 estimated_minutes: 6
-difficulty: beginner
-concepts_introduced: ["Solution Bias", "Problem-First Framing", "Feature Graveyard"]
+difficulty: "beginner"
+concepts_introduced: ["Solution Bias", "Feature Graveyard", "Problem-First Framing"]
 prerequisite_lesson_ids: []
 has_interactive_flow: true
 has_quiz: true
 has_artifact: true
 ---
 
-## The Failure Mode: Solution Bias
+<Callout type="warn">60–80% of features in typical SaaS products see little to no adoption after launch. The issue usually isn't engineering quality—it's building solutions before the problem is proven.</Callout>
 
-Teams fall in love with a feature idea before proving the problem is real. They build, launch, and hear crickets. The feature dies not because it’s poorly executed, but because it solved nothing worth solving.
+## The Feature Graveyard
+Teams ship features that look good on roadmaps but die in production. The failure mode is specific: stakeholders request a solution, designers mock it up, engineers build it, and nobody uses it. You don't have an execution problem. You have a framing problem—optimizing for output instead of outcome.
 
-<Callout type="warn">
-Most features fail before launch because teams validate the build, not the problem.
-</Callout>
-
-## The Mental Model: Problem-First Framing
-
-Start with the user’s painful job-to-be-done, not your roadmap. Ask: “What is the customer trying to accomplish, and why are current workarounds failing?” If you can’t articulate the pain, you have no business building a feature.
-
-## The Contrast
+## Mental Model: Solution Bias
+Solution bias is the instinct to fall in love with a feature before validating the user's job-to-be-done. Teams treat "shipped" as success instead of "used," skipping evidence that the pain is real, frequent, and painful enough to change behavior. That's how roadmaps fill with zombies.
 
 <Tabs items={['Wrong Way', 'Right Way']}>
-<Tab value="Wrong Way">
-
-Stakeholder requests a dashboard. You spec it, design it, and ship it. Two weeks later, adoption is flat because no one needed another view.
-
-</Tab>
-<Tab value="Right Way">
-
-Stakeholder requests a dashboard. You interview users and discover they actually need to spot churn risk in under 30 seconds. You prototype that signal, test it, then decide whether a dashboard is even the right vehicle.
-
-</Tab>
+<Tab value="Wrong Way">"Competitors have an AI summary button, so we need one too." The team builds it in Q3, ships on time, then watches daily active users flatline because no one asked for it.</Tab>
+<Tab value="Right Way">"Users drop off at onboarding step 3 because setup takes 12 minutes." The team validates the pain, prototypes a fix, and measures time-to-value before committing engineering time.</Tab>
 </Tabs>
 
-## Your Takeaway: Kill Features Before They Cost You
-
-Before writing a single ticket, document the problem, the evidence, and the success metric. If the problem isn’t painful and proven, the feature doesn’t exist yet.
+## Takeaway: The 48-Hour Problem Test
+Before any feature enters the roadmap, answer three questions in writing: Who exactly has this pain? What painful workaround are they using today? Which metric improves if we solve it? If you can't complete this in 48 hours, the feature doesn't exist yet.
 
 <Steps>
-<Step>Write down the user’s job-to-be-done in one sentence.</Step>
-<Step>List three current workarounds and why they suck.</Step>
-<Step>Define the metric that proves the problem is solved.</Step>
-<Step>Only then sketch the feature.</Step>
+<Step>Name one specific user segment experiencing the problem.</Step>
+<Step>Document their current workaround and estimate the time or money it costs them.</Step>
+<Step>Define the single metric that moves if the problem is solved.</Step>
 </Steps>
-
-<Accordions>
-<Accordion title="Go Deeper">
-Solution bias is hardest to kill when leadership proposes the feature. Use a “pre-mortem”: imagine the feature launched and failed, then work backward to name why. This surfaces hidden assumptions before you spend a sprint.
-</Accordion>
-</Accordions>

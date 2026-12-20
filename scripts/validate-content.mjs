@@ -154,15 +154,18 @@ function validateLessonBundle(bundleDir, validators) {
           ...formatAjvErrors(validators.lesson.errors).map((e) => `lesson.mdx frontmatter: ${e}`)
         );
       }
-      const bodyTrimmed = parsed.content.trimStart();
-      if (/^#\s+/.test(bodyTrimmed)) {
-        console.warn(`WARN (${relDir}): lesson.mdx starts with a duplicate # H1 heading`);
+      if (/^#\s+/m.test(parsed.content)) {
+        errors.push('lesson.mdx: contains forbidden # H1 heading in body (start sections at ##)');
+      }
+      if (/Go Deeper/i.test(parsed.content)) {
+        errors.push('lesson.mdx: contains forbidden "Go Deeper" block');
       }
       if (/^##\s+Quick Check/im.test(parsed.content)) {
-        console.warn(`WARN (${relDir}): lesson.mdx contains a raw ## Quick Check section`);
+        errors.push('lesson.mdx: contains forbidden raw ## Quick Check section');
       }
-      if (parsed.content.includes('<DepthToggle')) {
-        console.log(`NOTE (${relDir}): lesson.mdx uses legacy <DepthToggle> (will be retired on regeneration)`);
+      const h2Matches = parsed.content.match(/^##\s+/gm) || [];
+      if (h2Matches.length < 2) {
+        errors.push(`lesson.mdx: requires at least 2 ## sections (found ${h2Matches.length})`);
       }
     } catch (err) {
       errors.push(`lesson.mdx: failed to parse frontmatter (${err.message})`);
@@ -174,6 +177,25 @@ function validateLessonBundle(bundleDir, validators) {
   if (fs.existsSync(simPath)) {
     const res = validateJsonFile(simPath, validators.simConfig, 'sim-config.json');
     errors.push(...res.errors);
+    if (res.parsed) {
+      const nodes = Array.isArray(res.parsed.nodes) ? res.parsed.nodes : [];
+      if (nodes.length < 4) {
+        errors.push(`sim-config.json: must have at least 4 nodes (found ${nodes.length})`);
+      }
+      const nodeIds = new Set(nodes.map((n) => n?.id).filter(Boolean));
+      for (const edge of res.parsed.edges ?? []) {
+        if (!nodeIds.has(edge?.from) || !nodeIds.has(edge?.to)) {
+          errors.push(`sim-config.json: edge "${edge?.from} -> ${edge?.to}" references missing node ID`);
+        }
+      }
+      for (const step of res.parsed.steps ?? []) {
+        for (const nid of step?.active_node_ids ?? []) {
+          if (!nodeIds.has(nid)) {
+            errors.push(`sim-config.json: step ${step?.step_number} references invalid node ID "${nid}"`);
+          }
+        }
+      }
+    }
   }
 
   // Validate quiz.json
@@ -183,9 +205,23 @@ function validateLessonBundle(bundleDir, validators) {
     errors.push(...res.errors);
     if (res.parsed && Array.isArray(res.parsed.questions)) {
       for (const q of res.parsed.questions) {
-        const hasCorrect = Array.isArray(q.options) && q.options.some((o) => o?.is_correct === true);
+        const opts = Array.isArray(q.options) ? q.options : [];
+        if (opts.length === 0) {
+          errors.push(`quiz.json: question "${q.id || 'unknown'}" has empty options`);
+        }
+        const hasCorrect = opts.some((o) => o?.is_correct === true);
         if (!hasCorrect) {
           errors.push(`quiz.json: question "${q.id || 'unknown'}" has no option with is_correct: true`);
+        }
+        for (const opt of opts) {
+          if (
+            opt?.is_correct === false &&
+            (typeof opt.tempting_wrong_reason !== 'string' || opt.tempting_wrong_reason.trim() === '')
+          ) {
+            errors.push(
+              `quiz.json: wrong option "${opt.id || 'unknown'}" in question "${q.id || 'unknown'}" is missing tempting_wrong_reason`
+            );
+          }
         }
       }
     }
@@ -206,6 +242,15 @@ function validateLessonBundle(bundleDir, validators) {
       if (!content.includes(heading)) {
         errors.push(`cheatsheet.md: missing required heading "${heading}"`);
       }
+    }
+    const redFlagSection = content.split('## 3 Red Flags to Watch For')[1]?.split(/^##\s+/m)[0] || '';
+    const redFlagItems = redFlagSection.match(/^\s*(?:\d+\.|-|\*)\s+/gm) || [];
+    if (redFlagItems.length < 3) {
+      errors.push(`cheatsheet.md: requires at least 3 red flags (found ${redFlagItems.length})`);
+    }
+    const checklistItems = content.match(/^\s*-\s+\[[ xX]\]\s+/gm) || [];
+    if (checklistItems.length < 4) {
+      errors.push(`cheatsheet.md: requires at least 4 checklist items (found ${checklistItems.length})`);
     }
   }
 
@@ -230,8 +275,32 @@ function validateLessonBundle(bundleDir, validators) {
           errors.push(`artifact.md: missing required section "${section}"`);
         }
       }
+      const templateSection = parsed.content.split('## Template')[1]?.split(/^##\s+/m)[0] || '';
+      const hasTable = templateSection.includes('|');
+      const hasPlaceholders = /\[[^\]]+\]/.test(templateSection);
+      const hasSubheadings = /^###\s+/m.test(templateSection);
+      if (!hasTable && !hasPlaceholders && !hasSubheadings) {
+        errors.push('artifact.md: ## Template lacks structured formatting (table, placeholders, or subheadings)');
+      }
     } catch (err) {
       errors.push(`artifact.md: failed to parse frontmatter (${err.message})`);
+    }
+  }
+
+  // Confirm visual asset exists if asset-plan.json marks visual as generated
+  const assetPlanPath = path.join(bundleDir, 'asset-plan.json');
+  if (fs.existsSync(assetPlanPath)) {
+    try {
+      const plan = JSON.parse(fs.readFileSync(assetPlanPath, 'utf8'));
+      if (plan?.assets?.visual?.status === 'generated') {
+        const expectedPng = path.join(DIAGRAMS_DIR, `${lessonSlug}.png`);
+        const expectedSvg = path.join(DIAGRAMS_DIR, `${lessonSlug}.svg`);
+        if (!fs.existsSync(expectedPng) && !fs.existsSync(expectedSvg)) {
+          errors.push(`asset-plan.json marks visual as generated, but neither public/diagrams/${lessonSlug}.png nor .svg exists`);
+        }
+      }
+    } catch {
+      // ignore invalid asset-plan.json here
     }
   }
 
