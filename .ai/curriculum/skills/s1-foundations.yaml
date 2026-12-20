@@ -60,6 +60,19 @@ chapters:
         goal: "Write a testable problem statement grounded in target user, friction, frequency, and business impact."
 
       - id: "s1-01-05"
+        slug: "quick-problem-sizing"
+        title: "Quick Problem Sizing (Frequency × Severity)"
+        type: "lesson"
+        level: "foundation"
+        difficulty: "beginner"
+        estimated_minutes: 6
+        status: "queued"
+        priority: 5
+        prerequisite_lesson_ids: ["s1-01-04"]
+        target_path: "content/courses/foundations/ch-01-framing/quick-problem-sizing"
+        goal: "Estimate whether a problem is worth solving by multiplying affected user frequency by pain severity."
+
+      - id: "s1-01-06"
         slug: "case-stakeholder-request-to-problem"
         title: "Case Study: Turning a Stakeholder Request into a Problem"
         type: "case_study"
@@ -67,8 +80,8 @@ chapters:
         difficulty: "beginner"
         estimated_minutes: 8
         status: "queued"
-        priority: 5
-        prerequisite_lesson_ids: ["s1-01-04"]
+        priority: 6
+        prerequisite_lesson_ids: ["s1-01-05"]
         target_path: "content/courses/foundations/ch-01-framing/case-stakeholder-request-to-problem"
         goal: "Reframe an urgent executive feature demand into a measurable discovery brief without political friction."
 
@@ -83,8 +96,8 @@ chapters:
         difficulty: "beginner"
         estimated_minutes: 6
         status: "queued"
-        priority: 6
-        prerequisite_lesson_ids: ["s1-01-05"]
+        priority: 7
+        prerequisite_lesson_ids: ["s1-01-06"]
         target_path: "content/courses/foundations/ch-02-research/choosing-the-right-discovery-method"
         goal: "Match qualitative interviews, usability tests, and funnel telemetry to the exact uncertainty you need to reduce."
 
@@ -96,7 +109,7 @@ chapters:
         difficulty: "beginner"
         estimated_minutes: 6
         status: "queued"
-        priority: 7
+        priority: 8
         prerequisite_lesson_ids: ["s1-02-01"]
         target_path: "content/courses/foundations/ch-02-research/recruiting-the-right-users"
         goal: "Source representative recent users instead of convenience samples, power-user echo chambers, or internal teammates."
@@ -109,7 +122,7 @@ chapters:
         difficulty: "beginner"
         estimated_minutes: 7
         status: "queued"
-        priority: 8
+        priority: 9
         prerequisite_lesson_ids: ["s1-02-02"]
         target_path: "content/courses/foundations/ch-02-research/asking-non-leading-questions"
         goal: "Anchor discovery interviews on past concrete behavior rather than hypothetical future compliments."
@@ -122,12 +135,25 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 9
+        priority: 10
         prerequisite_lesson_ids: ["s1-02-03"]
         target_path: "content/courses/foundations/ch-02-research/reading-workarounds-and-emotional-signals"
         goal: "Identify high-severity pain by observing hacked spreadsheets, manual scripts, and genuine user frustration."
 
       - id: "s1-02-05"
+        slug: "discovery-biases-and-research-hygiene"
+        title: "Discovery Biases & Research Hygiene"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 11
+        prerequisite_lesson_ids: ["s1-02-04"]
+        target_path: "content/courses/foundations/ch-02-research/discovery-biases-and-research-hygiene"
+        goal: "Counter confirmation bias, recency bias, and vocal-minority distortion with structured interview hygiene."
+
+      - id: "s1-02-06"
         slug: "users-vs-buyers-b2b-consumer"
         title: "Users vs. Buyers in B2B & Consumer"
         type: "lesson"
@@ -135,12 +161,12 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 10
-        prerequisite_lesson_ids: ["s1-02-04"]
+        priority: 12
+        prerequisite_lesson_ids: ["s1-02-05"]
         target_path: "content/courses/foundations/ch-02-research/users-vs-buyers-b2b-consumer"
         goal: "Separate daily operator friction from buyer procurement criteria so products both sell and retain."
 
-      - id: "s1-02-06"
+      - id: "s1-02-07"
         slug: "case-diagnosing-flawed-discovery-interview"
         title: "Case Study: Diagnosing a Flawed Discovery Interview"
         type: "case_study"
@@ -148,8 +174,8 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 8
         status: "queued"
-        priority: 11
-        prerequisite_lesson_ids: ["s1-02-05"]
+        priority: 13
+        prerequisite_lesson_ids: ["s1-02-06"]
         target_path: "content/courses/foundations/ch-02-research/case-diagnosing-flawed-discovery-interview"
         goal: "Audit a realistic interview transcript to strip out leading prompts, false validation, and pitch bias."
 
@@ -164,8 +190,8 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 12
-        prerequisite_lesson_ids: ["s1-02-06"]
+        priority: 14
+        prerequisite_lesson_ids: ["s1-02-07"]
         target_path: "content/courses/foundations/ch-03-synthesis/turning-raw-notes-into-evidence"
         goal: "Synthesize messy call transcripts into tagged behavioral evidence instead of cherry-picked quotes."
 
@@ -177,7 +203,7 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 13
+        priority: 15
         prerequisite_lesson_ids: ["s1-03-01"]
         target_path: "content/courses/foundations/ch-03-synthesis/jobs-to-be-done-in-practice"
         goal: "Frame user motivation around the progress they hire a product to achieve rather than demographic personas."
@@ -190,7 +216,7 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 14
+        priority: 16
         prerequisite_lesson_ids: ["s1-03-02"]
         target_path: "content/courses/foundations/ch-03-synthesis/mapping-workflows-and-friction-points"
         goal: "Trace the user's end-to-end journey step by step to isolate the highest-drop-off handoffs."
@@ -203,12 +229,25 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 8
         status: "queued"
-        priority: 15
+        priority: 17
         prerequisite_lesson_ids: ["s1-03-03"]
         target_path: "content/courses/foundations/ch-03-synthesis/building-an-opportunity-solution-tree"
         goal: "Connect a target outcome to structured user opportunities before comparing competing solution bets."
 
       - id: "s1-03-05"
+        slug: "ai-assisted-discovery"
+        title: "AI-Assisted Discovery (Without Fake Users)"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 18
+        prerequisite_lesson_ids: ["s1-03-04"]
+        target_path: "content/courses/foundations/ch-03-synthesis/ai-assisted-discovery"
+        goal: "Use LLMs to cluster transcripts and spot gaps without replacing real customer interviews with synthetic personas."
+
+      - id: "s1-03-06"
         slug: "competitive-and-alternative-teardowns"
         title: "Competitive & Alternative Teardowns"
         type: "lesson"
@@ -216,8 +255,8 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 16
-        prerequisite_lesson_ids: ["s1-03-04"]
+        priority: 19
+        prerequisite_lesson_ids: ["s1-03-05"]
         target_path: "content/courses/foundations/ch-03-synthesis/competitive-and-alternative-teardowns"
         goal: "Analyze both direct competitors and status-quo workarounds without copying surface-level feature checklists."
 
@@ -232,8 +271,8 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 17
-        prerequisite_lesson_ids: ["s1-03-05"]
+        priority: 20
+        prerequisite_lesson_ids: ["s1-03-06"]
         target_path: "content/courses/foundations/ch-04-validation/identifying-risky-assumptions"
         goal: "Rank desirability, viability, and feasibility assumptions so you test the riskiest leap of faith first."
 
@@ -245,7 +284,7 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 18
+        priority: 21
         prerequisite_lesson_ids: ["s1-04-01"]
         target_path: "content/courses/foundations/ch-04-validation/lightweight-validation-tests"
         goal: "Choose between fake doors, concierge MVPs, and clickable prototypes to validate demand in days."
@@ -258,12 +297,25 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 7
         status: "queued"
-        priority: 19
+        priority: 22
         prerequisite_lesson_ids: ["s1-04-02"]
         target_path: "content/courses/foundations/ch-04-validation/setting-kill-criteria-before-you-test"
         goal: "Define numeric go/no-go thresholds upfront to prevent sunk-cost rationalization after a weak test."
 
       - id: "s1-04-04"
+        slug: "zero-to-one-vs-continuous-discovery"
+        title: "0→1 Discovery vs. Continuous Discovery"
+        type: "lesson"
+        level: "intermediate"
+        difficulty: "practitioner"
+        estimated_minutes: 7
+        status: "queued"
+        priority: 23
+        prerequisite_lesson_ids: ["s1-04-03"]
+        target_path: "content/courses/foundations/ch-04-validation/zero-to-one-vs-continuous-discovery"
+        goal: "Adapt discovery cadence and sample size between unvalidated 0->1 bets and weekly continuous product iteration."
+
+      - id: "s1-04-05"
         slug: "case-killing-a-popular-idea-early"
         title: "Case Study: Killing a Popular Idea Early"
         type: "case_study"
@@ -271,12 +323,12 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 8
         status: "queued"
-        priority: 20
-        prerequisite_lesson_ids: ["s1-04-03"]
+        priority: 24
+        prerequisite_lesson_ids: ["s1-04-04"]
         target_path: "content/courses/foundations/ch-04-validation/case-killing-a-popular-idea-early"
         goal: "Walk through a live experiment teardown where clear kill criteria saved a quarter of wasted engineering."
 
-      - id: "s1-04-05"
+      - id: "s1-04-06"
         slug: "capstone-end-to-end-discovery-packet"
         title: "Capstone: End-to-End Discovery Packet"
         type: "capstone"
@@ -284,7 +336,7 @@ chapters:
         difficulty: "practitioner"
         estimated_minutes: 12
         status: "queued"
-        priority: 21
-        prerequisite_lesson_ids: ["s1-04-04"]
+        priority: 25
+        prerequisite_lesson_ids: ["s1-04-05"]
         target_path: "content/courses/foundations/ch-04-validation/capstone-end-to-end-discovery-packet"
         goal: "Assemble a complete discovery packet linking problem framing, interview evidence, OST, and validation kill criteria."
