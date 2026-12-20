@@ -10,7 +10,7 @@ export default function TracksPage() {
       <div className="border-b border-border pb-5">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Tracks</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          S1 – S8 · Product Foundations to AI-Native Execution
+          Product Foundations to AI-Native Execution
         </p>
       </div>
       <Card className="p-5">

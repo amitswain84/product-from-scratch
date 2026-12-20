@@ -68,7 +68,7 @@ export function CommandSearch({ items, open, onOpenChange }: CommandSearchProps)
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search lessons, tracks, IDs..."
+          placeholder="Search lessons, frameworks, cases..."
           className="h-11 w-full bg-transparent px-3 text-sm text-fd-foreground placeholder:text-fd-muted-foreground focus:outline-none"
         />
         <kbd className="rounded border border-fd-border px-1.5 py-0.5 font-mono text-[10px] text-fd-muted-foreground">
@@ -124,7 +124,7 @@ export function CommandSearch({ items, open, onOpenChange }: CommandSearchProps)
         {upcoming.length > 0 && (
           <div>
             <p className="px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-fd-muted-foreground">
-              Upcoming Curriculum
+              Coming Soon
             </p>
             <div className="space-y-0.5">
               {upcoming.map((item) => (
@@ -147,7 +147,7 @@ export function CommandSearch({ items, open, onOpenChange }: CommandSearchProps)
                     {item.type === 'capstone' && (
                       <Badge variant="outline">CAPSTONE</Badge>
                     )}
-                    <Badge variant="outline">QUEUED</Badge>
+                    <Badge variant="outline">Coming soon</Badge>
                   </div>
                 </button>
               ))}

@@ -47,10 +47,10 @@ const NAV_ITEMS = [
 const MOBILE_NAV_ITEMS = NAV_ITEMS.slice(0, 3);
 
 const SKILL_TRACK_LINKS = [
-  { code: 'S1', slug: 'foundations', label: 'Foundations', href: '/tracks/foundations' },
-  { code: 'S2', slug: 'strategy', label: 'Strategy', href: '/tracks/strategy' },
-  { code: 'S3', slug: 'data-analytics', label: 'Data & Analytics', href: '/tracks/data-analytics' },
-  { code: 'S4', slug: 'execution-design', label: 'Execution & Design', href: '/tracks/execution-design' },
+  { slug: 'foundations', shortCode: 'FD', label: 'Foundations', href: '/tracks/foundations' },
+  { slug: 'strategy', shortCode: 'ST', label: 'Strategy', href: '/tracks/strategy' },
+  { slug: 'data-analytics', shortCode: 'DA', label: 'Data & Analytics', href: '/tracks/data-analytics' },
+  { slug: 'execution-design', shortCode: 'ED', label: 'Execution & Design', href: '/tracks/execution-design' },
 ] as const;
 
 function GitHubIcon({ className = 'h-4 w-4' }: { className?: string }) {
@@ -114,9 +114,9 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-dvh flex-col overflow-x-hidden bg-muted/30 text-foreground dark:bg-background">
-        {/* Slim Sticky Top Bar */}
-        <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/95 backdrop-blur">
+      <div className="flex h-dvh flex-col overflow-hidden bg-muted/30 text-foreground dark:bg-background">
+        {/* Pinned Top Bar */}
+        <header className="sticky top-0 z-30 h-14 shrink-0 border-b border-border bg-background/95 backdrop-blur">
           <div className="flex h-full items-center justify-between gap-2.5 px-3 sm:px-4">
             {/* Left: Rail Collapse + Brand aligned to rail width */}
             <div
@@ -144,7 +144,7 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
               </Link>
             </div>
 
-            {/* Center/Left-aligned Search Trigger aligned with content container */}
+            {/* Search Trigger aligned with content container */}
             <div className="flex flex-1 items-center justify-start md:pl-4">
               <button
                 type="button"
@@ -154,7 +154,7 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
                 <span className="flex items-center gap-2 truncate">
                   <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
                   <span className="sm:hidden">Search...</span>
-                  <span className="hidden sm:inline truncate">Search lessons, tracks, IDs...</span>
+                  <span className="hidden sm:inline truncate">Search lessons, frameworks, cases...</span>
                 </span>
                 <kbd className="hidden sm:inline-block rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[10px]">
                   ⌘K
@@ -162,7 +162,7 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
               </button>
             </div>
 
-            {/* Right: XP Pill + Streak Pill + Theme Toggle + GitHub Link (hidden on < sm) */}
+            {/* Right: XP Pill + Streak Pill + Theme Toggle + GitHub Link */}
             <div className="flex shrink-0 items-center gap-1.5">
               <span className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium tabular-nums text-muted-foreground">
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -212,15 +212,15 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
           </div>
         </header>
 
-        {/* Body: Collapsible Left Rail + Main Region */}
-        <div className="flex flex-1">
+        {/* Locked Middle Row: Fixed Sidebar + Independently Scrolling Main Content */}
+        <div className="flex min-h-0 flex-1 overflow-hidden">
           <aside
             className={[
-              'hidden md:flex flex-col justify-between shrink-0 border-r border-border bg-background transition-[width] duration-200 dark:bg-sidebar',
+              'hidden md:flex flex-col justify-between shrink-0 overflow-y-auto border-r border-border bg-background transition-[width] duration-200 dark:bg-sidebar',
               collapsed ? 'w-16' : 'w-56',
             ].join(' ')}
           >
-            <nav className="sticky top-14 flex flex-col p-2.5 pt-3" aria-label="Primary">
+            <nav className="flex flex-col p-2.5 pt-3" aria-label="Primary">
               {/* Group 1: LEARN */}
               <div className="space-y-0.5">
                 {!collapsed && (
@@ -279,6 +279,7 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
                 {SKILL_TRACK_LINKS.map((track) => {
                   const active = pathname === track.href;
                   const counts = trackCounts[track.slug];
+                  const hasLive = Boolean(counts && counts.generated > 0);
                   const linkNode = (
                     <Link
                       href={track.href}
@@ -290,20 +291,16 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
                           : 'font-normal text-muted-foreground hover:bg-accent/60 hover:text-foreground',
                       ].join(' ')}
                     >
-                      <span className="flex min-w-0 items-center">
-                        <span
-                          className={[
-                            'font-mono text-[11px] font-medium text-muted-foreground',
-                            collapsed ? '' : 'inline-block w-5 shrink-0',
-                          ].join(' ')}
-                        >
-                          {track.code}
+                      {collapsed ? (
+                        <span className="font-mono text-[11px] font-medium text-muted-foreground">
+                          {track.shortCode}
                         </span>
-                        {!collapsed && <span className="truncate">{track.label}</span>}
-                      </span>
-                      {!collapsed && counts && (
-                        <span className="ml-2 shrink-0 text-[11px] text-muted-foreground/75 tabular-nums">
-                          {counts.generated}/{counts.total}
+                      ) : (
+                        <span className="truncate">{track.label}</span>
+                      )}
+                      {!collapsed && hasLive && counts && (
+                        <span className="ml-2 shrink-0 text-[11px] text-muted-foreground/80 tabular-nums">
+                          {counts.generated} lessons
                         </span>
                       )}
                     </Link>
@@ -316,9 +313,7 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
                   return (
                     <Tooltip key={track.href}>
                       <TooltipTrigger render={linkNode} />
-                      <TooltipContent side="right">
-                        {track.code} {track.label}
-                      </TooltipContent>
+                      <TooltipContent side="right">{track.label}</TooltipContent>
                     </Tooltip>
                   );
                 })}
@@ -333,10 +328,10 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
                   className="block rounded-lg border border-border/70 bg-muted/40 p-2.5 transition-colors hover:border-foreground/20"
                 >
                   <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                    New updates
+                    Now Available
                   </p>
-                  <p className="mt-0.5 text-xs font-medium text-foreground">
-                    {trackCounts.foundations?.generated ?? 2} live lessons in S1
+                  <p className="mt-0.5 text-xs font-medium leading-snug text-foreground">
+                    Start with Foundations — new lessons added weekly
                   </p>
                 </Link>
 
@@ -353,7 +348,8 @@ export function AppShell({ children, searchItems, trackCounts = {} }: AppShellPr
             )}
           </aside>
 
-          <main className="min-w-0 flex-1 pb-20 md:pb-8">
+          {/* Independently Scrollable Main Content Area */}
+          <main className="min-w-0 flex-1 overflow-y-auto pb-20 md:pb-8">
             <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
               {children}
             </div>

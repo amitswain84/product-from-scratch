@@ -40,12 +40,12 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
       {/* Page Header */}
       <div className="mb-6 border-b border-border pb-4">
         <h1 className="text-2xl font-semibold leading-tight tracking-tight">Overview</h1>
-        <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-          {totals.trackCount} Skill Tracks · {totals.totalItems} items
+        <p className="mt-1 text-sm text-muted-foreground">
+          Your curated path to thinking like a Product Manager
         </p>
       </div>
 
-      {/* 2-Column Asymmetric Layout (mobile flattens via display:contents for exact habit order) */}
+      {/* 2-Column Asymmetric Layout */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start xl:grid-cols-[minmax(0,1fr)_320px]">
         {/* Main Feed (~70% desktop) */}
         <div className="contents lg:block lg:min-w-0 lg:space-y-8">
@@ -79,8 +79,7 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
                           Up Next
                         </span>
                         <Badge variant="secondary" className="rounded-md font-normal">
-                          <span className="font-mono">{featuredLesson.skillCode}</span>
-                          <span className="ml-1">· Foundations</span>
+                          Foundations
                         </Badge>
                       </div>
 
@@ -88,11 +87,9 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
                         {featuredLesson.title}
                       </h2>
 
-                      {featuredLesson.goal && (
-                        <p className="text-sm leading-relaxed text-muted-foreground">
-                          {featuredLesson.goal.replace(/\.+$/, '')}
-                        </p>
-                      )}
+                      <p className="text-sm leading-relaxed text-muted-foreground">
+                        Learn how product managers own user and business outcomes rather than just shipping tickets
+                      </p>
                     </div>
 
                     <div className="space-y-3">
@@ -121,9 +118,9 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
                   <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     Up Next
                   </span>
-                  <h2 className="text-lg font-semibold">No generated lessons yet</h2>
+                  <h2 className="text-lg font-semibold">No lessons published yet</h2>
                   <p className="text-sm text-muted-foreground">
-                    Run the content engine to generate your first lesson bundle
+                    New lessons will appear here as soon as they are published
                   </p>
                 </div>
               )}
@@ -160,14 +157,9 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
                     <Card className="flex h-full flex-col justify-between overflow-hidden rounded-xl border border-border/80 bg-card p-0 shadow-none transition-colors hover:border-foreground/20">
                       {/* Top Header Band */}
                       <div className="flex items-center justify-between border-b border-border/60 bg-muted/40 px-4 py-2.5">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="secondary" className="rounded-md font-mono">
-                            {track.code}
-                          </Badge>
-                          <span className="rounded-md border border-border/80 bg-background px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                            {isLive ? 'LIVE' : 'QUEUED'}
-                          </span>
-                        </div>
+                        <span className="rounded-md border border-border/80 bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                          {isLive ? 'Available' : 'Coming soon'}
+                        </span>
                         <button
                           type="button"
                           onClick={(e) => toggleTrackBookmark(e, track.id)}
@@ -205,7 +197,7 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
                             </span>
                             <span className="inline-flex items-center gap-1">
                               <Layers className="h-3.5 w-3.5 text-muted-foreground/70" strokeWidth={1.75} />
-                              {track.totalCount} items
+                              {track.totalCount} lessons
                             </span>
                           </div>
 
@@ -214,9 +206,9 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
 
                         <div className="mt-4 flex items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs">
                           <span className="truncate text-muted-foreground">
-                            {isLive && track.nextLessonTitle
-                              ? `Next: ${track.nextLessonTitle}`
-                              : 'Queued for generation'}
+                            {isLive
+                              ? 'Start: What a PM Owns'
+                              : 'In editing — releasing soon'}
                           </span>
                           <span className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground">
                             Open Track
@@ -252,7 +244,7 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
                       <span className="ml-1 text-sm font-normal text-muted-foreground">teardowns</span>
                     </p>
                     <p className="text-xs leading-relaxed text-muted-foreground">
-                      Real PM scenarios with raw inputs and trade-offs across S1–S4
+                      Real PM scenarios with raw inputs and trade-offs from real product teams
                     </p>
                   </div>
                   <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 text-xs font-medium text-foreground">
@@ -301,7 +293,7 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
                     </div>
                     <p className="tracking-tight tabular-nums">
                       <span className="text-2xl font-semibold">{totals.cheatsheetCount}</span>
-                      <span className="ml-1 text-sm font-normal text-muted-foreground">live sheets</span>
+                      <span className="ml-1 text-sm font-normal text-muted-foreground">field guides</span>
                     </p>
                     <p className="text-xs leading-relaxed text-muted-foreground">
                       Field cards, checklists, and reusable templates
@@ -334,9 +326,9 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
             <Card className="rounded-xl border border-border/80 bg-card p-4 shadow-none">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">
-                  Open Source Snapshot
+                  Your Library
                 </span>
-                <span className="text-[11px] text-muted-foreground">MIT · Local-first</span>
+                <span className="text-[11px] text-muted-foreground">Saved locally</span>
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-3 border-t border-border/60 pt-3">
@@ -344,13 +336,13 @@ export function BentoDashboard({ data }: { data: DashboardData }) {
                   <p className="text-2xl font-semibold tracking-tight tabular-nums">
                     {totals.generatedCount}
                   </p>
-                  <p className="text-xs text-muted-foreground">Ready now</p>
+                  <p className="text-xs text-muted-foreground">Available lessons</p>
                 </div>
                 <div>
                   <p className="text-2xl font-semibold tracking-tight tabular-nums">
                     {totals.totalItems}
                   </p>
-                  <p className="text-xs text-muted-foreground">Total items</p>
+                  <p className="text-xs text-muted-foreground">Planned lessons</p>
                 </div>
               </div>
             </Card>

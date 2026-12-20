@@ -33,8 +33,8 @@ export function SkillGraphCard({ tracks }: { tracks: DashboardTrackSummary[] }) 
     <Card className="rounded-xl border border-border/80 bg-card p-4 shadow-none">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-muted-foreground">Skill Graph</span>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {completedItems} / {totalItems}
+        <span className="text-xs font-medium text-muted-foreground tabular-nums">
+          {overallPercent}%
         </span>
       </div>
 
