@@ -39,21 +39,22 @@ function FlowNode({ data }: NodeProps<Node<FlowNodeData>>) {
   const sourcePos = data.isVertical ? Position.Bottom : Position.Right;
 
   let cardStyle =
-    'border-fd-border bg-fd-background text-fd-muted-foreground';
+    'border-zinc-300 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-300';
 
   if (data.isActive) {
     if (data.tone === 'positive') {
       cardStyle =
-        'border-2 border-emerald-500 bg-emerald-500/15 text-fd-foreground shadow-sm';
+        'border-2 border-emerald-500 bg-emerald-500/15 text-zinc-950 dark:text-zinc-50 shadow-sm';
     } else if (data.tone === 'risk') {
       cardStyle =
-        'border-2 border-rose-500 bg-rose-500/15 text-fd-foreground shadow-sm';
+        'border-2 border-rose-500 bg-rose-500/15 text-zinc-950 dark:text-zinc-50 shadow-sm';
     } else {
       cardStyle =
-        'border-2 border-fd-foreground bg-fd-foreground text-fd-background shadow-sm';
+        'border-2 border-zinc-950 bg-zinc-950 text-zinc-50 dark:border-zinc-50 dark:bg-zinc-50 dark:text-zinc-950 shadow-sm';
     }
   } else if (data.isVisited) {
-    cardStyle = 'border-fd-foreground/50 bg-fd-background text-fd-foreground';
+    cardStyle =
+      'border-zinc-500 bg-zinc-100 text-zinc-900 dark:border-zinc-500 dark:bg-zinc-900 dark:text-zinc-100';
   }
 
   return (
@@ -224,13 +225,17 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
           height: 14,
         },
         style: {
-          strokeWidth: isActive ? 2 : 1,
-          opacity: isActive ? 1 : 0.4,
+          stroke: isActive ? '#71717a' : '#a1a1aa',
+          strokeWidth: isActive ? 2 : 1.25,
+          opacity: isActive ? 1 : 0.55,
         },
         labelStyle: {
           fontSize: 10,
           fontFamily: 'monospace',
-          fill: 'currentColor',
+          fill: '#71717a',
+        },
+        labelBgStyle: {
+          fill: 'transparent',
         },
       };
     });
@@ -367,17 +372,22 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
           })}
         </div>
       ) : (
-        <div className="mt-4 h-[340px] w-full overflow-hidden rounded-md border border-fd-border bg-fd-background sm:h-[400px]">
+        <div
+          className="mt-4 h-[380px] w-full overflow-hidden rounded-md border border-fd-border bg-fd-background sm:h-[420px]"
+          style={{ width: '100%', height: isMobile ? 380 : 420 }}
+        >
           <ReactFlow
+            key={isMobile ? 'mobile-flow' : 'desktop-flow'}
             nodes={flowNodes}
             edges={flowEdges}
             nodeTypes={nodeTypes}
             onNodeClick={handleNodeClick}
             fitView
-            fitViewOptions={{ padding: 0.2 }}
+            fitViewOptions={{ padding: 0.25 }}
             nodesDraggable={false}
             nodesConnectable={false}
             proOptions={{ hideAttribution: true }}
+            style={{ width: '100%', height: '100%' }}
           >
             <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
             <Controls showInteractive={false} />
