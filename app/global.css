@@ -54,3 +54,10 @@ html > body[data-scroll-locked] {
 .fd-step {
   padding-bottom: 0.75rem;
 }
+
+/* Ensure ImageZoom wrapper fills card width cleanly without right-side gaps */
+[data-rmiz],
+[data-rmiz-content] {
+  display: block;
+  width: 100%;
+}

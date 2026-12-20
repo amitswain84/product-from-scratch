@@ -183,17 +183,15 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
       {showVisual && assets.diagramUrl && (
         <figure
           id="visual"
-          className="mt-3 mb-5 scroll-mt-20 overflow-hidden rounded-xl border border-fd-border bg-zinc-950"
+          className="mt-3 mb-5 w-full scroll-mt-20 overflow-hidden rounded-xl border border-fd-border bg-zinc-950"
         >
-          <div className="aspect-[1200/628] w-full overflow-hidden">
-            <ImageZoom
-              src={assets.diagramUrl}
-              alt={`${page.data.title} visual`}
-              width={1200}
-              height={628}
-              className="h-full w-full object-cover"
-            />
-          </div>
+          <ImageZoom
+            src={assets.diagramUrl}
+            alt={`${page.data.title} visual`}
+            width={1200}
+            height={628}
+            className="block h-auto w-full object-contain"
+          />
           <figcaption className="flex items-center justify-between border-t border-zinc-800 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
             <span>Visual Overview</span>
             <span>{page.data.slug}</span>

@@ -191,9 +191,18 @@ function validateLessonBundle(bundleDir, validators) {
         errors.push(`sim-config.json: must have at least 4 nodes (found ${nodes.length})`);
       }
       const nodeIds = new Set(nodes.map((n) => n?.id).filter(Boolean));
+      const connectedIds = new Set();
       for (const edge of res.parsed.edges ?? []) {
         if (!nodeIds.has(edge?.from) || !nodeIds.has(edge?.to)) {
           errors.push(`sim-config.json: edge "${edge?.from} -> ${edge?.to}" references missing node ID`);
+        } else {
+          connectedIds.add(edge.from);
+          connectedIds.add(edge.to);
+        }
+      }
+      for (const nid of nodeIds) {
+        if (!connectedIds.has(nid)) {
+          errors.push(`sim-config.json: orphan node "${nid}" is not connected to any edge`);
         }
       }
       for (const step of res.parsed.steps ?? []) {

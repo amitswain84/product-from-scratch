@@ -341,7 +341,7 @@ ${brain.schemas.simConfig}
 
 ### Requirements
 - Output valid JSON matching sim-config.schema.json directly (top-level keys: lesson_id, mode, title, metrics, nodes, edges, steps).
-- lesson_id: "${lesson.id}", mode: "step-flow" or "scrolly-stack", 3-5 steps.
+- lesson_id: "${lesson.id}", mode: "step-flow" or "scrolly-stack", >= 4 connected nodes (zero orphan nodes), and all essential steps needed to teach the concept accurately (no artificial step cap, no filler).
 ${repairFeedback ? `\n### REPAIR FEEDBACK FROM PREVIOUS ATTEMPT (FIX ALL OF THESE):\n${repairFeedback}` : ''}
 `.trim();
 
