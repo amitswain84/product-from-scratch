@@ -5,8 +5,8 @@
   "include_artifact": false,
   "visual_type": "editorial",
   "visual_reason": "A quick hand-drawn diagram clarifies the boundary between PM outcome ownership, engineering delivery, and stakeholder requests.",
-  "visual_prompt": "A hand-drawn napkin-style illustration on a coffee-stained paper background with rough black marker lines and informal handwriting. Three overlapping circles labeled 'Product Manager', 'Engineering Manager', and 'Stakeholders'. Inside the PM circle: 'Owns Outcomes', 'Defines Problems', 'Prioritizes'. Inside the EM circle: 'Owns Delivery', 'Technical Execution'. Inside the Stakeholder circle: 'Brings Requests', 'Gives Feedback'. A bold arrow separates 'Outcome Ownership' from 'Project Coordination' and 'Order-Taking' with small red X marks on the latter two. Simple doodle icons: a target, gears, and a speech bubble.",
-  "visual_asset": "/diagrams/what-a-pm-actually-owns.jpg",
+  "visual_prompt": "A 16:9 dark-mode editorial hero illustration for a product management lesson. Central metaphor: a matte-3D isometric precision balance scale on a charcoal slab, symbolizing outcome ownership versus task coordination. Left side: a stacked cluster of three muted gray isometric task cards and ticket slips with simple geometric glyphs, connected by a thin cool-gray structural grid line flowing right. Center: the scale’s left pan holds heavy gray cubes; the right pan holds a single restrained amber sphere (#F59E0B) as the owned outcome. Right side: the grid line feeds into a clean off-white wireframe funnel that narrows into one matte-white rectangular outcome card bearing a single amber checkmark glyph. Background: deep obsidian #0B0B0D with subtle cool-gray structural grid lines. Lighting: crisp matte white key surfaces, soft top-left keylight, long soft shadows, high contrast. No people, no robots, no glowing brains, no cluttered dashboards, no garbled text, no watermarks. Linear/Stripe Press/Vercel aesthetic.",
+  "visual_asset": "/diagrams/what-a-pm-actually-owns.png",
   "assets": {
     "lesson": {
       "status": "generated"
@@ -14,7 +14,9 @@
     "visual": {
       "status": "generated",
       "provider": "cloudflare",
-      "path": "/diagrams/what-a-pm-actually-owns.jpg"
+      "path": "/diagrams/what-a-pm-actually-owns.png",
+      "width": 1280,
+      "height": 720
     },
     "sim": {
       "status": "skipped_by_plan"

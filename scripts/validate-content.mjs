@@ -4,6 +4,7 @@ import path from 'node:path';
 import Ajv from 'ajv';
 import matter from 'gray-matter';
 import * as yaml from 'js-yaml';
+import sharp from 'sharp';
 import { loadCurriculum } from './lib/curriculum-loader.mjs';
 
 const ROOT = process.cwd();
@@ -102,7 +103,7 @@ function validateJsonFile(filePath, validateFn, label) {
   return { parsed, errors: [] };
 }
 
-function validateLessonBundle(bundleDir, validators) {
+async function validateLessonBundle(bundleDir, validators) {
   const errors = [];
   const relDir = path.relative(ROOT, bundleDir) || bundleDir;
 
@@ -405,6 +406,20 @@ function validateLessonBundle(bundleDir, validators) {
         if (stat.size <= 10 * 1024) {
           errors.push(`public/diagrams/${file}: raster image too small (${stat.size} bytes, must be > 10KB)`);
         }
+        try {
+          const meta = await sharp(full).metadata();
+          const w = meta.width || 0;
+          const h = meta.height || 0;
+          if (!w || !h) {
+            errors.push(`public/diagrams/${file}: unable to read pixel dimensions`);
+          } else if (Math.abs(w / h - 16 / 9) > 0.05) {
+            errors.push(
+              `public/diagrams/${file}: aspect ratio must be 16:9 (got ${w}x${h}, ratio ${(w / h).toFixed(3)})`
+            );
+          }
+        } catch (err) {
+          errors.push(`public/diagrams/${file}: failed image metadata check (${err.message})`);
+        }
       }
     }
   }
@@ -412,7 +427,7 @@ function validateLessonBundle(bundleDir, validators) {
   return errors;
 }
 
-function main() {
+async function main() {
   const { target } = parseArgs(process.argv.slice(2));
   let hasFailures = false;
 
@@ -429,7 +444,7 @@ function main() {
       console.error(`FAIL: target folder not found: ${target}`);
       process.exit(1);
     }
-    const bundleErrors = validateLessonBundle(targetDir, validators);
+    const bundleErrors = await validateLessonBundle(targetDir, validators);
     if (bundleErrors.length > 0) {
       console.error(`FAIL: ${target}`);
       for (const err of bundleErrors) console.error(`  - ${err}`);
@@ -461,7 +476,7 @@ function main() {
 
   for (const bundleDir of bundles) {
     const rel = path.relative(ROOT, bundleDir);
-    const bundleErrors = validateLessonBundle(bundleDir, validators);
+    const bundleErrors = await validateLessonBundle(bundleDir, validators);
     if (bundleErrors.length > 0) {
       console.error(`FAIL: ${rel}`);
       for (const err of bundleErrors) console.error(`  - ${err}`);

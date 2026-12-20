@@ -5,8 +5,8 @@
   "include_artifact": false,
   "visual_type": "editorial",
   "visual_reason": "A quick hand-drawn sketch contrasts the stakeholder's feature demand with the reframed problem, making the mental model instantly scannable.",
-  "visual_prompt": "Napkin-style hand-drawn visual on a crumpled paper background. Left side: a sticky note with marker text 'Executive Request: Build a dashboard by Friday.' Right side: a sticky note with 'Problem: Teams waste 4 hours/week manually aggregating data.' Center: a rough arrow labeled 'Ask why 3x' connecting them, with small doodles of a stressed user and a spreadsheet. Messy handwriting, coffee ring stain, simple black marker icons, casual and urgent tone.",
-  "visual_asset": "/diagrams/case-stakeholder-request-to-problem.jpg",
+  "visual_prompt": "A balanced 16:9 dark-mode editorial hero for a product management case study. Left side: a chaotic cluster of three tactile matte-3D isometric sticky-note cards bound by tangled amber #F59E0B thread, each marked with a simple geometric icon—circular, square, triangular—representing an urgent VP feature demand. Directional amber connectors feed into a central precision scale: a matte white beam on an obsidian fulcrum weighing stakeholder urgency against engineering capacity. Right side: the scale resolves into a single clean off-white discovery brief card sliding through a matte-3D isometric problem funnel, emerging as one focused problem statement with a restrained sky-blue #38BDF8 checkmark. Deep obsidian #0B0B0D base, subtle cool-gray structural grid lines, crisp white key surfaces, soft diffuse Apple-keynote lighting. No paragraphs of text, no people, no robots, no cluttered dashboards. Pure geometric symbolic clarity.",
+  "visual_asset": "/diagrams/case-stakeholder-request-to-problem.png",
   "assets": {
     "lesson": {
       "status": "generated"
@@ -14,7 +14,9 @@
     "visual": {
       "status": "generated",
       "provider": "cloudflare",
-      "path": "/diagrams/case-stakeholder-request-to-problem.jpg"
+      "path": "/diagrams/case-stakeholder-request-to-problem.png",
+      "width": 1280,
+      "height": 720
     },
     "sim": {
       "status": "skipped_by_plan"

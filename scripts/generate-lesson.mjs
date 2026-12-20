@@ -250,6 +250,36 @@ Rules:
   };
 }
 
+async function buildArtDirectedVisualPrompt(lesson, contextExcerpt = '') {
+  const systemPrompt = [
+    'You are a Principal Editorial Art Director designing 16:9 widescreen hero illustrations for a dark-mode Product Management & Design lab (Linear / Stripe Press / Vercel / Apple keynote aesthetic).',
+    'Return ONLY JSON with key: "art_directed_prompt" (a single vivid, concrete image-generation prompt, 110-170 words).',
+  ].join('\n');
+
+  const userPrompt = `
+Create a rich, catchy 16:9 editorial visual prompt for this exact curriculum item:
+- Title: ${lesson.title}
+- Type: ${lesson.type || 'lesson'}
+- Goal: ${lesson.goal || ''}
+- Chapter: ${lesson.chapter_title || ''}
+${contextExcerpt ? `\n### Lesson / Case Study Context\n${contextExcerpt.slice(0, 1400)}` : ''}
+
+Requirements for "art_directed_prompt":
+1. CENTRAL VISUAL METAPHOR: Invent a sharp, tangible metaphor specific to "${lesson.title}" (e.g., an architectural bento command board contrasting outcomes vs. outputs, or a before/after visual transforming tangled stakeholder sticky-note requests into a clean focused problem funnel).
+2. 5-8 CONCRETE VISUAL ELEMENTS: Describe 5-8 specific layered objects, tactile matte-3D isometric cards, UI wireframes, directional connectors, precision scales, or structural grids arranged in a balanced left-to-right 16:9 composition. Never an empty void with one sad icon.
+3. LIGHTING & CONTRAST: Deep obsidian/charcoal base (#0B0B0D to #141416), crisp matte white and off-white key surfaces, subtle cool-gray structural grid lines, and ONE restrained high-contrast accent color (#F59E0B amber or #10B981 emerald or #38BDF8 sky).
+4. STRICT NEGATIVE RULES (must be honored in the scene description): NO garbled or misspelled paragraphs of text, NO watermarks, NO stock-photo smiling office workers, NO generic glowing brains or robots, NO cluttered unreadable dashboards. Keep text labels minimal or zero (use pure geometric/symbolic clarity).
+`.trim();
+
+  const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.55, maxTokens: 4096, jsonMode: true });
+  const parsed = extractJson(raw);
+  const prompt = String(parsed?.art_directed_prompt || '').trim();
+  if (!prompt) {
+    throw new Error('Art Director returned empty art_directed_prompt');
+  }
+  return prompt;
+}
+
 async function generateLessonMdx(lesson, assetPlan, brain, repairFeedback = '') {
   const systemPrompt = [
     'You are the Product From Scratch autonomous Content Engine.',
@@ -691,12 +721,19 @@ async function main() {
     if (existingPlan.visual_type === 'napkin') {
       existingPlan.visual_type = 'editorial';
     }
-    const prompt =
-      (existingPlan.visual_prompt || '').trim() ||
-      `High-contrast editorial monochrome diagram illustrating "${lesson.title}".`;
-    console.log(`[generate-lesson] Regenerating ONLY visual for "${lesson.id}" (${lesson.slug})...`);
+    const contextParts = [];
+    for (const fileName of ['case-study.md', 'capstone.md', 'lesson.mdx']) {
+      const p = path.join(targetDir, fileName);
+      if (fs.existsSync(p)) {
+        contextParts.push(fs.readFileSync(p, 'utf8').slice(0, 700));
+      }
+    }
+    console.log(`[generate-lesson] Step A: Building Art Director brief for "${lesson.id}" (${lesson.slug})...`);
+    const artPrompt = await buildArtDirectedVisualPrompt(lesson, contextParts.join('\n\n'));
+    existingPlan.visual_prompt = artPrompt;
+    console.log(`[generate-lesson] Step B: Generating 16:9 visual for "${lesson.id}" (${lesson.slug})...`);
     const visualRes = await runOptionalAsset('visual', true, () =>
-      generateVisual({ prompt, slug: lesson.slug, outDir: diagramsDir })
+      generateVisual({ prompt: artPrompt, slug: lesson.slug, outDir: diagramsDir })
     );
     existingPlan.visual_asset = visualRes.value?.path ?? null;
     existingPlan.assets = existingPlan.assets || {};
@@ -704,6 +741,9 @@ async function main() {
       status: visualRes.status,
       ...(visualRes.value?.provider ? { provider: visualRes.value.provider } : {}),
       ...(visualRes.value?.path ? { path: visualRes.value.path } : {}),
+      ...(visualRes.value?.width && visualRes.value?.height
+        ? { width: visualRes.value.width, height: visualRes.value.height }
+        : {}),
       ...(visualRes.error ? { error: visualRes.error } : {}),
     };
     fs.writeFileSync(assetPlanPath, `${JSON.stringify(existingPlan, null, 2)}\n`, 'utf8');
@@ -723,18 +763,17 @@ async function main() {
     if (assetPlan.visual_type === 'none' || assetPlan.visual_type === 'reactflow') {
       assetPlan.visual_type = 'editorial';
     }
-    if (!assetPlan.visual_prompt.trim()) {
-      assetPlan.visual_prompt = `Clean monochrome editorial diagram illustrating the core failure mode and mental model of "${lesson.title}".`;
-    }
   }
   assetPlan.visual_asset = null;
   console.log('[generate-lesson] Asset plan:', JSON.stringify(assetPlan));
 
   let visualStatus = { status: 'skipped_by_plan' };
-  if (['editorial', 'poster', 'napkin'].includes(assetPlan.visual_type) && assetPlan.visual_prompt.trim()) {
+  if (['editorial', 'poster', 'napkin'].includes(assetPlan.visual_type)) {
+    const artPrompt = await buildArtDirectedVisualPrompt(lesson, assetPlan.visual_prompt || '');
+    assetPlan.visual_prompt = artPrompt;
     const visualRes = await runOptionalAsset('visual', true, () =>
       generateVisual({
-        prompt: assetPlan.visual_prompt,
+        prompt: artPrompt,
         slug: lesson.slug,
         outDir: diagramsDir,
       })
@@ -744,6 +783,9 @@ async function main() {
       status: visualRes.status,
       ...(visualRes.value?.provider ? { provider: visualRes.value.provider } : {}),
       ...(visualRes.value?.path ? { path: visualRes.value.path } : {}),
+      ...(visualRes.value?.width && visualRes.value?.height
+        ? { width: visualRes.value.width, height: visualRes.value.height }
+        : {}),
       ...(visualRes.error ? { error: visualRes.error } : {}),
     };
   }

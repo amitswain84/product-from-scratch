@@ -194,12 +194,12 @@ export default async function Page(props: PageProps<'/courses/[[...slug]]'>) {
           id="visual"
           className="mt-3 mb-5 w-full scroll-mt-20 overflow-hidden rounded-xl border border-fd-border bg-zinc-950"
         >
-          <div className="pfs-visual-frame relative aspect-[1200/628] w-full overflow-hidden">
+          <div className="pfs-visual-frame relative aspect-video w-full overflow-hidden">
             <ImageZoom
               src={assets.diagramUrl}
               alt={`${page.data.title} visual`}
-              width={1200}
-              height={628}
+              width={1280}
+              height={720}
               className="block h-full w-full object-cover object-center"
             />
           </div>

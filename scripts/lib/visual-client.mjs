@@ -2,29 +2,29 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
+import sharp from 'sharp';
 
 const ENV_LOCAL_PATH = path.join(process.cwd(), '.env.local');
 if (fs.existsSync(ENV_LOCAL_PATH)) {
   dotenv.config({ path: ENV_LOCAL_PATH, override: false, quiet: true });
 }
 
-const DEFAULT_GEMINI_IMAGE_MODEL = 'imagen-3.0-generate-002';
-const DEFAULT_CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+const DEFAULT_GEMINI_IMAGE_MODEL = 'gemini-2.5-flash-image';
+const DEFAULT_CLOUDFLARE_IMAGE_MODEL = '@cf/leonardo/lucid-origin';
+const TARGET_WIDTH = 1280;
+const TARGET_HEIGHT = 720;
 
-const EDITORIAL_STYLE_SUFFIX =
-  'High-contrast editorial monochrome visual (matte dark canvas #0A0A0A, crisp white/light-gray #FAFAFA linework and sharp typography, subtle #10B981 or #F59E0B accent only when meaningful), wide 1200x628 (16:9) landscape composition, all text centered inside the safe middle 80% away from edges, minimal clutter, no watermarks.';
+const EDITORIAL_STYLE_SUFFIX = [
+  '16:9 widescreen editorial product-design illustration (Linear / Stripe Press / Vercel / Apple keynote aesthetic).',
+  'Deep obsidian/charcoal canvas (#0B0B0D to #141416), crisp matte white and off-white key surfaces, subtle cool-gray structural grids, and ONE restrained high-contrast accent color (#F59E0B electric amber or #10B981 emerald or #38BDF8 sky).',
+  'Rich layered depth with 5-8 concrete visual elements, ultra-sharp edges, generous breathing room, balanced left-to-right 16:9 composition.',
+  'STRICT NEGATIVE RULES: NO garbled or misspelled paragraphs of text, NO watermarks, NO stock-photo smiling office workers, NO generic glowing brains or robots, NO cluttered unreadable dashboards. Keep any text labels minimal or zero.',
+].join(' ');
 
 function detectImageFormat(buf) {
   if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
-  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) {
-    return 'png';
-  }
-  // JPEG: FF D8 FF
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
-    return 'jpg';
-  }
-  // WebP: RIFF....WEBP
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'png';
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
   if (
     buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
     buf.subarray(8, 12).toString('ascii') === 'WEBP'
@@ -34,22 +34,55 @@ function detectImageFormat(buf) {
   return null;
 }
 
-function validateAndSaveImage(buf, slug, outDir) {
+async function normalizeAndSaveImage(buf, slug, outDir) {
   if (!Buffer.isBuffer(buf) || buf.length <= 10 * 1024) {
     throw new Error(`Generated image too small (${buf?.length ?? 0} bytes, must be > 10KB)`);
   }
-  const ext = detectImageFormat(buf);
-  if (!ext) {
+  const srcFormat = detectImageFormat(buf);
+  if (!srcFormat) {
     throw new Error('Generated buffer does not have valid PNG, JPEG, or WebP magic bytes');
   }
+
+  const srcMeta = await sharp(buf).metadata();
+  console.log(
+    `[visual-client] Raw provider output: ${srcMeta.width}x${srcMeta.height} (${srcFormat}, ${buf.length} bytes)`
+  );
+
+  // Normalize to exact 1280x720 (16:9) lossless PNG
+  const normalizedBuf = await sharp(buf)
+    .resize(TARGET_WIDTH, TARGET_HEIGHT, { fit: 'cover', position: 'center' })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+
+  const outMeta = await sharp(normalizedBuf).metadata();
+  if (
+    outMeta.width !== TARGET_WIDTH ||
+    outMeta.height !== TARGET_HEIGHT ||
+    Math.abs(outMeta.width / outMeta.height - 16 / 9) > 0.01
+  ) {
+    throw new Error(`Normalized image dimensions invalid: ${outMeta.width}x${outMeta.height}`);
+  }
+  if (normalizedBuf.length <= 10 * 1024) {
+    throw new Error(`Normalized PNG too small (${normalizedBuf.length} bytes)`);
+  }
+
   fs.mkdirSync(outDir, { recursive: true });
-  const outPath = path.join(outDir, `${slug}.${ext}`);
-  fs.writeFileSync(outPath, buf);
+  // Remove any stale diagram files with old extensions for this slug
+  for (const oldExt of ['png', 'jpg', 'webp', 'svg']) {
+    const stale = path.join(outDir, `${slug}.${oldExt}`);
+    if (fs.existsSync(stale)) {
+      fs.unlinkSync(stale);
+    }
+  }
+
+  const outPath = path.join(outDir, `${slug}.png`);
+  fs.writeFileSync(outPath, normalizedBuf);
   return {
     outPath,
-    publicPath: `/diagrams/${slug}.${ext}`,
-    bytes: buf.length,
-    ext,
+    publicPath: `/diagrams/${slug}.png`,
+    bytes: normalizedBuf.length,
+    width: outMeta.width,
+    height: outMeta.height,
   };
 }
 
@@ -70,7 +103,10 @@ async function tryGeminiVisual({ styledPrompt }) {
   const body = isGeminiNative
     ? {
         contents: [{ parts: [{ text: styledPrompt }] }],
-        generationConfig: { responseModalities: ['IMAGE'] },
+        generationConfig: {
+          responseModalities: ['IMAGE'],
+          imageConfig: { aspectRatio: '16:9' },
+        },
       }
     : {
         instances: [{ prompt: styledPrompt }],
@@ -116,17 +152,9 @@ async function tryCloudflareVisual({ styledPrompt }) {
   const model = (process.env.CLOUDFLARE_IMAGE_MODEL || DEFAULT_CLOUDFLARE_IMAGE_MODEL).trim();
   console.log(`[visual-client] Trying fallback provider Cloudflare Workers AI (${model})...`);
 
-  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
-  const attempts = [
-    { prompt: styledPrompt, steps: 4, width: 1200, height: 628 },
-    { prompt: styledPrompt, steps: 4, width: 1280, height: 720 },
-    { prompt: styledPrompt, steps: 4 },
-  ];
-
-  let res = null;
-  let lastBody = '';
-  for (const body of attempts) {
-    res = await fetch(endpoint, {
+  const runCfModel = async (cfModel, body) => {
+    const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${cfModel}`;
+    return fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiToken}`,
@@ -135,8 +163,23 @@ async function tryCloudflareVisual({ styledPrompt }) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(60_000),
     });
-    if (res.status !== 400) break;
+  };
+
+  // Explicit 16:9 widescreen dimensions first; if a model rejects width/height or is unavailable, fall back cleanly
+  const attempts = [
+    { cfModel: model, body: { prompt: styledPrompt, width: 1344, height: 768 } },
+    { cfModel: model, body: { prompt: styledPrompt, width: 1280, height: 720 } },
+    { cfModel: '@cf/leonardo/phoenix-1.0', body: { prompt: styledPrompt, width: 1344, height: 768 } },
+    { cfModel: '@cf/black-forest-labs/flux-1-schnell', body: { prompt: styledPrompt, steps: 6 } },
+  ];
+
+  let res = null;
+  let lastBody = '';
+  for (const { cfModel, body } of attempts) {
+    res = await runCfModel(cfModel, body);
+    if (res.ok) break;
     lastBody = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 300);
+    if (res.status !== 400 && res.status !== 410 && res.status !== 404) break;
   }
 
   if (!res.ok) {
@@ -161,9 +204,10 @@ async function tryCloudflareVisual({ styledPrompt }) {
  * 2-Provider Visual Pipeline:
  * 1. Primary: Gemini API (GEMINI_API_KEY, optional GEMINI_IMAGE_MODEL)
  * 2. Fallback: Cloudflare Workers AI (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN, optional CLOUDFLARE_IMAGE_MODEL)
+ * Normalizes every output to exact 1280x720 (16:9) PNG.
  */
 export async function generateVisual({ prompt, slug, outDir }) {
-  const styledPrompt = `${String(prompt || '').trim()}\n\nStyle: ${EDITORIAL_STYLE_SUFFIX}`;
+  const styledPrompt = `${String(prompt || '').trim()}\n\nArt Direction: ${EDITORIAL_STYLE_SUFFIX}`;
   const errors = [];
 
   try {
@@ -171,9 +215,17 @@ export async function generateVisual({ prompt, slug, outDir }) {
     if (gem.skipped) {
       errors.push(gem.reason);
     } else {
-      const saved = validateAndSaveImage(gem.buffer, slug, outDir);
-      console.log(`[visual-client] Saved Gemini visual to ${saved.publicPath} (${saved.bytes} bytes)`);
-      return { path: saved.publicPath, provider: 'gemini', bytes: saved.bytes };
+      const saved = await normalizeAndSaveImage(gem.buffer, slug, outDir);
+      console.log(
+        `[visual-client] Saved Gemini visual to ${saved.publicPath} (${saved.width}x${saved.height}, ${saved.bytes} bytes)`
+      );
+      return {
+        path: saved.publicPath,
+        provider: 'gemini',
+        bytes: saved.bytes,
+        width: saved.width,
+        height: saved.height,
+      };
     }
   } catch (err) {
     console.warn(`[visual-client] Primary Gemini failed: ${err.message}`);
@@ -185,9 +237,17 @@ export async function generateVisual({ prompt, slug, outDir }) {
     if (cf.skipped) {
       errors.push(cf.reason);
     } else {
-      const saved = validateAndSaveImage(cf.buffer, slug, outDir);
-      console.log(`[visual-client] Saved Cloudflare visual to ${saved.publicPath} (${saved.bytes} bytes)`);
-      return { path: saved.publicPath, provider: 'cloudflare', bytes: saved.bytes };
+      const saved = await normalizeAndSaveImage(cf.buffer, slug, outDir);
+      console.log(
+        `[visual-client] Saved Cloudflare visual to ${saved.publicPath} (${saved.width}x${saved.height}, ${saved.bytes} bytes)`
+      );
+      return {
+        path: saved.publicPath,
+        provider: 'cloudflare',
+        bytes: saved.bytes,
+        width: saved.width,
+        height: saved.height,
+      };
     }
   } catch (err) {
     console.warn(`[visual-client] Fallback Cloudflare failed: ${err.message}`);
