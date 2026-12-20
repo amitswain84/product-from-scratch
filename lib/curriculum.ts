@@ -238,13 +238,14 @@ export function getAdjacentLessons(lessonId: string): {
 export function loadLessonAssets(targetPath: string, lessonSlug?: string): LessonBundleAssets {
   const absDir = path.resolve(ROOT, targetPath);
   const slug = lessonSlug || path.basename(absDir);
-  const pngPath = path.join(ROOT, 'public', 'diagrams', `${slug}.png`);
-  const svgPath = path.join(ROOT, 'public', 'diagrams', `${slug}.svg`);
-  const diagramUrl = fs.existsSync(pngPath)
-    ? `/diagrams/${slug}.png`
-    : fs.existsSync(svgPath)
-      ? `/diagrams/${slug}.svg`
-      : null;
+  const diagramCandidates = ['png', 'webp', 'jpg', 'svg'];
+  let diagramUrl: string | null = null;
+  for (const ext of diagramCandidates) {
+    if (fs.existsSync(path.join(ROOT, 'public', 'diagrams', `${slug}.${ext}`))) {
+      diagramUrl = `/diagrams/${slug}.${ext}`;
+      break;
+    }
+  }
 
   return {
     simConfig: readJsonSafe<SimConfigData>(path.join(absDir, 'sim-config.json')),

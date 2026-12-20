@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadCurriculum } from './lib/curriculum-loader.mjs';
 import { callCritic, callWriter, extractJson } from './lib/nvidia-client.mjs';
-import { generateNapkinVisual, generatePosterVisual } from './lib/visual-client.mjs';
+import { generateVisual } from './lib/visual-client.mjs';
 
 const ROOT = process.cwd();
 const AI_DIR = path.join(ROOT, '.ai');
 
 function parseArgs(argv) {
-  const args = { id: null, dryRun: false, forceAllAssets: false };
+  const args = { id: null, dryRun: false, forceAllAssets: false, onlyVisual: false };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--id' && argv[i + 1]) {
       args.id = argv[i + 1];
@@ -21,6 +21,8 @@ function parseArgs(argv) {
       args.dryRun = true;
     } else if (argv[i] === '--force-all-assets') {
       args.forceAllAssets = true;
+    } else if (argv[i] === '--only-visual') {
+      args.onlyVisual = true;
     }
   }
   return args;
@@ -227,20 +229,21 @@ Rules:
 - include_quiz (boolean): true for most lessons (3-5 rapid-fire checks), false only if purely conceptual.
 - include_cheatsheet (boolean): true if a 1-page field card with 3 red flags + checklist adds value.
 - include_artifact (boolean): true ONLY if the lesson teaches a concrete reusable template (PRD, rubric, script, eval table); false for pure mental-model lessons.
-- visual_type: one of "reactflow", "napkin", "poster", "none".
+- visual_type: one of "reactflow", "editorial", "poster", "none".
 - visual_reason: short 1-line rationale.
-- visual_prompt: detailed visual prompt if visual_type is "napkin" or "poster", else "".
+- visual_prompt: detailed visual prompt if visual_type is "editorial" or "poster", else "".
 `.trim();
 
   const raw = await callWriter({ systemPrompt, userPrompt, temperature: 0.3, maxTokens: 2048, jsonMode: true });
   const plan = extractJson(raw);
+  const rawType = plan.visual_type === 'napkin' ? 'editorial' : plan.visual_type;
   return {
     include_sim: Boolean(plan.include_sim),
     include_quiz: plan.include_quiz !== false,
     include_cheatsheet: Boolean(plan.include_cheatsheet),
     include_artifact: Boolean(plan.include_artifact),
-    visual_type: ['reactflow', 'napkin', 'poster', 'none'].includes(plan.visual_type)
-      ? plan.visual_type
+    visual_type: ['reactflow', 'editorial', 'poster', 'none'].includes(rawType)
+      ? rawType
       : 'none',
     visual_reason: String(plan.visual_reason || ''),
     visual_prompt: String(plan.visual_prompt || ''),
@@ -637,7 +640,7 @@ function writeLessonBundle(lesson, assetPlan, proseBundle, interactiveBundle, cr
 }
 
 async function main() {
-  const { id, dryRun, forceAllAssets } = parseArgs(process.argv.slice(2));
+  const { id, dryRun, forceAllAssets, onlyVisual } = parseArgs(process.argv.slice(2));
   const brain = loadSharedBrain();
   const selection = selectLesson(id);
 
@@ -676,6 +679,41 @@ async function main() {
   let lastCritic = null;
   let writtenFiles = [];
 
+  const diagramsDir = path.join(ROOT, 'public', 'diagrams');
+
+  if (onlyVisual) {
+    const targetDir = path.resolve(ROOT, lesson.target_path);
+    const assetPlanPath = path.join(targetDir, 'asset-plan.json');
+    if (!fs.existsSync(assetPlanPath)) {
+      throw new Error(`--only-visual requires existing asset-plan.json at ${assetPlanPath}`);
+    }
+    const existingPlan = JSON.parse(fs.readFileSync(assetPlanPath, 'utf8'));
+    if (existingPlan.visual_type === 'napkin') {
+      existingPlan.visual_type = 'editorial';
+    }
+    const prompt =
+      (existingPlan.visual_prompt || '').trim() ||
+      `High-contrast editorial monochrome diagram illustrating "${lesson.title}".`;
+    console.log(`[generate-lesson] Regenerating ONLY visual for "${lesson.id}" (${lesson.slug})...`);
+    const visualRes = await runOptionalAsset('visual', true, () =>
+      generateVisual({ prompt, slug: lesson.slug, outDir: diagramsDir })
+    );
+    existingPlan.visual_asset = visualRes.value?.path ?? null;
+    existingPlan.assets = existingPlan.assets || {};
+    existingPlan.assets.visual = {
+      status: visualRes.status,
+      ...(visualRes.value?.provider ? { provider: visualRes.value.provider } : {}),
+      ...(visualRes.value?.path ? { path: visualRes.value.path } : {}),
+      ...(visualRes.error ? { error: visualRes.error } : {}),
+    };
+    fs.writeFileSync(assetPlanPath, `${JSON.stringify(existingPlan, null, 2)}\n`, 'utf8');
+    console.log('[generate-lesson] Updated asset-plan.json visual status:', JSON.stringify(existingPlan.assets.visual));
+    if (visualRes.status !== 'generated') {
+      process.exit(1);
+    }
+    process.exit(0);
+  }
+
   const assetPlan = await planLessonAssets(lesson, brain);
   if (forceAllAssets) {
     assetPlan.include_sim = true;
@@ -683,7 +721,7 @@ async function main() {
     assetPlan.include_cheatsheet = true;
     assetPlan.include_artifact = true;
     if (assetPlan.visual_type === 'none' || assetPlan.visual_type === 'reactflow') {
-      assetPlan.visual_type = 'napkin';
+      assetPlan.visual_type = 'editorial';
     }
     if (!assetPlan.visual_prompt.trim()) {
       assetPlan.visual_prompt = `Clean monochrome editorial diagram illustrating the core failure mode and mental model of "${lesson.title}".`;
@@ -692,39 +730,20 @@ async function main() {
   assetPlan.visual_asset = null;
   console.log('[generate-lesson] Asset plan:', JSON.stringify(assetPlan));
 
-  const diagramsDir = path.join(ROOT, 'public', 'diagrams');
   let visualStatus = { status: 'skipped_by_plan' };
-  if ((assetPlan.visual_type === 'napkin' || assetPlan.visual_type === 'poster') && assetPlan.visual_prompt.trim()) {
-    const visualRes = await runOptionalAsset('visual', true, async () => {
-      if (assetPlan.visual_type === 'napkin') {
-        const napkinPath = await generateNapkinVisual({
-          prompt: assetPlan.visual_prompt,
-          slug: lesson.slug,
-          outDir: diagramsDir,
-        });
-        if (napkinPath) return napkinPath;
-        if (forceAllAssets) {
-          const posterPath = await generatePosterVisual({
-            prompt: assetPlan.visual_prompt,
-            slug: lesson.slug,
-            outDir: diagramsDir,
-          });
-          if (posterPath) return posterPath;
-        }
-        throw new Error('Napkin/Poster API unavailable or returned 403/null');
-      }
-      const posterPath = await generatePosterVisual({
+  if (['editorial', 'poster', 'napkin'].includes(assetPlan.visual_type) && assetPlan.visual_prompt.trim()) {
+    const visualRes = await runOptionalAsset('visual', true, () =>
+      generateVisual({
         prompt: assetPlan.visual_prompt,
         slug: lesson.slug,
         outDir: diagramsDir,
-      });
-      if (!posterPath) throw new Error('Poster API unavailable or returned null');
-      return posterPath;
-    });
-    assetPlan.visual_asset = visualRes.value;
+      })
+    );
+    assetPlan.visual_asset = visualRes.value?.path ?? null;
     visualStatus = {
       status: visualRes.status,
-      ...(visualRes.value ? { path: visualRes.value } : {}),
+      ...(visualRes.value?.provider ? { provider: visualRes.value.provider } : {}),
+      ...(visualRes.value?.path ? { path: visualRes.value.path } : {}),
       ...(visualRes.error ? { error: visualRes.error } : {}),
     };
   }

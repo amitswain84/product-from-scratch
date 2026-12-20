@@ -367,10 +367,11 @@ function validateLessonBundle(bundleDir, validators) {
     try {
       const plan = JSON.parse(fs.readFileSync(assetPlanPath, 'utf8'));
       if (plan?.assets?.visual?.status === 'generated') {
-        const expectedPng = path.join(DIAGRAMS_DIR, `${lessonSlug}.png`);
-        const expectedSvg = path.join(DIAGRAMS_DIR, `${lessonSlug}.svg`);
-        if (!fs.existsSync(expectedPng) && !fs.existsSync(expectedSvg)) {
-          errors.push(`asset-plan.json marks visual as generated, but neither public/diagrams/${lessonSlug}.png nor .svg exists`);
+        const hasDiagram = ['png', 'webp', 'jpg', 'svg'].some((ext) =>
+          fs.existsSync(path.join(DIAGRAMS_DIR, `${lessonSlug}.${ext}`))
+        );
+        if (!hasDiagram) {
+          errors.push(`asset-plan.json marks visual as generated, but no public/diagrams/${lessonSlug}.{png,webp,jpg,svg} exists`);
         }
       }
     } catch {
@@ -378,11 +379,15 @@ function validateLessonBundle(bundleDir, validators) {
     }
   }
 
-  // Validate matching diagrams in public/diagrams/<lesson-slug>*.svg or *.png
+  // Validate matching diagrams in public/diagrams/<lesson-slug>*.svg, *.png, *.webp, *.jpg
   if (fs.existsSync(DIAGRAMS_DIR)) {
     const diagramFiles = fs
       .readdirSync(DIAGRAMS_DIR)
-      .filter((f) => f.startsWith(lessonSlug) && (f.endsWith('.svg') || f.endsWith('.png')));
+      .filter(
+        (f) =>
+          f.startsWith(lessonSlug) &&
+          (f.endsWith('.svg') || f.endsWith('.png') || f.endsWith('.webp') || f.endsWith('.jpg'))
+      );
 
     for (const file of diagramFiles) {
       const full = path.join(DIAGRAMS_DIR, file);
@@ -395,10 +400,10 @@ function validateLessonBundle(bundleDir, validators) {
         if (lower.includes('<script')) {
           errors.push(`public/diagrams/${file}: contains forbidden <script tag`);
         }
-      } else if (file.endsWith('.png')) {
+      } else {
         const stat = fs.statSync(full);
-        if (stat.size === 0) {
-          errors.push(`public/diagrams/${file}: PNG file is empty`);
+        if (stat.size <= 10 * 1024) {
+          errors.push(`public/diagrams/${file}: raster image too small (${stat.size} bytes, must be > 10KB)`);
         }
       }
     }
