@@ -174,7 +174,7 @@ function FlowViewportSync({
   const { fitView } = useReactFlow();
   useEffect(() => {
     const id = requestAnimationFrame(() => {
-      fitView({ padding: 0.25, duration: 200 });
+      fitView({ padding: 0.18, minZoom: 0.15, duration: 200 });
     });
     return () => cancelAnimationFrame(id);
   }, [fitView, nodesCount, stepsCount, isMobile]);
@@ -235,6 +235,8 @@ function computeNodePositions(
 
   const posMap = new Map<string, { x: number; y: number }>();
   for (const [lvl, group] of byLevel.entries()) {
+    const col = lvl % 3;
+    const band = Math.floor(lvl / 3);
     group.forEach((n, idx) => {
       if (typeof n.x === 'number' && typeof n.y === 'number') {
         posMap.set(n.id, { x: n.x, y: n.y });
@@ -242,8 +244,8 @@ function computeNodePositions(
         const colOffset = (idx - (group.length - 1) / 2) * 230;
         posMap.set(n.id, { x: 220 + colOffset, y: lvl * 175 });
       } else {
-        const rowOffset = (idx - (group.length - 1) / 2) * 175;
-        posMap.set(n.id, { x: lvl * 350, y: 180 + rowOffset });
+        const rowOffset = (idx - (group.length - 1) / 2) * 160;
+        posMap.set(n.id, { x: col * 280, y: band * 240 + 140 + rowOffset });
       }
     });
   }
@@ -465,9 +467,11 @@ export function InteractiveFlowCanvas({ config }: { config: SimConfigData }) {
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             onNodeClick={handleNodeClick}
+            onInit={(instance) => instance.fitView({ padding: 0.18, minZoom: 0.15 })}
+            minZoom={0.15}
             elevateEdgesOnSelect
             fitView
-            fitViewOptions={{ padding: 0.25 }}
+            fitViewOptions={{ padding: 0.18, minZoom: 0.15 }}
             nodesDraggable={false}
             nodesConnectable={false}
             proOptions={{ hideAttribution: true }}

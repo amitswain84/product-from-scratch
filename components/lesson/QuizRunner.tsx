@@ -138,10 +138,10 @@ export function QuizRunner({ quiz }: { quiz: QuizData }) {
         <p className="mt-3 text-sm font-semibold">{question.prompt}</p>
       </div>
 
-      {/* Options: adaptive 2x2 grid for short options (<= 42 chars), 1x4 stack for longer options */}
+      {/* Options: adaptive 2x2 grid for short/medium options (<= 58 chars), 1x4 stack for longer options */}
       <div
         className={`mt-4 grid ${
-          options.length > 0 && options.every((o) => o.text.length <= 42)
+          options.length > 0 && options.every((o) => o.text.length <= 58)
             ? 'grid-cols-1 gap-3 sm:grid-cols-2'
             : 'grid-cols-1 gap-2.5'
         }`}

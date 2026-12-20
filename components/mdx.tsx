@@ -15,16 +15,16 @@ function Tab(props: ComponentProps<typeof BaseTab>) {
   const isRight = /\b(right|do this|after|fix|solution)\b/.test(val);
 
   const toneClass = isWrong
-    ? 'rounded-xl border border-fd-border border-l-2 border-l-rose-500/70 bg-fd-card p-4 sm:p-5'
+    ? 'rounded-xl border border-fd-border border-t-2 border-t-rose-500/70 bg-fd-card p-4 sm:p-5'
     : isRight
-      ? 'rounded-xl border border-fd-border border-l-2 border-l-emerald-500/70 bg-fd-card p-4 sm:p-5'
+      ? 'rounded-xl border border-fd-border border-t-2 border-t-emerald-500/70 bg-fd-card p-4 sm:p-5'
       : 'rounded-xl border border-fd-border bg-fd-card p-4 sm:p-5';
 
   return (
     <BaseTab {...props} className={`${toneClass} ${props.className ?? ''}`.trim()}>
       {(isWrong || isRight) && (
         <div
-          className={`mb-2 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider ${
+          className={`mb-2 flex w-fit items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider ${
             isWrong ? 'text-rose-500' : 'text-emerald-500'
           }`}
         >

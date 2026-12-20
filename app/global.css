@@ -46,4 +46,11 @@ html > body[data-scroll-locked] {
 .fd-steps {
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fd-step {
+  padding-bottom: 0.75rem;
 }
