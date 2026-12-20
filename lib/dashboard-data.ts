@@ -14,6 +14,7 @@ export interface DashboardTrackSummary {
   generatedCount: number;
   caseStudyCount: number;
   capstoneCount: number;
+  nextLessonTitle: string | null;
   href: string;
 }
 
@@ -82,6 +83,7 @@ export function getDashboardData(): DashboardData {
     let trackGenerated = 0;
     let trackCaseStudies = 0;
     let trackCapstones = 0;
+    let nextLessonTitle: string | null = null;
 
     for (const ch of course.chapters ?? []) {
       for (const lesson of ch.lessons ?? []) {
@@ -103,6 +105,9 @@ export function getDashboardData(): DashboardData {
         if (isGenerated) {
           trackGenerated += 1;
           generatedCount += 1;
+          if (!nextLessonTitle) {
+            nextLessonTitle = lesson.title;
+          }
           if (
             fs.existsSync(path.join(dir, 'cheatsheet.md')) ||
             fs.existsSync(path.join(dir, 'artifact.md'))
@@ -138,6 +143,7 @@ export function getDashboardData(): DashboardData {
       generatedCount: trackGenerated,
       caseStudyCount: trackCaseStudies,
       capstoneCount: trackCapstones,
+      nextLessonTitle,
       href: `/tracks/${skillSlug}`,
     });
   });
