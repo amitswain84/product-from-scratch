@@ -9,7 +9,7 @@ if (fs.existsSync(ENV_LOCAL_PATH)) {
 }
 
 const POSTER_STYLE_SUFFIX =
-  'Landscape 1200x628 (1.91:1) editorial minimalist illustration on a matte dark background (#0A0A0A), crisp monochrome lines (#FAFAFA), at most 1-2 subtle accent colors (#10B981 or #F59E0B), avoid bright beige or yellow paper backgrounds, zero clutter, no watermarks.';
+  'Wide landscape 1200x628 (1.91:1) editorial minimalist illustration on a matte dark background (#0A0A0A), crisp monochrome lines (#FAFAFA), at most 1-2 subtle accent colors (#10B981 or #F59E0B), keep all diagram text centered inside the safe middle 80% of the canvas away from edges, avoid bright beige or yellow paper backgrounds, zero clutter, no watermarks.';
 
 export async function generateNapkinVisual({ prompt, slug, outDir }) {
   const apiKey = process.env.NAPKIN_API_KEY;
@@ -33,6 +33,7 @@ export async function generateNapkinVisual({ prompt, slug, outDir }) {
         content: prompt,
         color_mode: 'dark',
         transparent: true,
+        orientation: 'landscape',
         width: 1200,
         height: 628,
       }),
@@ -94,26 +95,24 @@ async function tryCloudflarePoster({ styledPrompt, outPath }) {
 
   console.log('[visual-client] Generating 1200x628 poster via Cloudflare Workers AI...');
   const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
-  let res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ prompt: styledPrompt, steps: 4, width: 1200, height: 628 }),
-    signal: AbortSignal.timeout(60_000),
-  });
+  const attempts = [
+    { prompt: styledPrompt, steps: 4, width: 1200, height: 628 },
+    { prompt: styledPrompt, steps: 4, width: 1280, height: 720 },
+    { prompt: styledPrompt, steps: 4 },
+  ];
 
-  if (res.status === 400) {
+  let res = null;
+  for (const body of attempts) {
     res = await fetch(endpoint, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiToken}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ prompt: styledPrompt, steps: 4 }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(60_000),
     });
+    if (res.status !== 400) break;
   }
 
   if (!res.ok) {

@@ -44,20 +44,29 @@ html > body[data-scroll-locked] {
 }
 
 .fd-steps {
-  margin-top: 1.25rem;
-  margin-bottom: 1.25rem;
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
+  gap: 0.35rem;
 }
 
 .fd-step {
   padding-bottom: 0.75rem;
 }
 
-/* Ensure ImageZoom wrapper fills card width cleanly without right-side gaps */
-[data-rmiz],
-[data-rmiz-content] {
+.fd-step > p,
+.fd-step > h3,
+.fd-step > h4 {
+  margin-top: 0;
+  margin-bottom: 0.25rem;
+}
+
+/* Lock ImageZoom wrapper to 1200x628 card container edge-to-edge */
+.pfs-visual-frame [data-rmiz],
+.pfs-visual-frame [data-rmiz-content="found"],
+.pfs-visual-frame [data-rmiz-content="not-found"] {
   display: block;
   width: 100%;
+  height: 100%;
 }
