@@ -1,23 +1,17 @@
-import { Card, CardContent } from '@/components/ui/card';
+import { Suspense } from 'react';
+import { TracksDirectory } from '@/components/tracks/TracksDirectory';
+import { getTracksDirectoryData } from '@/lib/tracks-data';
 
 export const metadata = {
-  title: 'Tracks | Product From Scratch',
+  title: 'Skill Tracks | Product From Scratch',
 };
 
 export default function TracksPage() {
+  const { tracks, milestones } = getTracksDirectoryData();
+
   return (
-    <div className="space-y-6">
-      <div className="border-b border-border pb-5">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Tracks</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Product Foundations to AI-Native Execution
-        </p>
-      </div>
-      <Card className="p-5">
-        <CardContent className="p-0 text-sm text-muted-foreground">
-          Full interactive Track Explorer coming next.
-        </CardContent>
-      </Card>
-    </div>
+    <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-muted/40" />}>
+      <TracksDirectory tracks={tracks} milestones={milestones} />
+    </Suspense>
   );
 }

@@ -1,7 +1,27 @@
-import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { TrackPathView } from '@/components/tracks/TrackPathView';
+import { getAllTrackRouteParams, getTrackPathDetail } from '@/lib/tracks-data';
+
+export function generateStaticParams() {
+  return getAllTrackRouteParams();
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ skill: string }>;
+}): Promise<Metadata> {
+  const { skill } = await params;
+  const track = getTrackPathDetail(skill);
+  if (!track) {
+    return { title: 'Track Not Found | Product From Scratch' };
+  }
+  return {
+    title: `${track.title} | Product From Scratch`,
+    description: track.subtitle,
+  };
+}
 
 export default async function TrackSkillPage({
   params,
@@ -9,31 +29,11 @@ export default async function TrackSkillPage({
   params: Promise<{ skill: string }>;
 }) {
   const { skill } = await params;
+  const track = getTrackPathDetail(skill);
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl capitalize">
-            {skill.replace(/-/g, ' ')}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Track progression view coming in the next step.
-          </p>
-        </div>
-        <Link href="/dashboard">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="h-4 w-4" />
-            Back to Overview
-          </Button>
-        </Link>
-      </div>
+  if (!track) {
+    notFound();
+  }
 
-      <Card className="p-5">
-        <CardContent className="p-0 text-sm text-muted-foreground">
-          Selected track: <span className="font-mono text-foreground">{skill}</span>
-        </CardContent>
-      </Card>
-    </div>
-  );
+  return <TrackPathView track={track} />;
 }
